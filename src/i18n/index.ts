@@ -18,7 +18,7 @@ Object.entries(fileNameToLocaleModuleDict)
     messages[localeNameLocaleMessagesTuple[0]] = localeNameLocaleMessagesTuple[1]
   })
 
-const LOCALE_KEY = 'kicheko-locale'
+const LOCALE_KEY = 'taifa-locale'
 const savedLocale = localStorage.getItem(LOCALE_KEY)
 
 const i18n = createI18n({

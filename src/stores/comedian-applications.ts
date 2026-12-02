@@ -92,7 +92,7 @@ function normalizeBackendApplication(raw: any): ComedianApplication {
   }
 }
 
-const VOTER_KEY_STORAGE = 'kicheko_voter_key'
+const VOTER_KEY_STORAGE = 'taifa_voter_key'
 
 let configFetchPromise: Promise<unknown> | null = null
 

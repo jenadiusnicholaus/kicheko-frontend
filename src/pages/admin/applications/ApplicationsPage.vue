@@ -585,7 +585,7 @@ const { t } = useI18n()
 const applicationsStore = useComedianApplicationsStore()
 const votingBatchesStore = useVotingBatchesStore()
 const batchFilter = ref<'all' | 'none' | number>('all')
-const batchFilterStorageKey = 'kicheko.admin.applications.batchFilter'
+const batchFilterStorageKey = 'taifa.admin.applications.batchFilter'
 
 const appColumns = computed(() =>
   defineVaDataTableColumns([

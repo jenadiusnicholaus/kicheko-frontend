@@ -101,7 +101,7 @@ onMounted(() => {
   // nothing to record client-side.
   sessionStorage.removeItem('pending_application_id')
   if (isSuccess.value) {
-    sessionStorage.removeItem('kicheko_registration_draft')
+    sessionStorage.removeItem('taifa_registration_draft')
     if (paymentId.value) removePendingPayment(paymentId.value)
   }
 })

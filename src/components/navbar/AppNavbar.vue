@@ -18,7 +18,7 @@
 
         <!-- Taifa House Logo -->
         <RouterLink to="/" aria-label="Taifa House - Nyumbani" class="flex items-center">
-          <KichekoLogo size="md" />
+          <TaifaLogo size="md" />
         </RouterLink>
       </div>
     </template>
@@ -66,7 +66,7 @@ import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useGlobalStore } from '../../stores/global-store'
 import AppNavbarActions from './components/AppNavbarActions.vue'
-import KichekoLogo from '../KichekoLogo.vue'
+import TaifaLogo from '../TaifaLogo.vue'
 
 defineProps({
   isMobile: { type: Boolean, default: false },

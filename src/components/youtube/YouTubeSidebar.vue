@@ -22,7 +22,7 @@
         v-if="isMobile"
         class="px-3 pb-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between"
       >
-        <KichekoLogo size="sm" />
+        <TaifaLogo size="sm" />
         <button
           type="button"
           class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-600 dark:text-gray-300 transition-colors"
@@ -37,12 +37,12 @@
         <RouterLink
           to="/"
           :class="getItemClass(route.name === 'home' && !route.query.category)"
-          :title="minimized ? $t('kicheko.nav.home') : undefined"
+          :title="minimized ? $t('wof.nav.home') : undefined"
           @click="handleNavClick"
         >
           <span :class="getIconClass(route.name === 'home' && !route.query.category)">home</span>
-          <span v-if="!minimized || isMobile" class="nav-label">{{ $t('kicheko.nav.home') }}</span>
-          <span v-else class="mini-label">{{ $t('kicheko.nav.home') }}</span>
+          <span v-if="!minimized || isMobile" class="nav-label">{{ $t('wof.nav.home') }}</span>
+          <span v-else class="mini-label">{{ $t('wof.nav.home') }}</span>
         </RouterLink>
 
         <RouterLink
@@ -59,25 +59,25 @@
         <RouterLink
           :to="{ name: 'comedians' }"
           :class="getItemClass(route.name === 'comedians' || route.name === 'comedian-profile')"
-          :title="minimized ? $t('kicheko.nav.comedians') : undefined"
+          :title="minimized ? $t('wof.nav.comedians') : undefined"
           @click="handleNavClick"
         >
           <span :class="getIconClass(route.name === 'comedians' || route.name === 'comedian-profile')"
             >theater_comedy</span
           >
-          <span v-if="!minimized || isMobile" class="nav-label">{{ $t('kicheko.nav.comedians') }}</span>
-          <span v-else class="mini-label">{{ $t('kicheko.nav.comedians') }}</span>
+          <span v-if="!minimized || isMobile" class="nav-label">{{ $t('wof.nav.comedians') }}</span>
+          <span v-else class="mini-label">{{ $t('wof.nav.comedians') }}</span>
         </RouterLink>
 
         <RouterLink
           :to="{ name: 'home', query: { category: 'Trending' } }"
           :class="getItemClass(route.query.category === 'Trending')"
-          :title="minimized ? $t('kicheko.nav.trending') : undefined"
+          :title="minimized ? $t('wof.nav.trending') : undefined"
           @click="handleNavClick"
         >
           <span :class="getIconClass(route.query.category === 'Trending')">whatshot</span>
-          <span v-if="!minimized || isMobile" class="nav-label">{{ $t('kicheko.nav.trending') }}</span>
-          <span v-else class="mini-label">{{ $t('kicheko.nav.trending') }}</span>
+          <span v-if="!minimized || isMobile" class="nav-label">{{ $t('wof.nav.trending') }}</span>
+          <span v-else class="mini-label">{{ $t('wof.nav.trending') }}</span>
         </RouterLink>
       </div>
 
@@ -90,29 +90,29 @@
           v-if="!minimized || isMobile"
           class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"
         >
-          {{ $t('kicheko.nav.you') }}
+          {{ $t('wof.nav.you') }}
         </div>
         <div class="space-y-1">
           <RouterLink
             :to="{ name: 'library' }"
             :class="getItemClass(route.name === 'library' && route.query.tab !== 'liked')"
-            :title="minimized ? $t('kicheko.nav.library') : undefined"
+            :title="minimized ? $t('wof.nav.library') : undefined"
             @click="handleNavClick"
           >
             <span :class="getIconClass(route.name === 'library' && route.query.tab !== 'liked')">video_library</span>
-            <span v-if="!minimized || isMobile" class="nav-label">{{ $t('kicheko.nav.library') }}</span>
-            <span v-else class="mini-label">{{ $t('kicheko.nav.library') }}</span>
+            <span v-if="!minimized || isMobile" class="nav-label">{{ $t('wof.nav.library') }}</span>
+            <span v-else class="mini-label">{{ $t('wof.nav.library') }}</span>
           </RouterLink>
 
           <RouterLink
             :to="{ name: 'library', query: { tab: 'liked' } }"
             :class="getItemClass(route.query.tab === 'liked')"
-            :title="minimized ? $t('kicheko.nav.liked') : undefined"
+            :title="minimized ? $t('wof.nav.liked') : undefined"
             @click="handleNavClick"
           >
             <span :class="getIconClass(route.query.tab === 'liked')">thumb_up</span>
-            <span v-if="!minimized || isMobile" class="nav-label">{{ $t('kicheko.nav.liked') }}</span>
-            <span v-else class="mini-label">{{ $t('kicheko.nav.liked') }}</span>
+            <span v-if="!minimized || isMobile" class="nav-label">{{ $t('wof.nav.liked') }}</span>
+            <span v-else class="mini-label">{{ $t('wof.nav.liked') }}</span>
           </RouterLink>
         </div>
       </div>
@@ -126,29 +126,29 @@
           v-if="!minimized || isMobile"
           class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"
         >
-          {{ $t('kicheko.nav.studioGroup') }}
+          {{ $t('wof.nav.studioGroup') }}
         </div>
         <div class="space-y-1">
           <RouterLink
             :to="{ name: 'admin-videos' }"
             :class="getItemClass(route.name === 'admin-videos')"
-            :title="minimized ? $t('kicheko.nav.upload') : undefined"
+            :title="minimized ? $t('wof.nav.upload') : undefined"
             @click="handleNavClick"
           >
             <span :class="getIconClass(route.name === 'admin-videos')">video_call</span>
-            <span v-if="!minimized || isMobile" class="nav-label">{{ $t('kicheko.nav.upload') }}</span>
-            <span v-else class="mini-label">{{ $t('kicheko.nav.upload') }}</span>
+            <span v-if="!minimized || isMobile" class="nav-label">{{ $t('wof.nav.upload') }}</span>
+            <span v-else class="mini-label">{{ $t('wof.nav.upload') }}</span>
           </RouterLink>
 
           <RouterLink
             :to="{ name: 'admin-dashboard' }"
             :class="getItemClass(route.name === 'admin-dashboard')"
-            :title="minimized ? $t('kicheko.nav.studio') : undefined"
+            :title="minimized ? $t('wof.nav.studio') : undefined"
             @click="handleNavClick"
           >
             <span :class="getIconClass(route.name === 'admin-dashboard')">analytics</span>
-            <span v-if="!minimized || isMobile" class="nav-label">{{ $t('kicheko.nav.studio') }}</span>
-            <span v-else class="mini-label">{{ $t('kicheko.nav.studio') }}</span>
+            <span v-if="!minimized || isMobile" class="nav-label">{{ $t('wof.nav.studio') }}</span>
+            <span v-else class="mini-label">{{ $t('wof.nav.studio') }}</span>
           </RouterLink>
         </div>
       </div>
@@ -159,17 +159,17 @@
         class="mt-4 p-3 bg-gray-50 dark:bg-zinc-800/70 rounded-xl border border-gray-200 dark:border-zinc-700 text-xs"
       >
         <p class="font-semibold text-gray-900 dark:text-gray-100 mb-1">
-          {{ $t('kicheko.sidebar.creatorPromo.question') }}
+          {{ $t('wof.sidebar.creatorPromo.question') }}
         </p>
         <p class="text-gray-600 dark:text-gray-300 mb-2 leading-relaxed">
-          {{ $t('kicheko.sidebar.creatorPromo.pitch') }}
+          {{ $t('wof.sidebar.creatorPromo.pitch') }}
         </p>
         <RouterLink
           :to="{ name: 'register-comedian' }"
           class="inline-block px-3 py-1.5 bg-gray-900 hover:bg-gray-700 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-zinc-900 font-semibold rounded-lg text-xs transition-colors"
           @click="handleNavClick"
         >
-          {{ $t('kicheko.sidebar.creatorPromo.cta') }}
+          {{ $t('wof.sidebar.creatorPromo.cta') }}
         </RouterLink>
       </div>
     </div>
@@ -181,13 +181,13 @@
     >
       <div class="flex flex-wrap gap-x-2 gap-y-0.5">
         <RouterLink to="/faq" class="hover:text-gray-900 dark:hover:text-gray-100 hover:underline">{{
-          $t('kicheko.sidebar.footer.about')
+          $t('wof.sidebar.footer.about')
         }}</RouterLink>
         <RouterLink to="/faq" class="hover:text-gray-900 dark:hover:text-gray-100 hover:underline">{{
-          $t('kicheko.sidebar.footer.terms')
+          $t('wof.sidebar.footer.terms')
         }}</RouterLink>
         <RouterLink to="/faq" class="hover:text-gray-900 dark:hover:text-gray-100 hover:underline">{{
-          $t('kicheko.sidebar.footer.privacy')
+          $t('wof.sidebar.footer.privacy')
         }}</RouterLink>
       </div>
       <p class="text-gray-400 dark:text-gray-500">© 2026 Taifa House Entertainment</p>
@@ -198,7 +198,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import KichekoLogo from '../KichekoLogo.vue'
+import TaifaLogo from '../TaifaLogo.vue'
 import { useAuthStore } from '../../stores/auth-store'
 
 const { t: $t } = useI18n()

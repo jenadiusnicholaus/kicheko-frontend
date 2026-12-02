@@ -14,7 +14,7 @@ import { useAuthStore } from './stores/auth-store'
 
 // --- Apply saved theme before mount (avoids flash) ---
 ;(() => {
-  const isDark = localStorage.getItem('kicheko-theme') === 'dark'
+  const isDark = localStorage.getItem('taifa-theme') === 'dark'
   if (isDark) {
     document.documentElement.classList.add('dark')
   } else {

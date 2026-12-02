@@ -306,7 +306,7 @@ const resumePendingPayment = () => {
   })
 }
 
-const FORM_DRAFT_KEY = 'kicheko_registration_draft'
+const FORM_DRAFT_KEY = 'taifa_registration_draft'
 
 const form = reactive({
   firstName: '',

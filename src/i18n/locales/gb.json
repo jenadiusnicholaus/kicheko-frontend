@@ -315,7 +315,7 @@
     "fileTypeIncorrect": "File type is incorrect",
     "select": "Select an option"
   },
-  "kicheko": {
+  "wof": {
     "tagline": "Laugh • Watch • Vote",
     "nav": {
       "home": "Home",
@@ -396,14 +396,14 @@
   },
   "taifa": {
     "layout": {
-      "kichekoPro": "Talent Search",
       "naniNiNani": "Nani ni Nani?",
       "wallOfFame": "Wall of Fame Updates",
       "login": "Login",
       "logout": "Logout",
       "adminStudio": "Admin Studio",
       "back": "Back",
-      "tagline": "Yakujivunia ni tele..."
+      "tagline": "Yakujivunia ni tele...",
+      "talentSearch": "Talent Search"
     },
     "home": {
       "question": "Do you wish to explore your hidden talent?",
@@ -777,7 +777,8 @@
         "readTimeLabel": "Read time (min)",
         "imageLabel": "Cover image",
         "saveBtn": "Save Article",
-        "deleteConfirm": "Are you sure you want to delete this article?"
+        "deleteConfirm": "Are you sure you want to delete this article?",
+        "photoLabel": "Photo"
       },
       "nani": {
         "title": "\"Nani ni Nani?\" Management",
@@ -934,7 +935,6 @@
       "nav": "Vote Stats",
       "title": "Vote Stats",
       "subtitle": "Every vote purchase — Talent Search and Nani ni Nani",
-      "tabKicheko": "Talent Search",
       "tabNani": "Nani ni Nani",
       "purchases": "Purchases",
       "purchasesDesc": "All payment attempts",
@@ -957,7 +957,8 @@
       "statusFailed": "Failed",
       "empty": "No votes yet",
       "justNow": "just now",
-      "updatedAt": "Updated {time}"
+      "updatedAt": "Updated {time}",
+      "tabTalentSearch": "Talent Search"
     },
     "dashboard": {
       "liveOnline": "Live Online",

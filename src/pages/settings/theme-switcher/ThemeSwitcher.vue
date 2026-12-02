@@ -10,7 +10,7 @@ import { useColors } from 'vuestic-ui'
 
 const { applyPreset, currentPresetName } = useColors()
 
-const THEME_KEY = 'kicheko-theme'
+const THEME_KEY = 'taifa-theme'
 
 const theme = computed({
   get() {

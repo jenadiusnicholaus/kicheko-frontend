@@ -458,7 +458,7 @@ const currentShare = computed(() => {
 
 // Payer picks an admin-defined vote bundle — backend charges
 // package.price x quantity and credits package.votes x quantity.
-const VOTE_DRAFT_KEY = 'kicheko_vote_draft'
+const VOTE_DRAFT_KEY = 'taifa_vote_draft'
 
 // Restore the in-progress vote form so a refresh/back doesn't wipe it.
 try {

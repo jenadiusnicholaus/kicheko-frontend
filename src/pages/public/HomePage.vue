@@ -14,7 +14,7 @@
           class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-400 text-gray-950 text-xs font-black uppercase tracking-wider"
         >
           <span class="material-icons text-xs">local_fire_department</span>
-          <span>{{ t('kicheko.home.hotBadge') }}</span>
+          <span>{{ t('wof.home.hotBadge') }}</span>
         </div>
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
           {{ featuredVideo.title }}
@@ -28,7 +28,7 @@
             class="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-gray-950 font-black text-sm inline-flex items-center gap-2 shadow-lg hover:shadow-amber-400/30 transition-all"
           >
             <span class="material-icons text-xl">play_arrow</span>
-            <span>{{ t('kicheko.home.watchNow') }}</span>
+            <span>{{ t('wof.home.watchNow') }}</span>
           </RouterLink>
           <div class="flex items-center gap-2 text-xs text-gray-400">
             <span class="font-semibold text-white">{{ featuredVideo.comedian.stage_name }}</span>
@@ -38,7 +38,7 @@
             <span v-if="featuredVideo.access_type === 'paid'" class="text-amber-400 font-bold">
               Tsh {{ featuredVideo.price_amount.toLocaleString() }}
             </span>
-            <span v-else class="text-emerald-400 font-bold">{{ t('kicheko.home.free') }}</span>
+            <span v-else class="text-emerald-400 font-bold">{{ t('wof.home.free') }}</span>
           </div>
         </div>
       </div>
@@ -51,7 +51,7 @@
           <span class="material-icons text-amber-500 text-xl">movie</span>
           <span>{{ feedHeading }}</span>
         </h2>
-        <span class="text-xs text-gray-500">{{ t('kicheko.home.videosAvailable', { n: filteredVideos.length }) }}</span>
+        <span class="text-xs text-gray-500">{{ t('wof.home.videosAvailable', { n: filteredVideos.length }) }}</span>
       </div>
 
       <!-- Loading skeleton -->
@@ -74,16 +74,16 @@
         class="text-center py-16 bg-gray-50 dark:bg-[#18181b] rounded-2xl border border-gray-200 dark:border-gray-800 p-8"
       >
         <span class="material-icons text-5xl text-gray-400 mb-2">sentiment_dissatisfied</span>
-        <h3 class="text-base font-bold text-gray-800 dark:text-gray-200">{{ t('kicheko.home.noVideos') }}</h3>
+        <h3 class="text-base font-bold text-gray-800 dark:text-gray-200">{{ t('wof.home.noVideos') }}</h3>
         <p class="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
-          {{ t('kicheko.home.noVideosDesc') }}
+          {{ t('wof.home.noVideosDesc') }}
         </p>
         <button
           type="button"
           class="mt-4 px-4 py-2 bg-amber-400 hover:bg-amber-500 text-gray-950 rounded-full text-xs font-bold"
           @click="handleCategorySelect('All')"
         >
-          {{ t('kicheko.home.showAll') }}
+          {{ t('wof.home.showAll') }}
         </button>
       </div>
 
@@ -103,13 +103,13 @@
           <div class="w-7 h-7 rounded-lg bg-amber-400 text-gray-950 flex items-center justify-center font-bold">
             <span class="material-icons text-lg">bolt</span>
           </div>
-          <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ t('kicheko.home.shortsShelf') }}</h2>
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ t('wof.home.shortsShelf') }}</h2>
         </div>
         <RouterLink
           :to="{ name: 'shorts' }"
           class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
         >
-          <span>{{ t('kicheko.home.seeAll') }}</span>
+          <span>{{ t('wof.home.seeAll') }}</span>
           <span class="material-icons text-sm">chevron_right</span>
         </RouterLink>
       </div>
@@ -154,7 +154,7 @@
       v-if="secondaryVideoList.length > 0 && selectedCategory === 'All'"
       class="pt-6 border-t border-gray-200 dark:border-gray-800"
     >
-      <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">{{ t('kicheko.home.moreVideos') }}</h2>
+      <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">{{ t('wof.home.moreVideos') }}</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
         <VideoCard v-for="video in secondaryVideoList" :key="video.id" :video="video" />
       </div>
@@ -236,11 +236,11 @@ const secondaryVideoList = computed(() => {
 })
 
 const feedHeading = computed(() => {
-  if (selectedCategory.value === 'All') return t('kicheko.home.recommended')
-  if (selectedCategory.value === 'Free') return t('kicheko.home.freeVideos')
-  if (selectedCategory.value === 'Premium') return t('kicheko.home.premiumVideos')
-  if (selectedCategory.value === 'Trending') return t('kicheko.home.trending')
-  return t('kicheko.home.comedy', { cat: selectedCategory.value })
+  if (selectedCategory.value === 'All') return t('wof.home.recommended')
+  if (selectedCategory.value === 'Free') return t('wof.home.freeVideos')
+  if (selectedCategory.value === 'Premium') return t('wof.home.premiumVideos')
+  if (selectedCategory.value === 'Trending') return t('wof.home.trending')
+  return t('wof.home.comedy', { cat: selectedCategory.value })
 })
 
 const formatViews = (views: number): string => {

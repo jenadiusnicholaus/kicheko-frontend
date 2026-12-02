@@ -4,10 +4,10 @@
     <RouterLink
       to="/"
       class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition-colors border border-gray-200 dark:border-gray-700"
-      :title="$t('kicheko.navbar.watchPlatform')"
+      :title="$t('wof.navbar.watchPlatform')"
     >
       <span class="material-icons text-base">smart_display</span>
-      <span>{{ $t('kicheko.navbar.watchPlatform') }}</span>
+      <span>{{ $t('wof.navbar.watchPlatform') }}</span>
     </RouterLink>
 
     <!-- Quick Comedian Applications Action -->
@@ -55,7 +55,7 @@ const { currentPresetName, applyPreset } = useColors()
 
 const isDark = computed(() => currentPresetName.value === 'dark')
 
-const THEME_KEY = 'kicheko-theme'
+const THEME_KEY = 'taifa-theme'
 
 const applyThemeClass = (dark: boolean) => {
   if (dark) {

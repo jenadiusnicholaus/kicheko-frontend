@@ -13,14 +13,14 @@ export default {
   routes: [
     {
       name: 'home',
-      displayName: 'kicheko.admin.nav.public',
+      displayName: 'wof.admin.nav.public',
       meta: {
         icon: 'home',
       },
     },
     {
       name: 'admin-dashboard',
-      displayName: 'kicheko.admin.nav.studio',
+      displayName: 'wof.admin.nav.studio',
       meta: {
         icon: 'dashboard',
       },
@@ -83,28 +83,28 @@ export default {
     },
     {
       name: 'users',
-      displayName: 'kicheko.admin.nav.users',
+      displayName: 'wof.admin.nav.users',
       meta: {
         icon: 'group',
       },
     },
     {
       name: 'preferences',
-      displayName: 'kicheko.admin.nav.profile',
+      displayName: 'wof.admin.nav.profile',
       meta: {
         icon: 'badge',
       },
     },
     {
       name: 'settings',
-      displayName: 'kicheko.admin.nav.settings',
+      displayName: 'wof.admin.nav.settings',
       meta: {
         icon: 'settings',
       },
     },
     {
       name: 'faq',
-      displayName: 'kicheko.admin.nav.faq',
+      displayName: 'wof.admin.nav.faq',
       meta: {
         icon: 'help_outline',
       },

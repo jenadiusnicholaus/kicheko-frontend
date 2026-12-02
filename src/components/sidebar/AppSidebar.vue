@@ -6,7 +6,7 @@
     :minimized-width="minimizedWidth"
     :animated="animated"
     :color="color"
-    class="kicheko-admin-sidebar border-r border-gray-200 dark:border-gray-800"
+    class="taifa-admin-sidebar border-r border-gray-200 dark:border-gray-800"
   >
     <VaAccordion v-model="value" multiple>
       <VaCollapse v-for="(route, index) in navigationRoutes.routes" :key="index">
@@ -66,7 +66,7 @@
     <template #bottom>
       <div v-if="!minimized" class="p-3 border-t border-gray-100 dark:border-gray-800 text-[11px] text-gray-400">
         <p class="font-medium text-gray-500 dark:text-gray-400">Taifa House Studio v1.0</p>
-        <p class="text-[10px] mt-0.5">{{ t('kicheko.tagline') }}</p>
+        <p class="text-[10px] mt-0.5">{{ t('wof.tagline') }}</p>
       </div>
     </template>
   </VaSidebar>
@@ -155,7 +155,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.kicheko-admin-sidebar {
+.taifa-admin-sidebar {
   transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 </style>

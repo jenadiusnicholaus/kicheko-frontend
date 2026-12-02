@@ -23,7 +23,7 @@ export interface PendingPayment {
   createdAt: number
 }
 
-const STORAGE_KEY = 'kicheko_pending_payments'
+const STORAGE_KEY = 'taifa_pending_payments'
 
 function readAll(): PendingPayment[] {
   try {

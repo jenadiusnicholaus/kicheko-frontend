@@ -27,7 +27,7 @@
               v-else
               class="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400 border border-emerald-500/20"
             >
-              {{ t('kicheko.home.free') }}
+              {{ t('wof.home.free') }}
             </span>
             <span
               class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"

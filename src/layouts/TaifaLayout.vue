@@ -149,7 +149,7 @@
                 : 'text-white/80 hover:text-white hover:bg-white/10'
             "
           >
-            {{ t('taifa.layout.kichekoPro') }}
+            {{ t('taifa.layout.talentSearch') }}
           </RouterLink>
 
           <RouterLink

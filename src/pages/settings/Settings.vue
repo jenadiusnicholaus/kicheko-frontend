@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col space-y-6 md:space-y-4 max-w-4xl">
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
-      {{ $t('kicheko.settings.title') }}
+      {{ $t('wof.settings.title') }}
     </h1>
 
     <!-- Theme Settings Card -->
@@ -10,10 +10,10 @@
     >
       <div class="flex items-center gap-2">
         <span class="material-icons text-xl text-amber-500 dark:text-amber-400">palette</span>
-        <h3 class="text-base font-bold text-gray-900 dark:text-white">{{ $t('kicheko.settings.theme.label') }}</h3>
+        <h3 class="text-base font-bold text-gray-900 dark:text-white">{{ $t('wof.settings.theme.label') }}</h3>
       </div>
       <p class="text-xs text-gray-500 dark:text-gray-400">
-        {{ $t('kicheko.settings.theme.description') }}
+        {{ $t('wof.settings.theme.description') }}
       </p>
       <div class="pt-1">
         <ThemeSwitcher />
@@ -27,11 +27,11 @@
       <div class="flex items-center gap-2">
         <span class="material-icons text-xl text-amber-500 dark:text-amber-400">translate</span>
         <h3 class="text-base font-bold text-gray-900 dark:text-white">
-          {{ $t('kicheko.settings.preferences.label') }}
+          {{ $t('wof.settings.preferences.label') }}
         </h3>
       </div>
       <p class="text-xs text-gray-500 dark:text-gray-400">
-        {{ $t('kicheko.settings.preferences.description') }}
+        {{ $t('wof.settings.preferences.description') }}
       </p>
       <div class="pt-1">
         <LanguageSwitcher />
@@ -45,10 +45,10 @@
       <span class="material-icons text-blue-600 dark:text-blue-400 text-2xl mt-0.5">notifications_active</span>
       <div class="flex flex-col space-y-1">
         <p class="text-sm font-bold text-blue-950 dark:text-blue-200">
-          {{ $t('kicheko.settings.notifications.label') }}
+          {{ $t('wof.settings.notifications.label') }}
         </p>
         <p class="text-xs text-blue-800/80 dark:text-blue-300/80">
-          {{ $t('kicheko.settings.notifications.description') }}
+          {{ $t('wof.settings.notifications.description') }}
         </p>
       </div>
     </div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="kicheko-logo inline-flex items-center gap-2 select-none" :class="{ 'cursor-pointer': clickable }">
+  <div class="taifa-logo inline-flex items-center gap-2 select-none" :class="{ 'cursor-pointer': clickable }">
     <!-- Brand Icon from /image -->
     <div
       class="logo-badge relative flex items-center justify-center shrink-0 transition-transform duration-200"

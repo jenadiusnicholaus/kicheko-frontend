@@ -48,7 +48,7 @@
         <p>{{ t('taifa.misc.preferences.manageEmails') }}</p>
         <div class="flex space-x-1 w-fit">
           <RouterLink :to="{ name: 'settings' }" class="font-semibold text-primary">{{
-            t('kicheko.settings.notifications.label')
+            t('wof.settings.notifications.label')
           }}</RouterLink>
         </div>
       </div>

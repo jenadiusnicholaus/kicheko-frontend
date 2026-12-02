@@ -50,7 +50,7 @@ function normalizeBackendArticle(raw: any): WallOfFameArticle {
 /** @deprecated alias kept for the inductee-shaped callers */
 export type WallOfFameInductee = WallOfFameArticle
 
-const LIKED_KEY = 'kicheko_wall_liked'
+const LIKED_KEY = 'taifa_wall_liked'
 
 const loadLikedIds = (): string[] => {
   try {

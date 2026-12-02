@@ -3,9 +3,9 @@
  * interceptors can read/rotate tokens without importing stores
  * (avoids circular imports).
  */
-const ACCESS_KEY = 'kicheko.access_token'
-const REFRESH_KEY = 'kicheko.refresh_token'
-const USER_KEY = 'kicheko.user'
+const ACCESS_KEY = 'taifa.access_token'
+const REFRESH_KEY = 'taifa.refresh_token'
+const USER_KEY = 'taifa.user'
 
 export const tokenStorage = {
   getAccess: () => localStorage.getItem(ACCESS_KEY),

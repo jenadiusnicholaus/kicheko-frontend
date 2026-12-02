@@ -14,7 +14,7 @@
       </button>
 
       <RouterLink to="/" class="flex items-center focus:outline-none">
-        <KichekoLogo size="md" />
+        <TaifaLogo size="md" />
       </RouterLink>
     </div>
 
@@ -135,7 +135,7 @@
                 class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
                 <span class="material-icons text-base text-gray-500 dark:text-gray-400">video_library</span>
-                <span>{{ t('kicheko.nav.library') }}</span>
+                <span>{{ t('wof.nav.library') }}</span>
               </RouterLink>
 
               <RouterLink
@@ -144,7 +144,7 @@
                 class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
                 <span class="material-icons text-base text-gray-500 dark:text-gray-400">dashboard</span>
-                <span>{{ t('kicheko.admin.nav.studio') }}</span>
+                <span>{{ t('wof.admin.nav.studio') }}</span>
               </RouterLink>
 
               <RouterLink
@@ -153,7 +153,7 @@
                 class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
                 <span class="material-icons text-base text-gray-500 dark:text-gray-400">video_settings</span>
-                <span>{{ t('kicheko.admin.nav.videos') }}</span>
+                <span>{{ t('wof.admin.nav.videos') }}</span>
               </RouterLink>
 
               <RouterLink
@@ -161,7 +161,7 @@
                 class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
                 <span class="material-icons text-base text-gray-500 dark:text-gray-400">settings</span>
-                <span>{{ t('kicheko.navbar.accountSettings') }}</span>
+                <span>{{ t('wof.navbar.accountSettings') }}</span>
               </RouterLink>
             </div>
 
@@ -224,7 +224,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useColors, useToast } from 'vuestic-ui'
-import KichekoLogo from '../KichekoLogo.vue'
+import TaifaLogo from '../TaifaLogo.vue'
 import { useAuthStore } from '../../stores/auth-store'
 
 const emit = defineEmits<{
@@ -241,7 +241,7 @@ const { currentPresetName, applyPreset } = useColors()
 const searchQuery = ref('')
 const showMobileSearch = ref(false)
 
-const THEME_KEY = 'kicheko-theme'
+const THEME_KEY = 'taifa-theme'
 
 const isDark = computed(() => currentPresetName.value === 'dark')
 

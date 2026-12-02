@@ -207,7 +207,7 @@
     "finish": "Maliza",
     "loading": "Inapakia"
   },
-  "kicheko": {
+  "wof": {
     "tagline": "Cheka • Tazama • Piga Kura",
     "nav": {
       "home": "Nyumbani",
@@ -288,14 +288,14 @@
   },
   "taifa": {
     "layout": {
-      "kichekoPro": "Talent Search",
       "naniNiNani": "Nani ni Nani?",
       "wallOfFame": "Wall of Fame Updates",
       "login": "Ingia",
       "logout": "Toka",
       "adminStudio": "Admin Studio",
       "back": "Rudi",
-      "tagline": "Yakujivunia ni tele..."
+      "tagline": "Yakujivunia ni tele...",
+      "talentSearch": "Talent Search"
     },
     "home": {
       "question": "Je, Ungependa kugundua kipaji chako kilichofichika?",
@@ -669,7 +669,8 @@
         "readTimeLabel": "Muda wa kusoma (dak)",
         "imageLabel": "Picha ya jalada",
         "saveBtn": "Hifadhi Makala",
-        "deleteConfirm": "Una uhakika unataka kufuta makala haya?"
+        "deleteConfirm": "Una uhakika unataka kufuta makala haya?",
+        "photoLabel": "Picha"
       },
       "nani": {
         "title": "Usimamizi wa \"Nani ni Nani?\"",
@@ -826,7 +827,6 @@
       "nav": "Takwimu za Kura",
       "title": "Takwimu za Kura",
       "subtitle": "Ununuzi wote wa kura — Talent Search na Nani ni Nani",
-      "tabKicheko": "Talent Search",
       "tabNani": "Nani ni Nani",
       "purchases": "Manunuzi",
       "purchasesDesc": "Jaribio zote za kulipa",
@@ -849,7 +849,8 @@
       "statusFailed": "Imeshindwa",
       "empty": "Hakuna kura bado",
       "justNow": "sasa hivi",
-      "updatedAt": "Imesasishwa {time}"
+      "updatedAt": "Imesasishwa {time}",
+      "tabTalentSearch": "Talent Search"
     },
     "dashboard": {
       "liveOnline": "Live Mtandaoni",

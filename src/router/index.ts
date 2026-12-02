@@ -24,7 +24,7 @@ const routes: Array<RouteRecordRaw> = [
       {
         name: 'home',
         path: '',
-        component: () => import('../pages/public/KichekoProLandingPage.vue'),
+        component: () => import('../pages/public/TalentSearchLandingPage.vue'),
       },
       {
         name: 'register-comedian',

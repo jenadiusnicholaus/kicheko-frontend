@@ -4,7 +4,7 @@ import { defineVuesticConfig } from 'vuestic-ui'
 
 // Determine initial theme preset from localStorage (light is the default)
 const getInitialPreset = (): 'light' | 'dark' => {
-  const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('kicheko-theme') : null
+  const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('taifa-theme') : null
   return saved === 'dark' ? 'dark' : 'light'
 }
 

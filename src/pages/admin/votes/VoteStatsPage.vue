@@ -217,7 +217,7 @@ const store = useVoteStatsStore()
 
 const activeTab = ref<'comedian' | 'nani'>('comedian')
 const tabs = computed(() => [
-  { key: 'comedian' as const, label: t('taifa.voteStats.tabKicheko') },
+  { key: 'comedian' as const, label: t('taifa.voteStats.tabTalentSearch') },
   { key: 'nani' as const, label: t('taifa.voteStats.tabNani') },
 ])
 

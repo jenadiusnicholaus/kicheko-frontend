@@ -80,7 +80,7 @@
             @click="isShown = false"
           >
             <span class="material-icons text-base text-gray-500 dark:text-gray-400">settings</span>
-            <span>{{ $t('kicheko.navbar.mySettings') }}</span>
+            <span>{{ $t('wof.navbar.mySettings') }}</span>
           </RouterLink>
         </div>
 
