@@ -357,8 +357,8 @@ interface UniOption {
 }
 const selectedUni = ref<UniOption | null>(null)
 
-const uniTrackBy = (option: UniOption) => option.value
-const uniTextBy = (option: UniOption) => option.text
+const uniTrackBy = (option: unknown) => (option as UniOption)?.value
+const uniTextBy = (option: unknown) => (option as UniOption)?.text
 
 watch(selectedUni, (v) => {
   form.university = v?.value || ''
