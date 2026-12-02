@@ -118,19 +118,15 @@
               {{ t('taifa.register.university') }}
             </label>
             <VaSelect
-              v-model="selectedUni"
+              v-model="form.university"
               :options="uniOptions"
-              :track-by="uniTrackBy"
-              :text-by="uniTextBy"
+              value-by="value"
+              text-by="text"
               searchable
               :placeholder="t('taifa.register.searchUniversity')"
               :no-options-text="t('taifa.register.noUniversityFound')"
               class="uni-search-select"
-            >
-              <template #prependInner>
-                <span class="material-icons text-lg text-gray-400">school</span>
-              </template>
-            </VaSelect>
+            />
           </div>
 
           <!-- Entertainment Category -->
@@ -348,35 +344,6 @@ const uniOptions = computed(() => {
   }
   return options
 })
-
-// VaSelect v-model holds the whole option object (per the documented
-// track-by pattern); form.university stays the plain university name.
-interface UniOption {
-  text: string
-  value: string
-}
-const selectedUni = ref<UniOption | null>(null)
-
-const uniTrackBy = (option: unknown) => (option as UniOption)?.value
-const uniTextBy = (option: unknown) => (option as UniOption)?.text
-
-watch(selectedUni, (v) => {
-  form.university = v?.value || ''
-})
-
-// Restore the draft pick once options are available, and re-sync to the
-// canonical option object when the real list replaces the fallback.
-watch(
-  uniOptions,
-  (opts) => {
-    if (!form.university) return
-    const match = opts.find((o) => o.value === form.university)
-    if (match && match !== selectedUni.value) {
-      selectedUni.value = match
-    }
-  },
-  { immediate: true },
-)
 
 const isSubmitting = ref(false)
 const submitError = ref('')
