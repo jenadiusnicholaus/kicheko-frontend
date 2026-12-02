@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { http } from '../services/api/http'
+import { http, publicHttp } from '../services/api/http'
 import { resolveMediaUrl } from '../services/api/config'
 
 export interface EntertainmentType {
@@ -38,7 +38,7 @@ export const useEntertainmentTypesStore = defineStore('entertainmentTypes', {
       this.isLoading = true
       this.error = null
       try {
-        const { data } = await http.get('/entertainment-types/')
+        const { data } = await publicHttp.get('/entertainment-types/')
         if (Array.isArray(data)) {
           this.types = data.map(normalizeType)
         }

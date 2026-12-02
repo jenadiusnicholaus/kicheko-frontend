@@ -43,11 +43,7 @@ let refreshPromise: Promise<string | null> | null = null
 const refreshAccessToken = (): Promise<string | null> => {
   refreshPromise ??= (async () => {
     const refresh = tokenStorage.getRefresh()
-    if (!refresh) {
-      tokenStorage.clear()
-      onSessionExpired()
-      return null
-    }
+    if (!refresh) return null
     try {
       const { data } = await axios.post(
         `${apiConfig.baseUrl}${apiConfig.endpoints.auth.tokenRefresh}`,
@@ -57,8 +53,6 @@ const refreshAccessToken = (): Promise<string | null> => {
       tokenStorage.setSession(data.access, data.refresh)
       return data.access as string
     } catch {
-      tokenStorage.clear()
-      onSessionExpired()
       return null
     } finally {
       refreshPromise = null
@@ -79,6 +73,19 @@ http.interceptors.response.use(
       if (access) {
         original.headers.Authorization = `Bearer ${access}`
         return http(original)
+      }
+
+      // Session can't be refreshed — drop it. Before treating this as a hard
+      // logout, retry the request anonymously: public endpoints (universities,
+      // categories, wall of fame…) reject stale tokens even though they don't
+      // need auth, and should still load for a signed-out visitor.
+      tokenStorage.clear()
+      delete original.headers.Authorization
+      try {
+        return await http(original)
+      } catch (anonymousError) {
+        onSessionExpired()
+        return Promise.reject(anonymousError)
       }
     }
 

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { http } from '../services/api/http'
+import { http, publicHttp } from '../services/api/http'
 
 export interface University {
   id: string
@@ -28,7 +28,7 @@ export const useUniversitiesStore = defineStore('universities', {
     async fetchUniversities() {
       this.isLoading = true
       try {
-        const { data } = await http.get<University[]>('/universities/')
+        const { data } = await publicHttp.get<University[]>('/universities/')
         if (Array.isArray(data)) {
           this.universities = data
         }
@@ -41,7 +41,7 @@ export const useUniversitiesStore = defineStore('universities', {
 
     async searchUniversities(search: string): Promise<University[]> {
       try {
-        const { data } = await http.get<University[]>('/universities/', {
+        const { data } = await publicHttp.get<University[]>('/universities/', {
           params: { search },
         })
         return Array.isArray(data) ? data : []
