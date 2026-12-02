@@ -117,16 +117,24 @@
             <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
               {{ t('taifa.register.university') }}
             </label>
-            <VaSelect
-              v-model="form.university"
-              :options="uniOptions"
-              value-by="value"
-              text-by="text"
-              searchable
-              :placeholder="t('taifa.register.searchUniversity')"
-              :no-options-text="t('taifa.register.noUniversityFound')"
-              class="uni-search-select"
-            />
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <span class="material-icons text-lg">school</span>
+              </span>
+              <select
+                v-model="form.university"
+                required
+                class="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all appearance-none cursor-pointer"
+              >
+                <option value="" disabled>{{ t('taifa.register.selectUniversity') }}</option>
+                <option v-for="uni in uniStore.universities" :key="uni.id" :value="uni.name">
+                  {{ uni.code }} - {{ uni.name }}
+                </option>
+              </select>
+              <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
+                <span class="material-icons text-lg">expand_more</span>
+              </span>
+            </div>
           </div>
 
           <!-- Entertainment Category -->
@@ -257,7 +265,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useComedianApplicationsStore } from '../../stores/comedian-applications'
@@ -329,21 +337,6 @@ watch(
   },
   { deep: true },
 )
-
-// Searchable university select — options loaded once, filtered client-side
-// by VaSelect; the backend also exposes ?search= for direct API consumers.
-// A restored draft value that no longer matches any university (renamed or
-// removed) is kept as its own option — otherwise VaSelect throws
-// "Could not find item" for the unmatched model value.
-const uniOptions = computed(() => {
-  const options = uniStore.universities
-    .filter((u) => u.is_active)
-    .map((u) => ({ text: `${u.code} - ${u.name}`, value: u.name }))
-  if (form.university && !options.some((o) => o.value === form.university)) {
-    options.unshift({ text: form.university, value: form.university })
-  }
-  return options
-})
 
 const isSubmitting = ref(false)
 const submitError = ref('')

@@ -3,7 +3,7 @@ import { apiConfig } from './config'
 import { tokenStorage } from './token-storage'
 
 export const http = axios.create({
-  baseURL: apiConfig.baseUrl,
+  baseURL: apiConfig.requestBaseUrl,
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
 })
@@ -12,7 +12,7 @@ export const http = axios.create({
  * are not associated with a logged-in account (e.g. the open application
  * form, which must create a fresh application for every submission). */
 export const publicHttp = axios.create({
-  baseURL: apiConfig.baseUrl,
+  baseURL: apiConfig.requestBaseUrl,
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
 })
@@ -46,7 +46,7 @@ const refreshAccessToken = (): Promise<string | null> => {
     if (!refresh) return null
     try {
       const { data } = await axios.post(
-        `${apiConfig.baseUrl}${apiConfig.endpoints.auth.tokenRefresh}`,
+        `${apiConfig.requestBaseUrl}${apiConfig.endpoints.auth.tokenRefresh}`,
         { refresh },
         { timeout: 10000 },
       )

@@ -10,6 +10,11 @@ const env = import.meta.env
 
 export const apiConfig = {
   baseUrl: `${env.VITE_API_PROXY_TARGET}${env.VITE_API_BASE_URL}`,
+  /** Base URL for actual HTTP requests. In dev this stays same-origin so
+   * requests flow through the Vite proxy (VITE_API_PROXY_PREFIX) and skip
+   * CORS entirely; in production builds it's the absolute API host.
+   * baseUrl above remains absolute — it is used to build shareable URLs. */
+  requestBaseUrl: import.meta.env.DEV ? env.VITE_API_BASE_URL : `${env.VITE_API_PROXY_TARGET}${env.VITE_API_BASE_URL}`,
   endpoints: {
     auth: {
       register: env.VITE_API_AUTH_REGISTER,
