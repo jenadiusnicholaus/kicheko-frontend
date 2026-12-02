@@ -402,7 +402,10 @@
       "title": "Ombi la Kipaji",
       "next": "Endelea",
       "submitFailed": "Hatukuweza kuwasilisha ombi lako. Tafadhali jaribu tena.",
-      "feeNotice": "Ada ya usajili: TSh {fee} — utalipa katika hatua inayofuata kupitia mobile money."
+      "feeNotice": "Ada ya usajili: TSh {fee} — utalipa katika hatua inayofuata kupitia mobile money.",
+      "searchUniversity": "Andika kutafuta chuo chako...",
+      "noUniversityFound": "Hakuna chuo kinacholingana na utafutaji wako.",
+      "selectUniversityFromList": "Tafadhali tafuta na uchague chuo chako kutoka kwenye orodha."
     },
     "nani": {
       "title": "Nani ni Nani?",

@@ -39,6 +39,17 @@ export const useUniversitiesStore = defineStore('universities', {
       }
     },
 
+    async searchUniversities(search: string): Promise<University[]> {
+      try {
+        const { data } = await http.get<University[]>('/universities/', {
+          params: { search },
+        })
+        return Array.isArray(data) ? data : []
+      } catch {
+        return []
+      }
+    },
+
     async createUniversity(payload: { name: string; code: string; badge?: string; location?: string }) {
       const { data } = await http.post<University>('/universities/', {
         name: payload.name,
