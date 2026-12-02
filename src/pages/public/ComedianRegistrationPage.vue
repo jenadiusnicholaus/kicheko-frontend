@@ -334,9 +334,18 @@ watch(
 
 // Searchable university select — options loaded once, filtered client-side
 // by VaSelect; the backend also exposes ?search= for direct API consumers.
-const uniOptions = computed(() =>
-  uniStore.universities.filter((u) => u.is_active).map((u) => ({ text: `${u.code} - ${u.name}`, value: u.name })),
-)
+// A restored draft value that no longer matches any university (renamed or
+// removed) is kept as its own option — otherwise VaSelect throws
+// "Could not find item" for the unmatched model value.
+const uniOptions = computed(() => {
+  const options = uniStore.universities
+    .filter((u) => u.is_active)
+    .map((u) => ({ text: `${u.code} - ${u.name}`, value: u.name }))
+  if (form.university && !options.some((o) => o.value === form.university)) {
+    options.unshift({ text: form.university, value: form.university })
+  }
+  return options
+})
 
 const isSubmitting = ref(false)
 const submitError = ref('')
