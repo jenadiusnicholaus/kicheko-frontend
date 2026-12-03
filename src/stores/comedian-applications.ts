@@ -111,6 +111,8 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
     applicationsOpen: true,
     voteFee: 1000,
     applicationFee: 10000,
+    /** Active backend payment gateway: 'payit' | 'snippe'. */
+    paymentGateway: 'payit' as 'payit' | 'snippe',
     configLoaded: false,
     voteList: [] as VoteListApplicant[],
     voteBatches: [] as VoteBatch[],
@@ -227,6 +229,7 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
             this.applicationsOpen = !!data?.applications_open
             this.voteFee = data?.vote_fee ?? this.voteFee
             this.applicationFee = data?.application_fee ?? this.applicationFee
+            this.paymentGateway = data?.payment_gateway === 'snippe' ? 'snippe' : 'payit'
             this.configLoaded = true
           })
           .catch(() => {
