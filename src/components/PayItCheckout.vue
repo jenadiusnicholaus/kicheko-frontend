@@ -104,6 +104,13 @@ async function checkPaymentStatus(): Promise<boolean> {
       })
       return true
     }
+    // Declined / cancelled / timed out on the phone — stop waiting and
+    // return to the pay form so the payer can request a fresh prompt.
+    if (s && ['failed', 'expired', 'cancelled'].includes(s.payment_status)) {
+      stopPolling()
+      paymentInitiated.value = false
+      initiateError.value = t('taifa.payment.failGeneric')
+    }
   } catch {
     /* ignore network error */
   } finally {
@@ -129,7 +136,9 @@ function startPolling(): void {
  * payer's phone. */
 async function recheckPaymentStatus(): Promise<void> {
   const paid = await checkPaymentStatus()
-  if (!paid) await initiatePayment()
+  // checkPaymentStatus leaves the waiting panel when the payment failed —
+  // then the payer retries from the form instead of an automatic re-push.
+  if (!paid && paymentInitiated.value) await initiatePayment()
 }
 
 function cancelWaiting(): void {
@@ -321,7 +330,9 @@ onBeforeUnmount(() => {
               <span>{{ t('taifa.payment.instructions') }}</span>
             </p>
 
+            <!-- Hosted Pay-IT page — only offered while Pay-IT is the active gateway -->
             <button
+              v-if="applicationsStore.paymentGateway === 'payit'"
               type="button"
               class="block mx-auto text-[11px] font-bold text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 underline underline-offset-2 transition-colors cursor-pointer"
               @click="openPayItPopup"
