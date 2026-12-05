@@ -59,12 +59,12 @@ function openPayItPopup(): void {
   window.open(props.checkoutUrl, '_blank', 'noopener,noreferrer')
 }
 
-async function initiatePayment(): Promise<void> {
+async function initiatePayment({ force = false }: { force?: boolean } = {}): Promise<void> {
   if (!props.applicationId || isInitiating.value) return
   initiateError.value = ''
   isInitiating.value = true
   try {
-    const res = await applicationsStore.initiatePayment(props.applicationId, payerPhone.value)
+    const res = await applicationsStore.initiatePayment(props.applicationId, payerPhone.value, { force })
     paymentId.value = res.payment_id
     paymentInitiated.value = true
     savePendingPayment({
@@ -312,7 +312,7 @@ onBeforeUnmount(() => {
               type="button"
               :disabled="isInitiating"
               class="w-full py-3.5 rounded-2xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all active:scale-98 cursor-pointer disabled:opacity-60"
-              @click="initiatePayment"
+              @click="initiatePayment({ force: true })"
             >
               <span v-if="isInitiating" class="material-icons animate-spin text-lg">sync</span>
               <span v-else class="material-icons text-lg">send_to_mobile</span>

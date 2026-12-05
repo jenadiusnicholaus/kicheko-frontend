@@ -533,6 +533,22 @@
                 {{ t('taifa.admin.rejectBtn') }}
               </button>
 
+              <!-- Copy payment resume link -->
+              <button
+                v-if="app.paymentStatus !== 'paid' && app.status !== 'rejected'"
+                type="button"
+                class="px-2.5 py-1.5 rounded-xl border border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-xs font-bold transition-all flex items-center gap-1"
+                :title="t('taifa.admin.copyPaymentLinkBtn')"
+                @click="copyPaymentLink(app)"
+              >
+                <span class="material-icons text-sm">{{ copiedPaymentLinkId === app.id ? 'check' : 'link' }}</span>
+                <span>{{
+                  copiedPaymentLinkId === app.id
+                    ? t('taifa.admin.paymentLinkCopiedBtn')
+                    : t('taifa.admin.copyPaymentLinkBtn')
+                }}</span>
+              </button>
+
               <!-- Send Login Details -->
               <button
                 v-if="app.userId && app.paymentStatus === 'paid' && app.status !== 'rejected'"
@@ -575,6 +591,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { defineVaDataTableColumns } from 'vuestic-ui'
 import { useComedianApplicationsStore } from '../../../stores/comedian-applications'
 import type { ComedianApplication } from '../../../stores/comedian-applications'
@@ -582,6 +599,7 @@ import { useVotingBatchesStore } from '../../../stores/voting-batches'
 import type { VotingBatch } from '../../../stores/voting-batches'
 
 const { t } = useI18n()
+const router = useRouter()
 const applicationsStore = useComedianApplicationsStore()
 const votingBatchesStore = useVotingBatchesStore()
 const batchFilter = ref<'all' | 'none' | number>('all')
@@ -770,7 +788,7 @@ const addSelectedToBatch = async () => {
   }
 }
 
-const currentFilter = ref<'all' | 'pending_review' | 'approved' | 'rejected'>('all')
+const currentFilter = ref<'all' | 'pending_review' | 'approved' | 'unpaid' | 'rejected'>('all')
 const searchQuery = ref('')
 
 const restoreBatchFilter = () => {
@@ -833,6 +851,11 @@ const filterTabs = computed(() => [
     count: batchFilteredApplications.value.filter((app) => app.status === 'approved').length,
   },
   {
+    id: 'unpaid' as const,
+    label: t('taifa.admin.filterUnpaid'),
+    count: batchFilteredApplications.value.filter((app) => app.paymentStatus !== 'paid').length,
+  },
+  {
     id: 'rejected' as const,
     label: t('taifa.admin.filterRejected'),
     count: batchFilteredApplications.value.filter((app) => app.status === 'rejected').length,
@@ -844,6 +867,7 @@ const filteredApplications = computed(() => {
     if (currentFilter.value === 'pending_review' && app.status !== 'pending' && app.status !== 'paid_pending_review')
       return false
     if (currentFilter.value === 'approved' && app.status !== 'approved') return false
+    if (currentFilter.value === 'unpaid' && app.paymentStatus === 'paid') return false
     if (currentFilter.value === 'rejected' && app.status !== 'rejected') return false
 
     if (searchQuery.value.trim()) {
@@ -852,8 +876,10 @@ const filteredApplications = computed(() => {
         app.firstName.toLowerCase().includes(q) ||
         app.lastName.toLowerCase().includes(q) ||
         app.username.toLowerCase().includes(q) ||
+        (app.email || '').toLowerCase().includes(q) ||
         app.university.toLowerCase().includes(q) ||
         app.entertainmentType.toLowerCase().includes(q) ||
+        app.paymentRef.toLowerCase().includes(q) ||
         app.phone.includes(q)
       if (!match) return false
     }
@@ -867,6 +893,32 @@ const confirmApp = (id: string) => {
 
 const rejectApp = (id: string) => {
   applicationsStore.rejectApplication(id)
+}
+
+const copiedPaymentLinkId = ref<string | null>(null)
+let copiedPaymentLinkTimer: ReturnType<typeof setTimeout> | null = null
+
+const copyPaymentLink = async (app: ComedianApplication) => {
+  const resolved = router.resolve({
+    name: 'payment-checkout',
+    query: {
+      app: app.id,
+      name: app.displayName || `${app.firstName} ${app.lastName}`.trim() || app.username,
+      phone: app.phone,
+      uni: app.university,
+    },
+  })
+  const url = new URL(resolved.href, window.location.origin).toString()
+  try {
+    await navigator.clipboard.writeText(url)
+    copiedPaymentLinkId.value = app.id
+    if (copiedPaymentLinkTimer) clearTimeout(copiedPaymentLinkTimer)
+    copiedPaymentLinkTimer = setTimeout(() => {
+      if (copiedPaymentLinkId.value === app.id) copiedPaymentLinkId.value = null
+    }, 2500)
+  } catch {
+    window.prompt(t('taifa.admin.copyPaymentLinkManual'), url)
+  }
 }
 
 const sendingCredentials = ref<string | null>(null)

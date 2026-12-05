@@ -127,7 +127,7 @@
         >
           <p class="text-sm text-amber-800 dark:text-amber-300 mb-3">{{ t('taifa.profile.paymentPending') }}</p>
           <RouterLink
-            :to="{ name: 'payment-checkout' }"
+            :to="{ name: 'payment-checkout', query: paymentCheckoutQuery }"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-black text-xs shadow transition-all"
           >
             <span class="material-icons text-sm">payments</span>
@@ -151,6 +151,16 @@ const authStore = useAuthStore()
 const store = useComedianApplicationsStore()
 
 const app = computed(() => store.myApplication)
+const paymentCheckoutQuery = computed(() => {
+  const a = app.value
+  if (!a) return {}
+  return {
+    app: a.id,
+    name: a.displayName || `${a.firstName} ${a.lastName}`.trim() || a.username,
+    phone: a.phone,
+    uni: a.university,
+  }
+})
 
 const avatarUrl = computed(() => resolveMediaUrl(authStore.user?.avatar))
 const avatarFailed = ref(false)

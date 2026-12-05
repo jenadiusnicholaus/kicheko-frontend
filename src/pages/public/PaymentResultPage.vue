@@ -93,14 +93,17 @@ onMounted(() => {
   // was the application fee (credentials emailed) vs a vote purchase. The
   // redirect's payment id can be the reference rather than the cs_ id, so
   // also try matching on the stored application id.
-  const appId = sessionStorage.getItem('pending_application_id') || undefined
+  const appId =
+    localStorage.getItem('pending_application_id') || sessionStorage.getItem('pending_application_id') || undefined
   const pending =
     (paymentId.value ? getPendingPayment(paymentId.value) : undefined) ?? findPendingPayment('application_fee', appId)
   isApplicationPayment.value = pending?.purpose === 'application_fee'
-  // The signed webhook links the payment to the application via metadata —
-  // nothing to record client-side.
-  sessionStorage.removeItem('pending_application_id')
   if (isSuccess.value) {
+    // Only clear the resume markers after a successful payment. Failed or
+    // abandoned attempts stay resumable when the applicant comes back.
+    localStorage.removeItem('pending_application_id')
+    sessionStorage.removeItem('pending_application_id')
+    localStorage.removeItem('taifa_registration_draft')
     sessionStorage.removeItem('taifa_registration_draft')
     if (paymentId.value) removePendingPayment(paymentId.value)
   }

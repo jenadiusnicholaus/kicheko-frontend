@@ -709,7 +709,7 @@
       "filterApproved": "Approved",
       "filterUnpaid": "Unpaid",
       "filterRejected": "Rejected",
-      "searchPlaceholder": "Search name, university, phone...",
+      "searchPlaceholder": "Search name, email, phone, payment ref...",
       "applicantTh": "Applicant",
       "universityTh": "University",
       "categoryTh": "Category",
@@ -924,6 +924,9 @@
         "activeLabel": "Active (visible to voters)",
         "deleteConfirm": "Delete this vote package? Past purchases keep their record."
       },
+      "copyPaymentLinkBtn": "Copy payment link",
+      "paymentLinkCopiedBtn": "Link copied",
+      "copyPaymentLinkManual": "Copy this payment link:",
       "sendCredentialsBtn": "Send Login Details",
       "sendCredentialsConfirm": "Send login details to {name}? A new temporary password will be generated and emailed.",
       "credentialsResultTitle": "Login details ready:",

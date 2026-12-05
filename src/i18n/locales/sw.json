@@ -601,7 +601,7 @@
       "filterApproved": "Yaliyoidhinishwa",
       "filterUnpaid": "Bado Hayajalipwa",
       "filterRejected": "Yaliyokataliwa",
-      "searchPlaceholder": "Tafuta jina, chuo, simu...",
+      "searchPlaceholder": "Tafuta jina, barua pepe, simu, rejea ya malipo...",
       "applicantTh": "Mwombaji",
       "universityTh": "Chuo Kikuu",
       "categoryTh": "Aina",
@@ -816,6 +816,9 @@
         "activeLabel": "Kinatumika (kinaonekana kwa wapiga kura)",
         "deleteConfirm": "Futa kifurushi hiki cha kura? Manunuzi yaliyopita yatabaki."
       },
+      "copyPaymentLinkBtn": "Nakili kiungo cha malipo",
+      "paymentLinkCopiedBtn": "Kiungo kimenakiliwa",
+      "copyPaymentLinkManual": "Nakili kiungo hiki cha malipo:",
       "sendCredentialsBtn": "Tuma Taarifa za Kuingia",
       "sendCredentialsConfirm": "Tuma taarifa za kuingia kwa {name}? Nenosiri jipya la muda litatengenezwa na kutumwa kwa barua pepe.",
       "credentialsResultTitle": "Taarifa za kuingia ziko tayari:",

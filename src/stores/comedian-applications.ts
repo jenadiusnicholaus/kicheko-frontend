@@ -31,7 +31,6 @@ export interface ComedianApplication {
   voteCount: number
   batchId: number | null
   batchTitle: string | null
-  tempPassword?: string
   credentialsSentAt?: string
   credentialsSentVia?: string
 }
@@ -86,7 +85,6 @@ function normalizeBackendApplication(raw: any): ComedianApplication {
     voteCount: raw.vote_count ?? 0,
     batchId: raw.batch ?? null,
     batchTitle: raw.batch_title ?? null,
-    tempPassword: raw.temp_password || undefined,
     credentialsSentAt: raw.credentials_sent_at || undefined,
     credentialsSentVia: raw.credentials_sent_via || undefined,
   }
@@ -173,7 +171,9 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
         bio: payload.bio || '',
       })
       const newApp = normalizeBackendApplication(data)
-      this.applications.unshift(newApp)
+      const existingIndex = this.applications.findIndex((a) => a.id === newApp.id)
+      if (existingIndex !== -1) this.applications[existingIndex] = newApp
+      else this.applications.unshift(newApp)
       return newApp
     },
 
@@ -181,11 +181,13 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
     async initiatePayment(
       id: string,
       mobileNumber: string,
+      { force = false }: { force?: boolean } = {},
     ): Promise<{ payment_id: string; status: string; already_initiated?: boolean }> {
       const { data } = await http.post('/payments/initiate/', {
         purpose: 'application_fee',
         reference_id: id,
         mobile_number: mobileNumber,
+        ...(force ? { force: true } : {}),
       })
       return data
     },
@@ -196,10 +198,20 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       payment_status: string
       payment_reference: string
       status: string
+      purpose?: string
+      application_id?: string
     } | null> {
       try {
         const { data } = await http.get(`/payments/${paymentId}/status/`)
         if (isTerminalPayment(data)) removePendingPayment(paymentId)
+        if (data?.purpose === 'application_fee' && (data.confirmed || data.payment_status === 'paid')) {
+          try {
+            localStorage.removeItem('pending_application_id')
+            sessionStorage.removeItem('pending_application_id')
+          } catch {
+            /* ignore storage access error */
+          }
+        }
         return data
       } catch {
         return null

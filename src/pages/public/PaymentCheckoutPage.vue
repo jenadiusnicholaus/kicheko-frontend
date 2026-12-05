@@ -31,7 +31,7 @@ const applicationId = computed(() => {
   const fromQuery = String(route.query.app || '')
   if (fromQuery) return fromQuery
   try {
-    return sessionStorage.getItem('pending_application_id') || ''
+    return localStorage.getItem('pending_application_id') || sessionStorage.getItem('pending_application_id') || ''
   } catch {
     return ''
   }

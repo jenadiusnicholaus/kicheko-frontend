@@ -7,7 +7,7 @@
 
     <!-- Pending payment banner — an earlier application payment was never finished -->
     <div
-      v-if="pendingPayment"
+      v-if="pendingPayment || unfinishedApplicationId"
       class="w-full mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-center gap-3"
     >
       <span class="material-icons text-amber-500 text-2xl shrink-0">schedule</span>
@@ -281,27 +281,41 @@ const entTypesStore = useEntertainmentTypesStore()
 
 /** An application payment that was initiated earlier but never confirmed. */
 const pendingPayment = ref<PendingPayment | null>(null)
+/** An application that was submitted but never reached a successful payment. */
+const unfinishedApplicationId = ref('')
+
+const readPendingApplicationId = () => {
+  try {
+    return localStorage.getItem('pending_application_id') || sessionStorage.getItem('pending_application_id') || ''
+  } catch {
+    return ''
+  }
+}
 
 onMounted(async () => {
   uniStore.fetchUniversities()
   entTypesStore.fetchTypes()
   applicationsStore.fetchConfig()
   const pending = findPendingPayment('application_fee')
-  if (!pending) return
-  // If the webhook already confirmed it, fetchPaymentStatus clears the
-  // record — only show the banner while the payment is still outstanding.
-  await applicationsStore.fetchPaymentStatus(pending.paymentId)
-  pendingPayment.value = findPendingPayment('application_fee') || null
+  if (pending) {
+    // If the webhook already confirmed it, fetchPaymentStatus clears the
+    // record — only show the banner while the payment is still outstanding.
+    await applicationsStore.fetchPaymentStatus(pending.paymentId)
+    pendingPayment.value = findPendingPayment('application_fee') || null
+  }
+  if (!pendingPayment.value) unfinishedApplicationId.value = readPendingApplicationId()
 })
 
 const resumePendingPayment = () => {
-  if (!pendingPayment.value) return
+  const applicationId = pendingPayment.value?.referenceId || unfinishedApplicationId.value
+  if (!applicationId) return
   router.push({
     name: 'payment-checkout',
     query: {
-      app: pendingPayment.value.referenceId || '',
-      name: pendingPayment.value.label || '',
-      phone: pendingPayment.value.phone || '',
+      app: applicationId,
+      name: pendingPayment.value?.label || `${form.firstName} ${form.lastName}`.trim(),
+      phone: pendingPayment.value?.phone || form.phone,
+      uni: form.university || undefined,
     },
   })
 }
@@ -320,7 +334,7 @@ const form = reactive({
 // Restore in-progress form details so a refresh or navigating back from
 // the checkout doesn't wipe what the applicant already typed.
 try {
-  const draft = sessionStorage.getItem(FORM_DRAFT_KEY)
+  const draft = localStorage.getItem(FORM_DRAFT_KEY) || sessionStorage.getItem(FORM_DRAFT_KEY)
   if (draft) Object.assign(form, JSON.parse(draft))
 } catch {
   /* ignore storage access error */
@@ -330,7 +344,8 @@ watch(
   form,
   (v) => {
     try {
-      sessionStorage.setItem(FORM_DRAFT_KEY, JSON.stringify(v))
+      localStorage.setItem(FORM_DRAFT_KEY, JSON.stringify(v))
+      sessionStorage.removeItem(FORM_DRAFT_KEY)
     } catch {
       /* ignore storage access error */
     }
@@ -383,14 +398,18 @@ const handleSubmit = async () => {
     if (app.paymentStatus === 'paid') {
       alreadyRegistered.value = true
       try {
+        localStorage.removeItem(FORM_DRAFT_KEY)
         sessionStorage.removeItem(FORM_DRAFT_KEY)
+        localStorage.removeItem('pending_application_id')
+        sessionStorage.removeItem('pending_application_id')
       } catch {
         /* ignore storage access error */
       }
       return
     }
     try {
-      sessionStorage.setItem('pending_application_id', app.id)
+      localStorage.setItem('pending_application_id', app.id)
+      sessionStorage.removeItem('pending_application_id')
     } catch {
       /* ignore storage access error */
     }
