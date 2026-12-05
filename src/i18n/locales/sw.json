@@ -405,7 +405,17 @@
       "feeNotice": "Ada ya usajili: TSh {fee} — utalipa katika hatua inayofuata kupitia mobile money.",
       "searchUniversity": "Andika kutafuta chuo chako...",
       "noUniversityFound": "Hakuna chuo kinacholingana na utafutaji wako.",
-      "selectUniversityFromList": "Tafadhali tafuta na uchague chuo chako kutoka kwenye orodha."
+      "selectUniversityFromList": "Tafadhali tafuta na uchague chuo chako kutoka kwenye orodha.",
+      "lookupTitle": "Je, ulituma ombi lakini hujamaliza malipo?",
+      "lookupDesc": "Tafuta jina, barua pepe au namba yako ya simu kupata ombi lako ambalo halijalipwa na uendelee moja kwa moja na malipo.",
+      "lookupPlaceholder": "Umewahi kuomba? Tafuta jina, barua pepe au simu...",
+      "lookupButton": "Tafuta",
+      "lookupSearching": "Inatafuta...",
+      "lookupMin": "Andika angalau herufi 3 kutafuta.",
+      "lookupFailed": "Hatukuweza kutafuta maombi kwa sasa. Tafadhali jaribu tena.",
+      "lookupEmpty": "Hakuna ombi lililosubiri malipo lililopatikana. Unaweza kuendelea na ombi jipya hapa chini.",
+      "lookupUnpaidBadge": "Malipo yanasubiri",
+      "lookupContinue": "Endelea na malipo"
     },
     "nani": {
       "title": "Nani ni Nani?",

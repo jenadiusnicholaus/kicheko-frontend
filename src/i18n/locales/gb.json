@@ -513,7 +513,17 @@
       "feeNotice": "Application fee: TSh {fee} — you will pay in the next step via mobile money.",
       "searchUniversity": "Type to search your university...",
       "noUniversityFound": "No university matches your search.",
-      "selectUniversityFromList": "Please search and select your university from the list."
+      "selectUniversityFromList": "Please search and select your university from the list.",
+      "lookupTitle": "Applied before but didn't finish payment?",
+      "lookupDesc": "Search your name, email, or phone number to find your unpaid application and continue directly to payment.",
+      "lookupPlaceholder": "Applied before? Search name, email or phone...",
+      "lookupButton": "Search",
+      "lookupSearching": "Searching...",
+      "lookupMin": "Type at least 3 characters to search.",
+      "lookupFailed": "We could not search applications right now. Please try again.",
+      "lookupEmpty": "No unpaid application was found for that search. You can continue with a new application below.",
+      "lookupUnpaidBadge": "Payment pending",
+      "lookupContinue": "Continue payment"
     },
     "nani": {
       "title": "Nani ni Nani?",

@@ -35,6 +35,21 @@ export interface ComedianApplication {
   credentialsSentVia?: string
 }
 
+export interface UnpaidApplicationLookup {
+  id: string
+  firstName: string
+  lastName: string
+  displayName: string
+  university: string
+  universityCode: string
+  entertainmentType: string
+  phoneNumber: string
+  email: string
+  status: string
+  paymentStatus: string
+  appliedAt: string
+}
+
 export interface VoteListApplicant {
   id: string
   name: string
@@ -87,6 +102,23 @@ function normalizeBackendApplication(raw: any): ComedianApplication {
     batchTitle: raw.batch_title ?? null,
     credentialsSentAt: raw.credentials_sent_at || undefined,
     credentialsSentVia: raw.credentials_sent_via || undefined,
+  }
+}
+
+function normalizeUnpaidApplicationLookup(raw: any): UnpaidApplicationLookup {
+  return {
+    id: String(raw.id),
+    firstName: raw.first_name || '',
+    lastName: raw.last_name || '',
+    displayName: raw.display_name || `${raw.first_name || ''} ${raw.last_name || ''}`.trim(),
+    university: raw.university || '',
+    universityCode: raw.university_code || '',
+    entertainmentType: raw.entertainment_type || '',
+    phoneNumber: raw.phone_number || '',
+    email: raw.email || '',
+    status: raw.status || '',
+    paymentStatus: raw.payment_status || '',
+    appliedAt: raw.applied_at ? raw.applied_at.replace('T', ' ').slice(0, 16) : '',
   }
 }
 
@@ -145,6 +177,12 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       } finally {
         this.isLoading = false
       }
+    },
+
+    /** Public privacy-safe lookup for unpaid applications that can be resumed. */
+    async lookupUnpaidApplications(search: string): Promise<UnpaidApplicationLookup[]> {
+      const { data } = await publicHttp.get('/applications/lookup/', { params: { search } })
+      return Array.isArray(data) ? data.map(normalizeUnpaidApplicationLookup) : []
     },
 
     async createApplication(payload: {

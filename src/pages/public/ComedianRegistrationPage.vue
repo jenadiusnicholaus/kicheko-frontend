@@ -33,7 +33,7 @@
       class="w-full bg-white dark:bg-zinc-900 border border-gray-200/90 dark:border-zinc-800 rounded-3xl shadow-xl p-6 sm:p-10 transition-all relative overflow-hidden"
     >
       <!-- Form Header -->
-      <div class="text-center mb-8">
+      <div class="text-center mb-5">
         <h2 class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
           {{ t('taifa.register.createAccount') }}
         </h2>
@@ -48,6 +48,102 @@
             t('taifa.register.feeNotice', { fee: applicationsStore.applicationFee.toLocaleString() })
           }}</template>
         </p>
+      </div>
+
+      <!-- Existing unpaid application lookup — one compact row; results overlay the form instead of pushing it down -->
+      <div class="relative z-20 mb-4">
+        <div
+          class="flex items-center gap-2 rounded-xl border border-sky-100 dark:border-sky-900/50 bg-sky-50/80 dark:bg-sky-950/20 p-1.5"
+          :title="t('taifa.register.lookupTitle')"
+        >
+          <span class="material-icons text-sky-500 text-lg shrink-0 pl-1.5">person_search</span>
+          <input
+            v-model="lookupQuery"
+            type="search"
+            :placeholder="t('taifa.register.lookupPlaceholder')"
+            :aria-label="t('taifa.register.lookupTitle')"
+            class="min-w-0 flex-1 bg-transparent py-1.5 text-xs sm:text-sm text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none"
+            @keyup.enter.prevent="searchExistingApplications"
+          />
+          <button
+            type="button"
+            :disabled="lookupSearching || lookupQuery.trim().length < 3"
+            class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-[11px] font-black flex items-center justify-center gap-1 transition-colors cursor-pointer"
+            @click="searchExistingApplications"
+          >
+            <span v-if="lookupSearching" class="material-icons text-sm animate-spin">sync</span>
+            <span v-else class="material-icons text-sm">search</span>
+            <span class="hidden sm:inline">{{
+              lookupSearching ? t('taifa.register.lookupSearching') : t('taifa.register.lookupButton')
+            }}</span>
+          </button>
+        </div>
+
+        <!-- Floating results panel: absolute so the Back/Next buttons are never pushed off-screen -->
+        <div
+          v-if="lookupSearched || lookupError"
+          class="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xl p-3 max-h-72 overflow-y-auto"
+        >
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+              {{ t('taifa.register.lookupDesc') }}
+            </p>
+            <button
+              type="button"
+              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
+              :aria-label="t('taifa.register.cancel')"
+              @click="closeLookupResults"
+            >
+              <span class="material-icons text-base">close</span>
+            </button>
+          </div>
+
+          <p v-if="lookupError" class="text-[11px] font-semibold text-red-600 dark:text-red-400">
+            {{ lookupError }}
+          </p>
+          <p v-else-if="lookupResults.length === 0" class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+            {{ t('taifa.register.lookupEmpty') }}
+          </p>
+
+          <div v-else class="space-y-2">
+            <div
+              v-for="application in lookupResults"
+              :key="application.id"
+              class="rounded-xl border border-gray-100 dark:border-zinc-800 bg-gray-50/80 dark:bg-zinc-800/50 p-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5"
+            >
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="text-sm font-black text-gray-900 dark:text-white truncate">
+                    {{ application.displayName }}
+                  </p>
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-black"
+                  >
+                    {{ t('taifa.register.lookupUnpaidBadge') }}
+                  </span>
+                </div>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                  {{ application.university
+                  }}<span v-if="application.entertainmentType"> • {{ application.entertainmentType }}</span>
+                </p>
+                <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 truncate">
+                  <span v-if="application.email">{{ application.email }}</span>
+                  <span v-if="application.email && application.phoneNumber"> • </span>
+                  <span v-if="application.phoneNumber">{{ application.phoneNumber }}</span>
+                  <span v-if="application.appliedAt"> • {{ application.appliedAt }}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                @click="continueLookupPayment(application)"
+              >
+                <span class="material-icons text-sm">payments</span>
+                <span>{{ t('taifa.register.lookupContinue') }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Registration Form -->
@@ -268,7 +364,7 @@
 import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useComedianApplicationsStore } from '../../stores/comedian-applications'
+import { useComedianApplicationsStore, type UnpaidApplicationLookup } from '../../stores/comedian-applications'
 import { useUniversitiesStore } from '../../stores/universities'
 import { useEntertainmentTypesStore } from '../../stores/entertainment-types'
 import { findPendingPayment, type PendingPayment } from '../../lib/pending-payments'
@@ -283,6 +379,13 @@ const entTypesStore = useEntertainmentTypesStore()
 const pendingPayment = ref<PendingPayment | null>(null)
 /** An application that was submitted but never reached a successful payment. */
 const unfinishedApplicationId = ref('')
+
+/** Public lookup for applicants who remember applying but never finished payment. */
+const lookupQuery = ref('')
+const lookupResults = ref<UnpaidApplicationLookup[]>([])
+const lookupSearching = ref(false)
+const lookupSearched = ref(false)
+const lookupError = ref('')
 
 const readPendingApplicationId = () => {
   try {
@@ -316,6 +419,49 @@ const resumePendingPayment = () => {
       name: pendingPayment.value?.label || `${form.firstName} ${form.lastName}`.trim(),
       phone: pendingPayment.value?.phone || form.phone,
       uni: form.university || undefined,
+    },
+  })
+}
+
+const searchExistingApplications = async () => {
+  const search = lookupQuery.value.trim()
+  lookupError.value = ''
+  lookupSearched.value = false
+  lookupResults.value = []
+  if (search.length < 3) {
+    lookupError.value = t('taifa.register.lookupMin')
+    return
+  }
+  lookupSearching.value = true
+  try {
+    lookupResults.value = await applicationsStore.lookupUnpaidApplications(search)
+    lookupSearched.value = true
+  } catch {
+    lookupError.value = t('taifa.register.lookupFailed')
+  } finally {
+    lookupSearching.value = false
+  }
+}
+
+const closeLookupResults = () => {
+  lookupSearched.value = false
+  lookupError.value = ''
+  lookupResults.value = []
+}
+
+const continueLookupPayment = (application: UnpaidApplicationLookup) => {
+  try {
+    localStorage.setItem('pending_application_id', application.id)
+    sessionStorage.removeItem('pending_application_id')
+  } catch {
+    /* ignore storage access error */
+  }
+  router.push({
+    name: 'payment-checkout',
+    query: {
+      app: application.id,
+      name: application.displayName,
+      uni: application.university || undefined,
     },
   })
 }
