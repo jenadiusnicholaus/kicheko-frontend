@@ -265,24 +265,25 @@
             <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
               {{ t('taifa.register.university') }}
             </label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                <span class="material-icons text-lg">school</span>
-              </span>
-              <select
-                v-model="form.university"
-                required
-                class="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all appearance-none cursor-pointer"
-              >
-                <option value="" disabled>{{ t('taifa.register.selectUniversity') }}</option>
-                <option v-for="uni in uniStore.universities" :key="uni.id" :value="uni.name">
-                  {{ uni.code }} - {{ uni.name }}
-                </option>
-              </select>
-              <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
-                <span class="material-icons text-lg">expand_more</span>
-              </span>
-            </div>
+            <VaSelect
+              :key="uniStore.universities.length"
+              v-model="form.university"
+              :options="uniOptions"
+              value-by="value"
+              text-by="text"
+              searchable
+              highlight-matched-text
+              :loading="uniStore.isLoading"
+              :placeholder="t('taifa.register.selectUniversity')"
+              :search-placeholder-text="t('taifa.register.searchUniversity')"
+              :no-options-text="t('taifa.register.noUniversityFound')"
+              :max-height="'280px'"
+              class="uni-search-select w-full"
+            >
+              <template #prependInner>
+                <span class="material-icons text-lg text-gray-400 mr-1">school</span>
+              </template>
+            </VaSelect>
           </div>
 
           <!-- Entertainment Category -->
@@ -417,7 +418,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useComedianApplicationsStore, type ApplicationLookup } from '../../stores/comedian-applications'
@@ -572,6 +573,19 @@ watch(
   { deep: true },
 )
 
+// Searchable university select, filtered client-side. A restored draft value
+// that no longer matches a university is kept as its own option so VaSelect
+// does not throw "Could not find item" for the unmatched model value.
+const uniOptions = computed(() => {
+  const options = uniStore.universities
+    .filter((u) => u.is_active)
+    .map((u) => ({ text: `${u.code} - ${u.name}`, value: u.name }))
+  if (form.university && !options.some((o) => o.value === form.university)) {
+    options.unshift({ text: form.university, value: form.university })
+  }
+  return options
+})
+
 const isSubmitting = ref(false)
 const submitError = ref('')
 const alreadyRegistered = ref(false)
@@ -648,3 +662,55 @@ const handleSubmit = async () => {
   }
 }
 </script>
+
+<style scoped>
+.uni-search-select {
+  --va-input-wrapper-min-height: 46px;
+  --va-input-wrapper-border-radius: 0.75rem;
+  --va-input-wrapper-border-color: #e5e7eb;
+  --va-input-wrapper-background: rgb(249 250 251 / 0.5);
+  --va-input-wrapper-focus-border-color: #febf01;
+  --va-input-wrapper-text-color: #111827;
+  --va-input-wrapper-placeholder-text-color: #9ca3af;
+  font-size: 0.875rem;
+}
+.uni-search-select :deep(.va-input-wrapper__field) {
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+.uni-search-select :deep(.va-input-wrapper--focused .va-input-wrapper__field) {
+  box-shadow: 0 0 0 2px #febf01;
+}
+:global(.dark) .uni-search-select {
+  --va-input-wrapper-border-color: #3f3f46;
+  --va-input-wrapper-background: rgb(39 39 42 / 0.6);
+  --va-input-wrapper-text-color: #ffffff;
+}
+</style>
+
+<style>
+/* VaSelect teleports its dropdown to <body> with z-index 1, which sits under
+   the public layout's z-10 content — lift it above the page and bottom nav. */
+.va-select-dropdown__content {
+  z-index: 60 !important;
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
+}
+/* Long university names wrap: let rows grow instead of overlapping, and keep
+   highlighted search matches inline with the surrounding text. */
+.va-select-dropdown__content .va-select-option {
+  display: block;
+  height: auto !important;
+  min-height: 36px;
+  flex-shrink: 0;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  line-height: 1.35;
+  font-size: 0.8125rem;
+}
+.va-select-dropdown__content .va-select-option__highlighted {
+  display: inline;
+  padding: 0 1px;
+  border-radius: 3px;
+}
+</style>
