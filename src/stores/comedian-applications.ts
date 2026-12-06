@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { http, publicHttp } from '../services/api/http'
 import { isTerminalPayment, removePendingPayment } from '../lib/pending-payments'
+import type { AuthSession } from '../services/api/types'
 
 export interface ComedianApplication {
   id: string
@@ -35,7 +36,7 @@ export interface ComedianApplication {
   credentialsSentVia?: string
 }
 
-export interface UnpaidApplicationLookup {
+export interface ApplicationLookup {
   id: string
   firstName: string
   lastName: string
@@ -47,6 +48,24 @@ export interface UnpaidApplicationLookup {
   email: string
   status: string
   paymentStatus: string
+  paymentConfirmed: boolean
+  appliedAt: string
+}
+
+export interface ApplicationCheckoutDetails {
+  id: string
+  displayName: string
+  firstName: string
+  lastName: string
+  university: string
+  universityCode: string
+  entertainmentType: string
+  phoneNumber: string
+  hasPhone: boolean
+  status: string
+  paymentStatus: string
+  paymentConfirmed: boolean
+  feeAmount: number
   appliedAt: string
 }
 
@@ -105,7 +124,7 @@ function normalizeBackendApplication(raw: any): ComedianApplication {
   }
 }
 
-function normalizeUnpaidApplicationLookup(raw: any): UnpaidApplicationLookup {
+function normalizeApplicationLookup(raw: any): ApplicationLookup {
   return {
     id: String(raw.id),
     firstName: raw.first_name || '',
@@ -118,6 +137,26 @@ function normalizeUnpaidApplicationLookup(raw: any): UnpaidApplicationLookup {
     email: raw.email || '',
     status: raw.status || '',
     paymentStatus: raw.payment_status || '',
+    paymentConfirmed: Boolean(raw.payment_confirmed) || raw.payment_status === 'paid',
+    appliedAt: raw.applied_at ? raw.applied_at.replace('T', ' ').slice(0, 16) : '',
+  }
+}
+
+function normalizeApplicationCheckoutDetails(raw: any): ApplicationCheckoutDetails {
+  return {
+    id: String(raw.id),
+    displayName: raw.display_name || `${raw.first_name || ''} ${raw.last_name || ''}`.trim(),
+    firstName: raw.first_name || '',
+    lastName: raw.last_name || '',
+    university: raw.university || '',
+    universityCode: raw.university_code || '',
+    entertainmentType: raw.entertainment_type || '',
+    phoneNumber: raw.phone_number || '',
+    hasPhone: Boolean(raw.has_phone),
+    status: raw.status || '',
+    paymentStatus: raw.payment_status || '',
+    paymentConfirmed: Boolean(raw.payment_confirmed),
+    feeAmount: raw.fee_amount ?? 0,
     appliedAt: raw.applied_at ? raw.applied_at.replace('T', ' ').slice(0, 16) : '',
   }
 }
@@ -179,10 +218,33 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       }
     },
 
-    /** Public privacy-safe lookup for unpaid applications that can be resumed. */
-    async lookupUnpaidApplications(search: string): Promise<UnpaidApplicationLookup[]> {
+    /** Public privacy-safe lookup for applications that can be resumed or accessed. */
+    async lookupApplications(search: string): Promise<ApplicationLookup[]> {
       const { data } = await publicHttp.get('/applications/lookup/', { params: { search } })
-      return Array.isArray(data) ? data.map(normalizeUnpaidApplicationLookup) : []
+      return Array.isArray(data) ? data.map(normalizeApplicationLookup) : []
+    },
+
+    /** Backward-compatible name for the registration lookup. */
+    async lookupUnpaidApplications(search: string): Promise<ApplicationLookup[]> {
+      return this.lookupApplications(search)
+    },
+
+    /** Minimal public details needed to resume an application checkout. */
+    async fetchApplicationCheckoutDetails(applicationId: string): Promise<ApplicationCheckoutDetails> {
+      const { data } = await publicHttp.get(`/applications/${applicationId}/checkout/`)
+      return normalizeApplicationCheckoutDetails(data)
+    },
+
+    /** Email a private sign-in link for an already-paid application. */
+    async requestProgressAccess(applicationId: string): Promise<{ detail: string }> {
+      const { data } = await publicHttp.post('/applications/progress-access/', { application_id: applicationId })
+      return data
+    },
+
+    /** Exchange the emailed private token for a normal JWT session. */
+    async verifyProgressAccess(token: string): Promise<AuthSession> {
+      const { data } = await publicHttp.post('/applications/progress-access/verify/', { token })
+      return data
     },
 
     async createApplication(payload: {

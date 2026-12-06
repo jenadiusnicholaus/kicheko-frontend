@@ -40,14 +40,24 @@
         <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1.5">
           {{ t('taifa.register.fillDetails') }}
         </p>
-        <p
-          class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:text-amber-300"
+        <div
+          class="mt-3 mx-auto max-w-lg rounded-xl border-2 border-amber-400 dark:border-amber-500 bg-amber-100 dark:bg-amber-950/60 px-3 py-1.5 text-amber-950 dark:text-amber-200 shadow-sm"
+          role="note"
         >
-          <span class="material-icons text-sm">payments</span>
-          <template v-if="applicationsStore.configLoaded">{{
-            t('taifa.register.feeNotice', { fee: applicationsStore.applicationFee.toLocaleString() })
-          }}</template>
-        </p>
+          <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+            <span class="material-icons text-lg">payments</span>
+            <span class="text-[11px] font-black uppercase tracking-wider">{{ t('taifa.register.feeLabel') }}</span>
+            <span class="text-base sm:text-lg font-black tabular-nums">
+              TSh {{ applicationsStore.applicationFee.toLocaleString() }}
+            </span>
+            <span class="hidden sm:inline text-[11px] font-bold text-amber-800 dark:text-amber-300">
+              — {{ t('taifa.register.feeRequiredNotice') }}
+            </span>
+          </div>
+          <p class="sm:hidden text-[10px] font-bold text-center text-amber-800 dark:text-amber-300">
+            {{ t('taifa.register.feeRequiredNotice') }}
+          </p>
+        </div>
       </div>
 
       <!-- Existing unpaid application lookup — one compact row; results overlay the form instead of pushing it down -->
@@ -117,9 +127,18 @@
                     {{ application.displayName }}
                   </p>
                   <span
-                    class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-black"
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black"
+                    :class="
+                      application.paymentConfirmed
+                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                        : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                    "
                   >
-                    {{ t('taifa.register.lookupUnpaidBadge') }}
+                    {{
+                      application.paymentConfirmed
+                        ? t('taifa.register.lookupPaidBadge')
+                        : t('taifa.register.lookupUnpaidBadge')
+                    }}
                   </span>
                 </div>
                 <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
@@ -134,6 +153,7 @@
                 </p>
               </div>
               <button
+                v-if="!application.paymentConfirmed"
                 type="button"
                 class="shrink-0 px-3.5 py-2 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
                 @click="continueLookupPayment(application)"
@@ -141,8 +161,40 @@
                 <span class="material-icons text-sm">payments</span>
                 <span>{{ t('taifa.register.lookupContinue') }}</span>
               </button>
+              <button
+                v-else
+                type="button"
+                :disabled="progressAccessSendingId === application.id"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                @click="requestLookupProgressAccess(application)"
+              >
+                <span class="material-icons text-sm">{{
+                  progressAccessSendingId === application.id
+                    ? 'sync'
+                    : progressAccessSentId === application.id
+                      ? 'mark_email_read'
+                      : 'login'
+                }}</span>
+                <span>{{
+                  progressAccessSendingId === application.id
+                    ? t('taifa.register.lookupProgressSending')
+                    : progressAccessSentId === application.id
+                      ? t('taifa.register.lookupProgressSent')
+                      : t('taifa.register.lookupViewProgress')
+                }}</span>
+              </button>
             </div>
           </div>
+
+          <p
+            v-if="progressAccessSentId"
+            class="mt-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 px-3 py-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+          >
+            {{ t('taifa.register.lookupProgressHint') }}
+          </p>
+          <p v-if="progressAccessError" class="mt-2 text-[11px] font-semibold text-red-600 dark:text-red-400">
+            {{ progressAccessError }}
+          </p>
         </div>
       </div>
 
@@ -311,7 +363,11 @@
               class="w-full py-3.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-sm font-black flex items-center justify-center gap-2 shadow-md hover:shadow-[#FEBF01]/30 transition-all active:scale-98 disabled:opacity-60 cursor-pointer"
             >
               <span v-if="isSubmitting" class="material-icons animate-spin text-base">sync</span>
-              <span>{{ isSubmitting ? t('taifa.register.confirming') : t('taifa.register.next') }}</span>
+              <span>{{
+                isSubmitting
+                  ? t('taifa.register.confirming')
+                  : t('taifa.register.nextWithFee', { fee: applicationsStore.applicationFee.toLocaleString() })
+              }}</span>
               <span v-if="!isSubmitting" class="material-icons text-base">arrow_forward</span>
             </button>
           </div>
@@ -364,7 +420,7 @@
 import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useComedianApplicationsStore, type UnpaidApplicationLookup } from '../../stores/comedian-applications'
+import { useComedianApplicationsStore, type ApplicationLookup } from '../../stores/comedian-applications'
 import { useUniversitiesStore } from '../../stores/universities'
 import { useEntertainmentTypesStore } from '../../stores/entertainment-types'
 import { findPendingPayment, type PendingPayment } from '../../lib/pending-payments'
@@ -382,10 +438,13 @@ const unfinishedApplicationId = ref('')
 
 /** Public lookup for applicants who remember applying but never finished payment. */
 const lookupQuery = ref('')
-const lookupResults = ref<UnpaidApplicationLookup[]>([])
+const lookupResults = ref<ApplicationLookup[]>([])
 const lookupSearching = ref(false)
 const lookupSearched = ref(false)
 const lookupError = ref('')
+const progressAccessSendingId = ref('')
+const progressAccessSentId = ref('')
+const progressAccessError = ref('')
 
 const readPendingApplicationId = () => {
   try {
@@ -434,7 +493,7 @@ const searchExistingApplications = async () => {
   }
   lookupSearching.value = true
   try {
-    lookupResults.value = await applicationsStore.lookupUnpaidApplications(search)
+    lookupResults.value = await applicationsStore.lookupApplications(search)
     lookupSearched.value = true
   } catch {
     lookupError.value = t('taifa.register.lookupFailed')
@@ -449,7 +508,21 @@ const closeLookupResults = () => {
   lookupResults.value = []
 }
 
-const continueLookupPayment = (application: UnpaidApplicationLookup) => {
+const requestLookupProgressAccess = async (application: ApplicationLookup) => {
+  progressAccessError.value = ''
+  progressAccessSentId.value = ''
+  progressAccessSendingId.value = application.id
+  try {
+    await applicationsStore.requestProgressAccess(application.id)
+    progressAccessSentId.value = application.id
+  } catch {
+    progressAccessError.value = t('taifa.register.lookupProgressFailed')
+  } finally {
+    progressAccessSendingId.value = ''
+  }
+}
+
+const continueLookupPayment = (application: ApplicationLookup) => {
   try {
     localStorage.setItem('pending_application_id', application.id)
     sessionStorage.removeItem('pending_application_id')

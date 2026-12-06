@@ -42,6 +42,11 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../pages/public/NaniNiNaniPage.vue'),
       },
       {
+        name: 'application-progress-access',
+        path: 'application-progress-access',
+        component: () => import('../pages/public/ApplicationProgressAccessPage.vue'),
+      },
+      {
         name: 'profile',
         path: 'profile',
         component: () => import('../pages/public/MyProfilePage.vue'),

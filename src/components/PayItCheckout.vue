@@ -15,6 +15,8 @@ const props = withDefaults(
     applicationId?: string
     applicantName?: string
     applicantPhone?: string
+    /** Full payer phone when it is already known through a private/admin link. */
+    initialPayerPhone?: string
     applicantUniversity?: string
     amount?: string
     currency?: string
@@ -27,6 +29,7 @@ const props = withDefaults(
     applicationId: '',
     applicantName: '',
     applicantPhone: '',
+    initialPayerPhone: '',
     applicantUniversity: '',
     amount: '',
     currency: 'TZS',
@@ -54,6 +57,32 @@ const paymentId = ref('')
 const initiateError = ref('')
 const payerPhone = ref('')
 let pollingInterval: ReturnType<typeof setInterval> | null = null
+
+function normalizeTanzanianPhoneInput(value: string): string {
+  if (!value || value.includes('*')) return ''
+  const digits = value.replace(/\D/g, '')
+  if (digits.length >= 12 && digits.startsWith('255')) return digits.slice(-9)
+  if (digits.length >= 10 && digits.startsWith('0')) return digits.slice(-9)
+  if (digits.length >= 9) return digits.slice(-9)
+  return digits.length === 9 ? digits : ''
+}
+
+function formatLocalPhone(digits: string): string {
+  return digits.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')
+}
+
+const preferredPayerPhone = computed(() => {
+  const preferred =
+    normalizeTanzanianPhoneInput(props.initialPayerPhone) || normalizeTanzanianPhoneInput(props.applicantPhone)
+  return preferred ? formatLocalPhone(preferred) : ''
+})
+
+const displayApplicantPhone = computed(() => {
+  if (!props.applicantPhone) return '—'
+  if (props.applicantPhone.includes('*')) return `+255 ${props.applicantPhone}`
+  const local = normalizeTanzanianPhoneInput(props.applicantPhone)
+  return local ? `+255 ${formatLocalPhone(local)}` : props.applicantPhone
+})
 
 function openPayItPopup(): void {
   window.open(props.checkoutUrl, '_blank', 'noopener,noreferrer')
@@ -185,14 +214,14 @@ watch(
       paymentInitiated.value = false
       paymentId.value = ''
       initiateError.value = ''
-      payerPhone.value = props.applicantPhone
+      payerPhone.value = preferredPayerPhone.value
       if (!props.embedded) document.body.style.overflow = 'hidden'
 
       // Resume an unfinished payment stored earlier — checks whether it
       // already settled, otherwise pushes a fresh USSD prompt.
       const pending = props.applicationId ? findPendingPayment('application_fee', props.applicationId) : undefined
       if (pending) {
-        payerPhone.value = pending.phone || props.applicantPhone
+        payerPhone.value = pending.phone || preferredPayerPhone.value
         resumePendingPayment(pending.paymentId)
       }
     } else {
@@ -225,7 +254,7 @@ onBeforeUnmount(() => {
         :class="embedded ? '' : 'max-w-md max-h-[92vh] animate-fade-in'"
       >
         <!-- Header -->
-        <div class="px-4 sm:px-6 pt-5 sm:pt-6 pb-2 flex items-start justify-between gap-4">
+        <div class="px-5 sm:px-7 pt-6 sm:pt-7 pb-3 flex items-start justify-between gap-4">
           <div>
             <h3 class="text-xl font-black text-gray-900 dark:text-white tracking-tight">
               {{ t('taifa.register.confirmTitle') }}
@@ -245,36 +274,36 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto px-4 sm:px-6 pt-3 pb-6 space-y-5">
+        <div class="flex-1 overflow-y-auto px-5 sm:px-7 pt-3 pb-7 space-y-6">
           <!-- Application summary -->
           <dl
             class="rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-800/40 divide-y divide-gray-100 dark:divide-zinc-800 overflow-hidden"
           >
-            <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3">
               <dt class="text-xs text-gray-400 shrink-0">{{ t('taifa.register.applicant') }}</dt>
               <dd class="text-xs font-bold text-gray-800 dark:text-gray-200 text-right truncate">
                 {{ applicantName || '—' }}
               </dd>
             </div>
-            <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3">
               <dt class="text-xs text-gray-400 shrink-0">{{ t('taifa.register.phone') }}</dt>
               <dd class="text-xs font-bold text-gray-800 dark:text-gray-200 text-right truncate">
-                +255 {{ applicantPhone || '—' }}
+                {{ displayApplicantPhone }}
               </dd>
             </div>
-            <div v-if="applicantUniversity" class="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div v-if="applicantUniversity" class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3">
               <dt class="text-xs text-gray-400 shrink-0">{{ t('taifa.register.university') }}</dt>
               <dd class="text-xs font-bold text-gray-800 dark:text-gray-200 text-right truncate">
                 {{ applicantUniversity }}
               </dd>
             </div>
-            <div v-if="applicationId" class="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div v-if="applicationId" class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3">
               <dt class="text-xs text-gray-400 shrink-0">Ref</dt>
               <dd class="text-[11px] font-mono font-bold text-gray-400 dark:text-gray-500 text-right truncate">
                 {{ applicationId }}
               </dd>
             </div>
-            <div class="flex items-center justify-between gap-4 px-4 py-3 bg-white dark:bg-zinc-900">
+            <div class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3.5 bg-white dark:bg-zinc-900">
               <dt class="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 {{ t('taifa.register.feeBoxTitle') }}
               </dt>
@@ -294,7 +323,7 @@ onBeforeUnmount(() => {
                 class="flex rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 focus-within:ring-2 focus-within:ring-[#FEBF01] focus-within:border-[#FEBF01] transition-all overflow-hidden"
               >
                 <span
-                  class="flex items-center gap-1.5 px-2.5 py-3 border-r border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-300"
+                  class="flex items-center gap-1.5 px-3 py-3.5 border-r border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-300"
                 >
                   <span class="text-base">🇹🇿</span>
                   <span>+255</span>
@@ -303,9 +332,12 @@ onBeforeUnmount(() => {
                   v-model="payerPhone"
                   type="tel"
                   :placeholder="t('taifa.payment.payerPhonePlaceholder')"
-                  class="w-full px-3 py-3 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
+                  class="w-full px-3 py-3.5 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
                 />
               </div>
+              <p class="mt-1.5 text-[11px] text-gray-400 dark:text-gray-500">
+                {{ t('taifa.payment.payerPhoneFallbackHint') }}
+              </p>
             </div>
 
             <button
@@ -344,7 +376,7 @@ onBeforeUnmount(() => {
 
         <!-- Footer -->
         <footer
-          class="px-4 sm:px-6 py-3.5 border-t border-gray-100 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-800/40 flex items-center justify-between gap-3 text-[11px] text-gray-400"
+          class="px-5 sm:px-7 py-4 border-t border-gray-100 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-800/40 flex items-center justify-between gap-3 text-[11px] text-gray-400"
         >
           <span class="flex items-center gap-1.5 min-w-0">
             <span class="material-icons text-sm shrink-0">verified_user</span>
