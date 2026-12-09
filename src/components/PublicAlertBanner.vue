@@ -11,10 +11,12 @@
         {{ severityClasses[alert.severity].iconName }}
       </span>
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-black" :class="severityClasses[alert.severity].title">{{ alertTitle(alert) }}</p>
+        <p class="text-sm sm:text-base font-black" :class="severityClasses[alert.severity].title">
+          {{ alertTitle(alert) }}
+        </p>
         <p
           v-if="alertMessage(alert)"
-          class="text-[11px] whitespace-pre-line mt-0.5"
+          class="text-[13px] sm:text-sm font-medium leading-relaxed whitespace-pre-line mt-1"
           :class="severityClasses[alert.severity].body"
         >
           {{ alertMessage(alert) }}
@@ -72,21 +74,21 @@ const severityClasses = {
     icon: 'text-sky-500',
     iconName: 'info',
     title: 'text-sky-900 dark:text-sky-200',
-    body: 'text-sky-800/70 dark:text-sky-300/70',
+    body: 'text-sky-900 dark:text-sky-100',
   },
   warning: {
     box: 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60',
     icon: 'text-amber-500',
     iconName: 'warning',
     title: 'text-amber-900 dark:text-amber-200',
-    body: 'text-amber-800/70 dark:text-amber-300/70',
+    body: 'text-amber-900 dark:text-amber-100',
   },
   critical: {
     box: 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800/60',
     icon: 'text-red-500',
     iconName: 'error',
     title: 'text-red-900 dark:text-red-200',
-    body: 'text-red-800/70 dark:text-red-300/70',
+    body: 'text-red-900 dark:text-red-100',
   },
 } as const
 </script>
