@@ -1,379 +1,393 @@
 <template>
-  <div class="flex-1 flex flex-col items-center justify-center px-4 py-8 max-w-2xl mx-auto w-full">
+  <div class="flex-1 flex flex-col items-center justify-center px-4 lg:px-8 py-8 max-w-2xl lg:max-w-7xl mx-auto w-full">
     <!-- Brand Logo -->
     <div class="mb-5 text-center">
       <img src="/image/WALL OF FAME LOGO.png" alt="Wall of Fame" class="w-40 sm:w-48 mx-auto object-contain" />
     </div>
 
-    <!-- Pending payment banner — an earlier application payment was never finished -->
-    <div
-      v-if="pendingPayment || unfinishedApplicationId"
-      class="w-full mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-center gap-3"
-    >
-      <span class="material-icons text-amber-500 text-2xl shrink-0">schedule</span>
-      <div class="flex-1 min-w-0">
-        <p class="text-sm font-black text-amber-900 dark:text-amber-200">
-          {{ t('taifa.payment.pendingTitle') }}
-        </p>
-        <p class="text-[11px] text-amber-800/70 dark:text-amber-300/70">
-          {{ t('taifa.payment.pendingDesc') }}
-        </p>
-      </div>
-      <button
-        type="button"
-        class="shrink-0 px-4 py-2.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-xs font-black shadow transition-all cursor-pointer"
-        @click="resumePendingPayment"
-      >
-        {{ t('taifa.payment.resumeBtn') }}
-      </button>
-    </div>
+    <div class="w-full lg:flex lg:justify-center lg:items-start lg:gap-6 xl:gap-8">
+      <!-- Public alerts — stacked above the card on small screens, right column on lg+.
+           Renders nothing when there are no alerts, so the form stays centered. -->
+      <PublicAlertBanner
+        placement="application"
+        class="w-full mb-5 lg:mb-0 lg:order-last lg:flex-1 lg:min-w-60 lg:sticky lg:top-6"
+      />
 
-    <!-- Registration Card matching Page 2 of PDF -->
-    <div
-      class="w-full bg-white dark:bg-zinc-900 border border-gray-200/90 dark:border-zinc-800 rounded-3xl shadow-xl p-6 sm:p-10 transition-all relative overflow-hidden"
-    >
-      <!-- Form Header -->
-      <div class="text-center mb-5">
-        <h2 class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
-          {{ t('taifa.register.createAccount') }}
-        </h2>
-        <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1.5">
-          {{ t('taifa.register.fillDetails') }}
-        </p>
+      <div class="w-full lg:max-w-2xl lg:shrink-0 min-w-0">
+        <!-- Pending payment banner — an earlier application payment was never finished -->
         <div
-          class="mt-3 mx-auto max-w-lg rounded-xl border-2 border-amber-400 dark:border-amber-500 bg-amber-100 dark:bg-amber-950/60 px-3 py-1.5 text-amber-950 dark:text-amber-200 shadow-sm"
-          role="note"
+          v-if="pendingPayment || unfinishedApplicationId"
+          class="w-full mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-center gap-3"
         >
-          <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
-            <span class="material-icons text-lg">payments</span>
-            <span class="text-[11px] font-black uppercase tracking-wider">{{ t('taifa.register.feeLabel') }}</span>
-            <span class="text-base sm:text-lg font-black tabular-nums">
-              TSh {{ applicationsStore.applicationFee.toLocaleString() }}
-            </span>
-            <span class="hidden sm:inline text-[11px] font-bold text-amber-800 dark:text-amber-300">
-              — {{ t('taifa.register.feeRequiredNotice') }}
-            </span>
+          <span class="material-icons text-amber-500 text-2xl shrink-0">schedule</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-black text-amber-900 dark:text-amber-200">
+              {{ t('taifa.payment.pendingTitle') }}
+            </p>
+            <p class="text-[11px] text-amber-800/70 dark:text-amber-300/70">
+              {{ t('taifa.payment.pendingDesc') }}
+            </p>
           </div>
-          <p class="sm:hidden text-[10px] font-bold text-center text-amber-800 dark:text-amber-300">
-            {{ t('taifa.register.feeRequiredNotice') }}
-          </p>
-        </div>
-      </div>
-
-      <!-- Existing unpaid application lookup — one compact row; results overlay the form instead of pushing it down -->
-      <div class="relative z-20 mb-4">
-        <div
-          class="flex items-center gap-2 rounded-xl border border-sky-100 dark:border-sky-900/50 bg-sky-50/80 dark:bg-sky-950/20 p-1.5"
-          :title="t('taifa.register.lookupTitle')"
-        >
-          <span class="material-icons text-sky-500 text-lg shrink-0 pl-1.5">person_search</span>
-          <input
-            v-model="lookupQuery"
-            type="search"
-            :placeholder="t('taifa.register.lookupPlaceholder')"
-            :aria-label="t('taifa.register.lookupTitle')"
-            class="min-w-0 flex-1 bg-transparent py-1.5 text-xs sm:text-sm text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none"
-            @keyup.enter.prevent="searchExistingApplications"
-          />
           <button
             type="button"
-            :disabled="lookupSearching || lookupQuery.trim().length < 3"
-            class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-[11px] font-black flex items-center justify-center gap-1 transition-colors cursor-pointer"
-            @click="searchExistingApplications"
+            class="shrink-0 px-4 py-2.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-xs font-black shadow transition-all cursor-pointer"
+            @click="resumePendingPayment"
           >
-            <span v-if="lookupSearching" class="material-icons text-sm animate-spin">sync</span>
-            <span v-else class="material-icons text-sm">search</span>
-            <span class="hidden sm:inline">{{
-              lookupSearching ? t('taifa.register.lookupSearching') : t('taifa.register.lookupButton')
-            }}</span>
+            {{ t('taifa.payment.resumeBtn') }}
           </button>
         </div>
 
-        <!-- Floating results panel: absolute so the Back/Next buttons are never pushed off-screen -->
+        <!-- Registration Card matching Page 2 of PDF -->
         <div
-          v-if="lookupSearched || lookupError"
-          class="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xl p-3 max-h-72 overflow-y-auto"
+          class="w-full bg-white dark:bg-zinc-900 border border-gray-200/90 dark:border-zinc-800 rounded-3xl shadow-xl p-6 sm:p-10 transition-all relative overflow-hidden"
         >
-          <div class="flex items-center justify-between gap-3 mb-2">
-            <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
-              {{ t('taifa.register.lookupDesc') }}
+          <!-- Form Header -->
+          <div class="text-center mb-5">
+            <h2 class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+              {{ t('taifa.register.createAccount') }}
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1.5">
+              {{ t('taifa.register.fillDetails') }}
             </p>
-            <button
-              type="button"
-              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
-              :aria-label="t('taifa.register.cancel')"
-              @click="closeLookupResults"
+            <div
+              class="mt-3 mx-auto max-w-lg rounded-xl border-2 border-amber-400 dark:border-amber-500 bg-amber-100 dark:bg-amber-950/60 px-3 py-1.5 text-amber-950 dark:text-amber-200 shadow-sm"
+              role="note"
             >
-              <span class="material-icons text-base">close</span>
-            </button>
+              <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                <span class="material-icons text-lg">payments</span>
+                <span class="text-[11px] font-black uppercase tracking-wider">{{ t('taifa.register.feeLabel') }}</span>
+                <span class="text-base sm:text-lg font-black tabular-nums">
+                  TSh {{ applicationsStore.applicationFee.toLocaleString() }}
+                </span>
+                <span class="hidden sm:inline text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                  — {{ t('taifa.register.feeRequiredNotice') }}
+                </span>
+              </div>
+              <p class="sm:hidden text-[10px] font-bold text-center text-amber-800 dark:text-amber-300">
+                {{ t('taifa.register.feeRequiredNotice') }}
+              </p>
+            </div>
           </div>
 
-          <p v-if="lookupError" class="text-[11px] font-semibold text-red-600 dark:text-red-400">
-            {{ lookupError }}
-          </p>
-          <p v-else-if="lookupResults.length === 0" class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
-            {{ t('taifa.register.lookupEmpty') }}
-          </p>
-
-          <div v-else class="space-y-2">
+          <!-- Existing unpaid application lookup — one compact row; results overlay the form instead of pushing it down -->
+          <div class="relative z-20 mb-4">
             <div
-              v-for="application in lookupResults"
-              :key="application.id"
-              class="rounded-xl border border-gray-100 dark:border-zinc-800 bg-gray-50/80 dark:bg-zinc-800/50 p-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5"
+              class="flex items-center gap-2 rounded-xl border border-sky-100 dark:border-sky-900/50 bg-sky-50/80 dark:bg-sky-950/20 p-1.5"
+              :title="t('taifa.register.lookupTitle')"
             >
-              <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <p class="text-sm font-black text-gray-900 dark:text-white truncate">
-                    {{ application.displayName }}
-                  </p>
-                  <span
-                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black"
-                    :class="
-                      application.paymentConfirmed
-                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
-                        : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
-                    "
+              <span class="material-icons text-sky-500 text-lg shrink-0 pl-1.5">person_search</span>
+              <input
+                v-model="lookupQuery"
+                type="search"
+                :placeholder="t('taifa.register.lookupPlaceholder')"
+                :aria-label="t('taifa.register.lookupTitle')"
+                class="min-w-0 flex-1 bg-transparent py-1.5 text-xs sm:text-sm text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none"
+                @keyup.enter.prevent="searchExistingApplications"
+              />
+              <button
+                type="button"
+                :disabled="lookupSearching || lookupQuery.trim().length < 3"
+                class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-[11px] font-black flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                @click="searchExistingApplications"
+              >
+                <span v-if="lookupSearching" class="material-icons text-sm animate-spin">sync</span>
+                <span v-else class="material-icons text-sm">search</span>
+                <span class="hidden sm:inline">{{
+                  lookupSearching ? t('taifa.register.lookupSearching') : t('taifa.register.lookupButton')
+                }}</span>
+              </button>
+            </div>
+
+            <!-- Floating results panel: absolute so the Back/Next buttons are never pushed off-screen -->
+            <div
+              v-if="lookupSearched || lookupError"
+              class="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xl p-3 max-h-72 overflow-y-auto"
+            >
+              <div class="flex items-center justify-between gap-3 mb-2">
+                <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+                  {{ t('taifa.register.lookupDesc') }}
+                </p>
+                <button
+                  type="button"
+                  class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
+                  :aria-label="t('taifa.register.cancel')"
+                  @click="closeLookupResults"
+                >
+                  <span class="material-icons text-base">close</span>
+                </button>
+              </div>
+
+              <p v-if="lookupError" class="text-[11px] font-semibold text-red-600 dark:text-red-400">
+                {{ lookupError }}
+              </p>
+              <p
+                v-else-if="lookupResults.length === 0"
+                class="text-[11px] font-semibold text-gray-500 dark:text-gray-400"
+              >
+                {{ t('taifa.register.lookupEmpty') }}
+              </p>
+
+              <div v-else class="space-y-2">
+                <div
+                  v-for="application in lookupResults"
+                  :key="application.id"
+                  class="rounded-xl border border-gray-100 dark:border-zinc-800 bg-gray-50/80 dark:bg-zinc-800/50 p-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5"
+                >
+                  <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <p class="text-sm font-black text-gray-900 dark:text-white truncate">
+                        {{ application.displayName }}
+                      </p>
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black"
+                        :class="
+                          application.paymentConfirmed
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                        "
+                      >
+                        {{
+                          application.paymentConfirmed
+                            ? t('taifa.register.lookupPaidBadge')
+                            : t('taifa.register.lookupUnpaidBadge')
+                        }}
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                      {{ application.university
+                      }}<span v-if="application.entertainmentType"> • {{ application.entertainmentType }}</span>
+                    </p>
+                    <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 truncate">
+                      <span v-if="application.email">{{ application.email }}</span>
+                      <span v-if="application.email && application.phoneNumber"> • </span>
+                      <span v-if="application.phoneNumber">{{ application.phoneNumber }}</span>
+                      <span v-if="application.appliedAt"> • {{ application.appliedAt }}</span>
+                    </p>
+                  </div>
+                  <button
+                    v-if="!application.paymentConfirmed"
+                    type="button"
+                    class="shrink-0 px-3.5 py-2 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                    @click="continueLookupPayment(application)"
                   >
-                    {{
-                      application.paymentConfirmed
-                        ? t('taifa.register.lookupPaidBadge')
-                        : t('taifa.register.lookupUnpaidBadge')
-                    }}
+                    <span class="material-icons text-sm">payments</span>
+                    <span>{{ t('taifa.register.lookupContinue') }}</span>
+                  </button>
+                  <button
+                    v-else
+                    type="button"
+                    :disabled="progressAccessSendingId === application.id"
+                    class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                    @click="requestLookupProgressAccess(application)"
+                  >
+                    <span class="material-icons text-sm">{{
+                      progressAccessSendingId === application.id
+                        ? 'sync'
+                        : progressAccessSentId === application.id
+                          ? 'mark_email_read'
+                          : 'login'
+                    }}</span>
+                    <span>{{
+                      progressAccessSendingId === application.id
+                        ? t('taifa.register.lookupProgressSending')
+                        : progressAccessSentId === application.id
+                          ? t('taifa.register.lookupProgressSent')
+                          : t('taifa.register.lookupViewProgress')
+                    }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <p
+                v-if="progressAccessSentId"
+                class="mt-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 px-3 py-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+              >
+                {{ t('taifa.register.lookupProgressHint') }}
+              </p>
+              <p v-if="progressAccessError" class="mt-2 text-[11px] font-semibold text-red-600 dark:text-red-400">
+                {{ progressAccessError }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Registration Form -->
+          <form @submit.prevent="handleSubmit">
+            <div class="space-y-4 sm:space-y-5">
+              <!-- First Name & Last Name (Side by Side) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                    {{ t('taifa.register.firstName') }}
+                  </label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                      <span class="material-icons text-lg">person_outline</span>
+                    </span>
+                    <input
+                      v-model="form.firstName"
+                      type="text"
+                      required
+                      :placeholder="t('taifa.register.firstNamePlaceholder')"
+                      class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                    {{ t('taifa.register.lastName') }}
+                  </label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                      <span class="material-icons text-lg">person_outline</span>
+                    </span>
+                    <input
+                      v-model="form.lastName"
+                      type="text"
+                      required
+                      :placeholder="t('taifa.register.lastNamePlaceholder')"
+                      class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Email Address — submitted as the applicant's username for login -->
+              <div>
+                <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                  {{ t('taifa.register.email') }}
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                    <span class="material-icons text-lg">alternate_email</span>
+                  </span>
+                  <input
+                    v-model="form.email"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    :placeholder="t('taifa.register.emailPlaceholder')"
+                    class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all"
+                  />
+                </div>
+              </div>
+
+              <!-- University -->
+              <div>
+                <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                  {{ t('taifa.register.university') }}
+                </label>
+                <VaSelect
+                  :key="uniStore.universities.length"
+                  v-model="form.university"
+                  :options="uniOptions"
+                  value-by="value"
+                  text-by="text"
+                  searchable
+                  highlight-matched-text
+                  :loading="uniStore.isLoading"
+                  :placeholder="t('taifa.register.selectUniversity')"
+                  :search-placeholder-text="t('taifa.register.searchUniversity')"
+                  :no-options-text="t('taifa.register.noUniversityFound')"
+                  :max-height="'280px'"
+                  class="uni-search-select w-full"
+                >
+                  <template #prependInner>
+                    <span class="material-icons text-lg text-gray-400 mr-1">school</span>
+                  </template>
+                </VaSelect>
+              </div>
+
+              <!-- Entertainment Category -->
+              <div>
+                <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                  {{ t('taifa.register.category') }}
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                    <span class="material-icons text-lg">theater_comedy</span>
+                  </span>
+                  <select
+                    v-model="form.category"
+                    :required="entTypesStore.activeTypes.length > 0"
+                    class="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all appearance-none cursor-pointer"
+                  >
+                    <option value="" disabled>{{ t('taifa.register.selectCategory') }}</option>
+                    <option v-for="type in entTypesStore.activeTypes" :key="type.id" :value="type.id">
+                      {{ type.name }}
+                    </option>
+                  </select>
+                  <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
+                    <span class="material-icons text-lg">expand_more</span>
                   </span>
                 </div>
-                <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                  {{ application.university
-                  }}<span v-if="application.entertainmentType"> • {{ application.entertainmentType }}</span>
-                </p>
-                <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 truncate">
-                  <span v-if="application.email">{{ application.email }}</span>
-                  <span v-if="application.email && application.phoneNumber"> • </span>
-                  <span v-if="application.phoneNumber">{{ application.phoneNumber }}</span>
-                  <span v-if="application.appliedAt"> • {{ application.appliedAt }}</span>
+              </div>
+
+              <!-- Phone Number with Tanzania Flag and +255 -->
+              <div>
+                <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                  {{ t('taifa.register.phone') }}
+                </label>
+                <div
+                  class="relative flex rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 focus-within:ring-2 focus-within:ring-[#FEBF01] focus-within:border-[#FEBF01] transition-all overflow-hidden"
+                >
+                  <span class="pl-3.5 flex items-center text-gray-400">
+                    <span class="material-icons text-lg">call</span>
+                  </span>
+                  <!-- Tanzania Flag Badge + Prefix -->
+                  <div
+                    class="flex items-center gap-1.5 px-2.5 py-3 border-r border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-300"
+                  >
+                    <span class="text-base">🇹🇿</span>
+                    <span>+255</span>
+                  </div>
+                  <input
+                    v-model="form.phone"
+                    type="tel"
+                    required
+                    placeholder="712 345 678"
+                    class="w-full px-3 py-3 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
+                  />
+                </div>
+                <p class="text-[11px] text-gray-400 mt-1">
+                  {{ t('taifa.register.phoneNote') }}
                 </p>
               </div>
-              <button
-                v-if="!application.paymentConfirmed"
-                type="button"
-                class="shrink-0 px-3.5 py-2 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                @click="continueLookupPayment(application)"
-              >
-                <span class="material-icons text-sm">payments</span>
-                <span>{{ t('taifa.register.lookupContinue') }}</span>
-              </button>
-              <button
-                v-else
-                type="button"
-                :disabled="progressAccessSendingId === application.id"
-                class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                @click="requestLookupProgressAccess(application)"
-              >
-                <span class="material-icons text-sm">{{
-                  progressAccessSendingId === application.id
-                    ? 'sync'
-                    : progressAccessSentId === application.id
-                      ? 'mark_email_read'
-                      : 'login'
-                }}</span>
-                <span>{{
-                  progressAccessSendingId === application.id
-                    ? t('taifa.register.lookupProgressSending')
-                    : progressAccessSentId === application.id
-                      ? t('taifa.register.lookupProgressSent')
-                      : t('taifa.register.lookupViewProgress')
-                }}</span>
-              </button>
-            </div>
-          </div>
 
-          <p
-            v-if="progressAccessSentId"
-            class="mt-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 px-3 py-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
-          >
-            {{ t('taifa.register.lookupProgressHint') }}
-          </p>
-          <p v-if="progressAccessError" class="mt-2 text-[11px] font-semibold text-red-600 dark:text-red-400">
-            {{ progressAccessError }}
-          </p>
+              <!-- Submit Error -->
+              <p v-if="submitError" class="text-xs font-semibold text-red-600 dark:text-red-400 text-center">
+                {{ submitError }}
+              </p>
+
+              <!-- Action Buttons matching PDF -->
+              <div class="grid grid-cols-2 gap-4 pt-4 sm:pt-6">
+                <button
+                  type="button"
+                  class="w-full py-3.5 rounded-xl border border-gray-300 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-800 dark:text-gray-200 text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-sm cursor-pointer"
+                  @click="router.back()"
+                >
+                  <span class="material-icons text-base">arrow_back</span>
+                  <span>{{ t('taifa.register.back') }}</span>
+                </button>
+
+                <button
+                  type="submit"
+                  :disabled="isSubmitting"
+                  class="w-full py-3.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-sm font-black flex items-center justify-center gap-2 shadow-md hover:shadow-[#FEBF01]/30 transition-all active:scale-98 disabled:opacity-60 cursor-pointer"
+                >
+                  <span v-if="isSubmitting" class="material-icons animate-spin text-base">sync</span>
+                  <span>{{
+                    isSubmitting
+                      ? t('taifa.register.confirming')
+                      : t('taifa.register.nextWithFee', { fee: applicationsStore.applicationFee.toLocaleString() })
+                  }}</span>
+                  <span v-if="!isSubmitting" class="material-icons text-base">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       </div>
-
-      <!-- Registration Form -->
-      <form @submit.prevent="handleSubmit">
-        <div class="space-y-4 sm:space-y-5">
-          <!-- First Name & Last Name (Side by Side) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-                {{ t('taifa.register.firstName') }}
-              </label>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                  <span class="material-icons text-lg">person_outline</span>
-                </span>
-                <input
-                  v-model="form.firstName"
-                  type="text"
-                  required
-                  :placeholder="t('taifa.register.firstNamePlaceholder')"
-                  class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-                {{ t('taifa.register.lastName') }}
-              </label>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                  <span class="material-icons text-lg">person_outline</span>
-                </span>
-                <input
-                  v-model="form.lastName"
-                  type="text"
-                  required
-                  :placeholder="t('taifa.register.lastNamePlaceholder')"
-                  class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all"
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- Email Address — submitted as the applicant's username for login -->
-          <div>
-            <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-              {{ t('taifa.register.email') }}
-            </label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                <span class="material-icons text-lg">alternate_email</span>
-              </span>
-              <input
-                v-model="form.email"
-                type="email"
-                required
-                autocomplete="email"
-                :placeholder="t('taifa.register.emailPlaceholder')"
-                class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all"
-              />
-            </div>
-          </div>
-
-          <!-- University -->
-          <div>
-            <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-              {{ t('taifa.register.university') }}
-            </label>
-            <VaSelect
-              :key="uniStore.universities.length"
-              v-model="form.university"
-              :options="uniOptions"
-              value-by="value"
-              text-by="text"
-              searchable
-              highlight-matched-text
-              :loading="uniStore.isLoading"
-              :placeholder="t('taifa.register.selectUniversity')"
-              :search-placeholder-text="t('taifa.register.searchUniversity')"
-              :no-options-text="t('taifa.register.noUniversityFound')"
-              :max-height="'280px'"
-              class="uni-search-select w-full"
-            >
-              <template #prependInner>
-                <span class="material-icons text-lg text-gray-400 mr-1">school</span>
-              </template>
-            </VaSelect>
-          </div>
-
-          <!-- Entertainment Category -->
-          <div>
-            <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-              {{ t('taifa.register.category') }}
-            </label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                <span class="material-icons text-lg">theater_comedy</span>
-              </span>
-              <select
-                v-model="form.category"
-                :required="entTypesStore.activeTypes.length > 0"
-                class="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all appearance-none cursor-pointer"
-              >
-                <option value="" disabled>{{ t('taifa.register.selectCategory') }}</option>
-                <option v-for="type in entTypesStore.activeTypes" :key="type.id" :value="type.id">
-                  {{ type.name }}
-                </option>
-              </select>
-              <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
-                <span class="material-icons text-lg">expand_more</span>
-              </span>
-            </div>
-          </div>
-
-          <!-- Phone Number with Tanzania Flag and +255 -->
-          <div>
-            <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-              {{ t('taifa.register.phone') }}
-            </label>
-            <div
-              class="relative flex rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 focus-within:ring-2 focus-within:ring-[#FEBF01] focus-within:border-[#FEBF01] transition-all overflow-hidden"
-            >
-              <span class="pl-3.5 flex items-center text-gray-400">
-                <span class="material-icons text-lg">call</span>
-              </span>
-              <!-- Tanzania Flag Badge + Prefix -->
-              <div
-                class="flex items-center gap-1.5 px-2.5 py-3 border-r border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-300"
-              >
-                <span class="text-base">🇹🇿</span>
-                <span>+255</span>
-              </div>
-              <input
-                v-model="form.phone"
-                type="tel"
-                required
-                placeholder="712 345 678"
-                class="w-full px-3 py-3 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
-              />
-            </div>
-            <p class="text-[11px] text-gray-400 mt-1">
-              {{ t('taifa.register.phoneNote') }}
-            </p>
-          </div>
-
-          <!-- Submit Error -->
-          <p v-if="submitError" class="text-xs font-semibold text-red-600 dark:text-red-400 text-center">
-            {{ submitError }}
-          </p>
-
-          <!-- Action Buttons matching PDF -->
-          <div class="grid grid-cols-2 gap-4 pt-4 sm:pt-6">
-            <button
-              type="button"
-              class="w-full py-3.5 rounded-xl border border-gray-300 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-800 dark:text-gray-200 text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-sm cursor-pointer"
-              @click="router.back()"
-            >
-              <span class="material-icons text-base">arrow_back</span>
-              <span>{{ t('taifa.register.back') }}</span>
-            </button>
-
-            <button
-              type="submit"
-              :disabled="isSubmitting"
-              class="w-full py-3.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-sm font-black flex items-center justify-center gap-2 shadow-md hover:shadow-[#FEBF01]/30 transition-all active:scale-98 disabled:opacity-60 cursor-pointer"
-            >
-              <span v-if="isSubmitting" class="material-icons animate-spin text-base">sync</span>
-              <span>{{
-                isSubmitting
-                  ? t('taifa.register.confirming')
-                  : t('taifa.register.nextWithFee', { fee: applicationsStore.applicationFee.toLocaleString() })
-              }}</span>
-              <span v-if="!isSubmitting" class="material-icons text-base">arrow_forward</span>
-            </button>
-          </div>
-        </div>
-      </form>
     </div>
 
     <!-- Already Registered Modal — matched an existing paid application -->
@@ -421,6 +435,7 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import PublicAlertBanner from '../../components/PublicAlertBanner.vue'
 import { useComedianApplicationsStore, type ApplicationLookup } from '../../stores/comedian-applications'
 import { useUniversitiesStore } from '../../stores/universities'
 import { useEntertainmentTypesStore } from '../../stores/entertainment-types'

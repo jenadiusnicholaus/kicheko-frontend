@@ -156,6 +156,11 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../pages/admin/vote-packages/VotePackagesPage.vue'),
       },
       {
+        name: 'admin-alerts',
+        path: 'alerts',
+        component: () => import('../pages/admin/alerts/PublicAlertsPage.vue'),
+      },
+      {
         name: 'admin-videos',
         path: 'videos',
         redirect: { name: 'admin-applications' },

@@ -627,6 +627,7 @@
       "universitiesNav": "Vyuo Vikuu",
       "categoriesNav": "Aina za Burudani",
       "votePackagesNav": "Vifurushi vya Kura",
+      "alertsNav": "Tangazo za Hadhara",
       "totalApps": "Jumla ya Maombi",
       "pendingApproval": "Yanasubiri Idhini",
       "confirmedApps": "Yaliyothibitishwa",
@@ -690,6 +691,53 @@
         "savingBtn": "Inahifadhi...",
         "saveBtn": "Hifadhi Chuo",
         "deleteConfirm": "Una uhakika unataka kufuta chuo hiki?"
+      },
+      "alerts": {
+        "title": "Tangazo za Hadhara",
+        "count": "Tangazo {count}",
+        "subtitle": "Onyo na taarifa zinazoonyeshwa kwa waombaji kwenye kurasa za usajili na malipo.",
+        "addBtn": "Ongeza Tangazo Jipya",
+        "editTitle": "Hariri Tangazo",
+        "addTitle": "Ongeza Tangazo Jipya",
+        "empty": "Hakuna tangazo bado. Unda la kwanza hapa juu.",
+        "titleCol": "Kichwa",
+        "severityCol": "Ukubwa",
+        "placementCol": "Mahali",
+        "statusCol": "Hali",
+        "windowCol": "Muda wa Kuonekana",
+        "titleLabel": "Kichwa (Kiingereza)",
+        "titlePlaceholder": "mf. Malipo ya Mix by Yas yanashindwa",
+        "messageLabel": "Ujumbe (Kiingereza)",
+        "messagePlaceholder": "mf. Tafadhali tumia M-Pesa au Airtel Money badala yake.",
+        "titleSwLabel": "Kichwa (Kiswahili, si lazima)",
+        "messageSwLabel": "Ujumbe (Kiswahili, si lazima)",
+        "severityLabel": "Ukubwa",
+        "placementLabel": "Onesha kwenye",
+        "startsAtLabel": "Inaanza (si lazima)",
+        "endsAtLabel": "Inaisha (si lazima)",
+        "activeLabel": "Tangazo hili liko hai",
+        "sortOrderLabel": "Mpangilio",
+        "activateBtn": "Wezesha",
+        "deactivateBtn": "Zima",
+        "savingBtn": "Inahifadhi...",
+        "saveBtn": "Hifadhi Tangazo",
+        "deleteConfirm": "Futa tangazo “{title}”?",
+        "severity": {
+          "info": "Taarifa",
+          "warning": "Onyo",
+          "critical": "Muhimu"
+        },
+        "placements": {
+          "all": "Kurasa zote",
+          "application": "Ukurasa wa usajili",
+          "checkout": "Ukurasa wa malipo"
+        },
+        "statuses": {
+          "active": "Inaonekana",
+          "scheduled": "Imepangwa",
+          "expired": "Imeisha",
+          "inactive": "Imezimwa"
+        }
       },
       "manageFame": {
         "title": "Makala ya Wall of Fame",
@@ -863,6 +911,9 @@
       "credentialsEmailSent": "Barua pepe imetumwa kwa mwombaji.",
       "credentialsEmailFailed": "ONYO: barua pepe haikutumwa — shiriki taarifa hizi na mwombaji mwenyewe.",
       "credentialsSendFailed": "Imeshindwa kutuma taarifa. Jaribu tena."
+    },
+    "alerts": {
+      "dismiss": "Funga tangazo"
     },
     "voteStats": {
       "nav": "Takwimu za Kura",

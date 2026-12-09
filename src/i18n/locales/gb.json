@@ -735,6 +735,7 @@
       "universitiesNav": "Universities",
       "categoriesNav": "Categories",
       "votePackagesNav": "Vote Packages",
+      "alertsNav": "Public Alerts",
       "totalApps": "Total Applications",
       "pendingApproval": "Pending Approval",
       "confirmedApps": "Confirmed / Approved",
@@ -798,6 +799,53 @@
         "savingBtn": "Saving...",
         "saveBtn": "Save University",
         "deleteConfirm": "Are you sure you want to delete this university?"
+      },
+      "alerts": {
+        "title": "Public Alerts",
+        "count": "{count} Alerts",
+        "subtitle": "Warnings and notices shown to applicants on the registration and checkout pages.",
+        "addBtn": "Add New Alert",
+        "editTitle": "Edit Alert",
+        "addTitle": "Add New Alert",
+        "empty": "No alerts yet. Create the first one above.",
+        "titleCol": "Title",
+        "severityCol": "Severity",
+        "placementCol": "Placement",
+        "statusCol": "Status",
+        "windowCol": "Display Window",
+        "titleLabel": "Title (English)",
+        "titlePlaceholder": "e.g. Mix by Yas payments are failing",
+        "messageLabel": "Message (English)",
+        "messagePlaceholder": "e.g. Please use M-Pesa or Airtel Money instead.",
+        "titleSwLabel": "Title (Swahili, optional)",
+        "messageSwLabel": "Message (Swahili, optional)",
+        "severityLabel": "Severity",
+        "placementLabel": "Show on",
+        "startsAtLabel": "Starts at (optional)",
+        "endsAtLabel": "Ends at (optional)",
+        "activeLabel": "This alert is active",
+        "sortOrderLabel": "Sort order",
+        "activateBtn": "Activate",
+        "deactivateBtn": "Deactivate",
+        "savingBtn": "Saving...",
+        "saveBtn": "Save Alert",
+        "deleteConfirm": "Delete the alert “{title}”?",
+        "severity": {
+          "info": "Info",
+          "warning": "Warning",
+          "critical": "Critical"
+        },
+        "placements": {
+          "all": "All pages",
+          "application": "Application page",
+          "checkout": "Checkout page"
+        },
+        "statuses": {
+          "active": "Active",
+          "scheduled": "Scheduled",
+          "expired": "Expired",
+          "inactive": "Inactive"
+        }
       },
       "manageFame": {
         "title": "Wall of Fame Articles",
@@ -971,6 +1019,9 @@
       "credentialsEmailSent": "Email sent to the applicant.",
       "credentialsEmailFailed": "WARNING: email could not be sent — share these details with the applicant manually.",
       "credentialsSendFailed": "Failed to send credentials. Please try again."
+    },
+    "alerts": {
+      "dismiss": "Dismiss alert"
     },
     "voteStats": {
       "nav": "Vote Stats",

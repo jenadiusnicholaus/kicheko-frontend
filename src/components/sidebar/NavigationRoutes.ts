@@ -68,6 +68,13 @@ export default {
       },
     },
     {
+      name: 'admin-alerts',
+      displayName: 'taifa.admin.alertsNav',
+      meta: {
+        icon: 'campaign',
+      },
+    },
+    {
       name: 'admin-nani-ni-nani',
       displayName: 'taifa.layout.naniNiNani',
       meta: {

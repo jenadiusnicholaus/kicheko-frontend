@@ -5,6 +5,8 @@
       <img src="/taifa/taifa_logo.png" alt="Talent Search" class="w-36 sm:w-44 mx-auto object-contain" />
     </div>
 
+    <PublicAlertBanner placement="checkout" class="w-full mb-5" />
+
     <!-- Loading the authoritative application details before showing checkout -->
     <div
       v-if="loadingDetails"
@@ -79,6 +81,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import PayItCheckout from '../../components/PayItCheckout.vue'
+import PublicAlertBanner from '../../components/PublicAlertBanner.vue'
 import { useComedianApplicationsStore, type ApplicationCheckoutDetails } from '../../stores/comedian-applications'
 
 const route = useRoute()
