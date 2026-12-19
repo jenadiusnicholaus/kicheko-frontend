@@ -138,11 +138,11 @@
       <footer class="relative z-20 w-full pt-6 pb-28 sm:pb-16 flex flex-col items-center">
         <!-- 3-Pill Bottom Navigation Bar matching PDF (fixed so it never leaves the viewport) -->
         <div
-          class="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 sm:gap-3 p-1 sm:p-1.5 bg-[#183153] rounded-2xl shadow-xl border border-white/10 max-w-[94vw]"
+          class="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 flex items-stretch gap-1 sm:gap-3 p-1 sm:p-1.5 bg-[#183153] rounded-2xl shadow-xl border border-white/10 w-[94vw] max-w-md sm:w-auto sm:max-w-[94vw]"
         >
           <RouterLink
             to="/"
-            class="px-3 sm:px-8 py-2.5 sm:py-3 rounded-xl text-[11px] sm:text-sm font-black tracking-wide transition-all text-center whitespace-nowrap"
+            class="flex-1 sm:flex-none min-w-0 flex items-center justify-center px-2 sm:px-8 py-2 sm:py-3 rounded-xl text-[11px] sm:text-sm font-black tracking-wide leading-tight transition-all text-center"
             :class="
               route.path === '/'
                 ? 'bg-white text-[#183153] shadow-md scale-102'
@@ -154,7 +154,7 @@
 
           <RouterLink
             to="/nani-ni-nani"
-            class="px-3 sm:px-8 py-2.5 sm:py-3 rounded-xl text-[11px] sm:text-sm font-black tracking-wide transition-all text-center whitespace-nowrap"
+            class="flex-1 sm:flex-none min-w-0 flex items-center justify-center px-2 sm:px-8 py-2 sm:py-3 rounded-xl text-[11px] sm:text-sm font-black tracking-wide leading-tight transition-all text-center"
             :class="
               route.path === '/nani-ni-nani'
                 ? 'bg-white text-[#183153] shadow-md scale-102'
@@ -166,7 +166,7 @@
 
           <RouterLink
             to="/wall-of-fame"
-            class="px-3 sm:px-8 py-2.5 sm:py-3 rounded-xl text-[11px] sm:text-sm font-black tracking-wide transition-all text-center whitespace-nowrap"
+            class="flex-1 sm:flex-none min-w-0 flex items-center justify-center px-2 sm:px-8 py-2 sm:py-3 rounded-xl text-[11px] sm:text-sm font-black tracking-wide leading-tight transition-all text-center"
             :class="
               route.path === '/wall-of-fame'
                 ? 'bg-white text-[#183153] shadow-md scale-102'

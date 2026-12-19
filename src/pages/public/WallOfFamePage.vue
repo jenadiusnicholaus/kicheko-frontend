@@ -89,12 +89,12 @@
           </div>
           <div class="absolute bottom-0 inset-x-0 p-5">
             <h1 class="text-xl sm:text-2xl font-black text-white leading-snug">{{ selectedArticle.title }}</h1>
-            <div class="flex items-center gap-2 mt-2 text-[11px] font-semibold text-white/80">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 text-[11px] font-semibold text-white/80">
               <span class="text-[#FEBF01]">👑 {{ selectedArticle.author }}</span>
               <span>•</span>
-              <span>{{ formatDate(selectedArticle.publishedAt) }}</span>
+              <span class="whitespace-nowrap">{{ formatDate(selectedArticle.publishedAt) }}</span>
               <span>•</span>
-              <span>{{ t('taifa.wall.minRead', { min: selectedArticle.readMinutes }) }}</span>
+              <span class="whitespace-nowrap">{{ t('taifa.wall.minRead', { min: selectedArticle.readMinutes }) }}</span>
             </div>
           </div>
         </div>
@@ -475,12 +475,14 @@
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 leading-relaxed">
                 {{ article.excerpt }}
               </p>
-              <div class="flex items-center gap-1.5 mt-2 text-[11px] text-gray-400 font-semibold">
-                <span class="text-[#FEBF01] font-bold">👑 {{ article.author }}</span>
+              <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-2 text-[11px] text-gray-400 font-semibold">
+                <span class="text-[#FEBF01] font-bold truncate max-w-[9rem] sm:max-w-none">
+                  👑 {{ article.author }}
+                </span>
                 <span>•</span>
-                <span>{{ formatDate(article.publishedAt) }}</span>
+                <span class="whitespace-nowrap">{{ formatDate(article.publishedAt) }}</span>
                 <span>•</span>
-                <span>{{ t('taifa.wall.minRead', { min: article.readMinutes }) }}</span>
+                <span class="whitespace-nowrap">{{ t('taifa.wall.minRead', { min: article.readMinutes }) }}</span>
               </div>
               <div class="flex items-center gap-4 mt-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
                 <span class="flex items-center gap-1">
