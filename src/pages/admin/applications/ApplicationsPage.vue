@@ -321,13 +321,49 @@
     <div
       class="bg-white dark:bg-[#18181b] rounded-3xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
     >
+      <!-- Pagination (top) -->
+      <div
+        v-if="filteredApplications.length"
+        class="flex flex-col-reverse items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 sm:flex-row dark:border-zinc-800"
+      >
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          {{
+            t('taifa.admin.paginationShowing', {
+              start: pageRangeStart,
+              end: pageRangeEnd,
+              total: filteredApplications.length,
+            })
+          }}
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <label class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+            {{ t('taifa.admin.paginationRows') }}
+            <select
+              v-model.number="perPage"
+              class="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-200"
+            >
+              <option v-for="n in perPageOptions" :key="n" :value="n">{{ n }}</option>
+            </select>
+          </label>
+          <VaPagination
+            v-model="currentPage"
+            buttons-preset="secondary"
+            :pages="totalPages"
+            :visible-pages="5"
+            boundary-links
+            direction-links
+            size="small"
+          />
+        </div>
+      </div>
+
       <div class="overflow-x-auto">
         <VaDataTable
           v-model:current-page="currentPage"
           class="applications-table"
           :columns="appColumns"
           :items="filteredApplications"
-          :per-page="20"
+          :per-page="perPage"
           items-track-by="id"
           style="--va-data-table-cell-padding: 0.35rem 0.6rem"
         >
@@ -402,60 +438,60 @@
             <div class="flex flex-col items-start gap-1">
               <span
                 v-if="app.status === 'approved'"
-              class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 font-bold text-[11px] inline-flex items-center gap-1"
-            >
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              {{ t('taifa.dashboard.statusApproved') }}
-            </span>
-            <span
-              v-else-if="app.status === 'pending' || app.status === 'paid_pending_review'"
-              class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400 font-bold text-[11px] inline-flex items-center gap-1"
-            >
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              {{ t('taifa.admin.statusPendingAdmin') }}
-            </span>
-            <span
-              v-else-if="app.status === 'pending_payment'"
-              class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 font-bold text-[11px]"
-            >
-              {{ t('taifa.admin.statusPendingFee') }}
-            </span>
-            <span
-              v-else-if="app.status === 'rejected'"
-              class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-400 font-bold text-[11px]"
-            >
-              {{ t('taifa.admin.statusRejected') }}
-            </span>
+                class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 font-bold text-[11px] inline-flex items-center gap-1"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                {{ t('taifa.dashboard.statusApproved') }}
+              </span>
+              <span
+                v-else-if="app.status === 'pending' || app.status === 'paid_pending_review'"
+                class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400 font-bold text-[11px] inline-flex items-center gap-1"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                {{ t('taifa.admin.statusPendingAdmin') }}
+              </span>
+              <span
+                v-else-if="app.status === 'pending_payment'"
+                class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 font-bold text-[11px]"
+              >
+                {{ t('taifa.admin.statusPendingFee') }}
+              </span>
+              <span
+                v-else-if="app.status === 'rejected'"
+                class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-400 font-bold text-[11px]"
+              >
+                {{ t('taifa.admin.statusRejected') }}
+              </span>
 
-            <span
-              v-if="app.paymentStatus === 'paid'"
-              class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]"
-              :title="`${app.paymentMethod} • ${app.paymentRef}`"
-            >
-              <span class="material-icons text-xs">check_circle</span>
-              {{ t('taifa.admin.feePaidLabel', { amount: app.amountPaid.toLocaleString() }) }}
-            </span>
-            <span
-              v-else-if="app.paymentStatus === 'underpaid'"
-              class="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-bold text-[11px]"
-              :title="`${app.paymentMethod} • ${app.paymentRef}`"
-            >
-              <span class="material-icons text-xs">error</span>
-              {{
-                t('taifa.admin.feeUnderpaidLabel', {
-                  amount: app.amountPaid.toLocaleString(),
-                  fee: app.feeAmount.toLocaleString(),
-                })
-              }}
-            </span>
-            <span
-              v-else-if="app.paymentStatus === 'processing'"
-              class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold text-[11px]"
-              :title="app.paymentRef"
-            >
-              <span class="material-icons text-xs animate-spin">sync</span>
-              {{ t('taifa.admin.feeProcessingLabel') }}
-            </span>
+              <span
+                v-if="app.paymentStatus === 'paid'"
+                class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]"
+                :title="`${app.paymentMethod} • ${app.paymentRef}`"
+              >
+                <span class="material-icons text-xs">check_circle</span>
+                {{ t('taifa.admin.feePaidLabel', { amount: app.amountPaid.toLocaleString() }) }}
+              </span>
+              <span
+                v-else-if="app.paymentStatus === 'underpaid'"
+                class="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-bold text-[11px]"
+                :title="`${app.paymentMethod} • ${app.paymentRef}`"
+              >
+                <span class="material-icons text-xs">error</span>
+                {{
+                  t('taifa.admin.feeUnderpaidLabel', {
+                    amount: app.amountPaid.toLocaleString(),
+                    fee: app.feeAmount.toLocaleString(),
+                  })
+                }}
+              </span>
+              <span
+                v-else-if="app.paymentStatus === 'processing'"
+                class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold text-[11px]"
+                :title="app.paymentRef"
+              >
+                <span class="material-icons text-xs animate-spin">sync</span>
+                {{ t('taifa.admin.feeProcessingLabel') }}
+              </span>
               <span
                 v-else
                 class="inline-flex items-center gap-1 text-gray-400 font-bold text-[11px]"
@@ -611,6 +647,42 @@
             </div>
           </template>
         </VaDataTable>
+      </div>
+
+      <!-- Pagination -->
+      <div
+        v-if="filteredApplications.length"
+        class="flex flex-col-reverse items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 sm:flex-row dark:border-zinc-800"
+      >
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          {{
+            t('taifa.admin.paginationShowing', {
+              start: pageRangeStart,
+              end: pageRangeEnd,
+              total: filteredApplications.length,
+            })
+          }}
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <label class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+            {{ t('taifa.admin.paginationRows') }}
+            <select
+              v-model.number="perPage"
+              class="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-200"
+            >
+              <option v-for="n in perPageOptions" :key="n" :value="n">{{ n }}</option>
+            </select>
+          </label>
+          <VaPagination
+            v-model="currentPage"
+            buttons-preset="secondary"
+            :pages="totalPages"
+            :visible-pages="5"
+            boundary-links
+            direction-links
+            size="small"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -812,10 +884,8 @@ const addSelectedToBatch = async () => {
 const currentFilter = ref<'all' | 'pending_review' | 'approved' | 'unpaid' | 'rejected'>('all')
 const searchQuery = ref('')
 const currentPage = ref(1)
-
-watch([currentFilter, searchQuery, batchFilter], () => {
-  currentPage.value = 1
-})
+const perPage = ref(20)
+const perPageOptions = [10, 20, 50, 100]
 
 const restoreBatchFilter = () => {
   const storedValue = window.localStorage.getItem(batchFilterStorageKey)
@@ -911,6 +981,18 @@ const filteredApplications = computed(() => {
     }
     return true
   })
+})
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredApplications.value.length / perPage.value)))
+const pageRangeStart = computed(() => (currentPage.value - 1) * perPage.value + 1)
+const pageRangeEnd = computed(() => Math.min(currentPage.value * perPage.value, filteredApplications.value.length))
+
+watch([currentFilter, searchQuery, batchFilter, perPage], () => {
+  currentPage.value = 1
+})
+
+watch(totalPages, (pages) => {
+  if (currentPage.value > pages) currentPage.value = pages
 })
 
 const confirmApp = (id: string) => {

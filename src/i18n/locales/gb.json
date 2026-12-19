@@ -779,6 +779,8 @@
       "statusRejected": "Rejected",
       "emptyTitle": "No applications found",
       "emptyDesc": "No records match your filter.",
+      "paginationShowing": "Showing {start}–{end} of {total}",
+      "paginationRows": "Rows per page",
       "universities": {
         "title": "University Management",
         "count": "{count} Universities",

@@ -671,6 +671,8 @@
       "statusRejected": "Imekataliwa",
       "emptyTitle": "Hakuna maombi yaliyopatikana",
       "emptyDesc": "Hakuna kumbukumbu kulingana na kichujio chako.",
+      "paginationShowing": "Inaonyesha {start}–{end} kati ya {total}",
+      "paginationRows": "Safu kwa ukurasa",
       "universities": {
         "title": "Usimamizi wa Vyuo Vikuu",
         "count": "Vyuo {count}",
