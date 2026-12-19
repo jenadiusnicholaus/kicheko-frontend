@@ -40,6 +40,19 @@
           <span class="material-icons text-xs">open_in_new</span>
         </RouterLink>
 
+        <button
+          type="button"
+          class="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 hover:border-amber-400 hover:text-amber-600 text-gray-700 dark:text-gray-300 text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-40"
+          :disabled="downloadingDashboardReport"
+          :title="t('taifa.dashboard.dashboardReportHint')"
+          @click="downloadDashboardReport"
+        >
+          <span class="material-icons text-base" :class="{ 'animate-spin': downloadingDashboardReport }">{{
+            downloadingDashboardReport ? 'sync' : 'picture_as_pdf'
+          }}</span>
+          <span>{{ t('taifa.dashboard.dashboardReportBtn') }}</span>
+        </button>
+
         <RouterLink
           to="/admin/applications"
           class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-gray-950 text-xs font-black shadow-md hover:shadow-amber-400/30 flex items-center gap-1.5 transition-all"
@@ -529,6 +542,27 @@ const downloadUniversitiesReport = async () => {
     URL.revokeObjectURL(url)
   } finally {
     downloadingUniReport.value = false
+  }
+}
+
+// Downloads the backend-generated full dashboard PDF (KPIs + charts + tables).
+const downloadingDashboardReport = ref(false)
+
+const downloadDashboardReport = async () => {
+  if (downloadingDashboardReport.value) return
+  downloadingDashboardReport.value = true
+  try {
+    const blob = await applicationsStore.downloadDashboardReport()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `dashboard-report-${new Date().toISOString().slice(0, 10)}.pdf`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  } finally {
+    downloadingDashboardReport.value = false
   }
 }
 

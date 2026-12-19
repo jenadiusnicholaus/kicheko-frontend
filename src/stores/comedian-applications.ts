@@ -284,6 +284,15 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       return data as Blob
     },
 
+    /** Download the backend-generated shareable dashboard report (PDF). */
+    async downloadDashboardReport(): Promise<Blob> {
+      const { data } = await http.get('/applications/dashboard-report/', {
+        responseType: 'blob',
+        timeout: 90000,
+      })
+      return data as Blob
+    },
+
     /** Public privacy-safe lookup for applications that can be resumed or accessed. */
     async lookupApplications(search: string): Promise<ApplicationLookup[]> {
       const { data } = await publicHttp.get('/applications/lookup/', { params: { search } })

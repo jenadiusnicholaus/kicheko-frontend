@@ -999,6 +999,8 @@
       "chartShowTop": "Onyesha 12 bora",
       "chartReportFormat": "Aina ya ripoti",
       "chartDownloadReport": "Pakua ripoti",
+      "dashboardReportBtn": "Ripoti",
+      "dashboardReportHint": "Pakua ripoti kamili ya dashibodi (PDF)",
       "chartApplicants": "Waombaji",
       "chartStatusTitle": "Hali ya Maombi",
       "chartAwaitingFee": "Inasubiri Ada",
