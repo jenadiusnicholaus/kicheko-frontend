@@ -27,87 +27,94 @@
         </div>
       </div>
 
-      <!-- Quick Actions: Vote fee + Open/Close window + Refresh -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div
-          class="flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-xl border border-gray-200 dark:border-zinc-700 w-full sm:w-auto"
-          :title="t('taifa.admin.voteFeeLabel')"
-        >
-          <span class="text-[11px] font-bold text-gray-500 shrink-0">{{ t('taifa.admin.voteFeeLabel') }}</span>
-          <input
-            v-model.number="voteFeeInput"
-            type="number"
-            min="100"
-            step="100"
-            class="flex-1 min-w-0 sm:w-20 sm:flex-none px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 text-xs font-bold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FEBF01]"
-          />
+      <!-- Quick Actions -->
+      <div class="flex w-full flex-col gap-2 md:w-auto md:items-end">
+        <!-- Primary actions -->
+        <div class="flex flex-wrap items-center gap-2 md:justify-end">
           <button
             type="button"
-            class="px-2.5 py-1.5 rounded-lg bg-[#FEBF01] hover:bg-[#E5AC00] disabled:opacity-40 text-gray-950 text-[11px] font-black"
-            :disabled="savingFee || voteFeeInput === applicationsStore.voteFee || voteFeeInput < 100"
-            @click="saveVoteFee"
+            class="px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm flex-1 sm:flex-none"
+            :class="
+              applicationsStore.applicationsOpen
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                : 'bg-red-600 hover:bg-red-700 text-white'
+            "
+            :disabled="togglingOpen"
+            @click="toggleApplicationsOpen"
           >
-            {{ t('taifa.admin.saveBtn') }}
+            <span v-if="togglingOpen" class="material-icons text-base animate-spin">sync</span>
+            <span v-else class="material-icons text-base">{{
+              applicationsStore.applicationsOpen ? 'lock_open' : 'lock'
+            }}</span>
+            <span>{{
+              applicationsStore.applicationsOpen
+                ? t('taifa.admin.applicationsOpenBtn')
+                : t('taifa.admin.applicationsClosedBtn')
+            }}</span>
           </button>
-        </div>
-        <div
-          class="flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-xl border border-gray-200 dark:border-zinc-700 w-full sm:w-auto"
-          :title="t('taifa.admin.appFeeLabel')"
-        >
-          <span class="text-[11px] font-bold text-gray-500 shrink-0">{{ t('taifa.admin.appFeeLabel') }}</span>
-          <input
-            v-model.number="appFeeInput"
-            type="number"
-            min="100"
-            step="100"
-            class="flex-1 min-w-0 sm:w-24 sm:flex-none px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 text-xs font-bold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FEBF01]"
-          />
           <button
             type="button"
-            class="px-2.5 py-1.5 rounded-lg bg-[#FEBF01] hover:bg-[#E5AC00] disabled:opacity-40 text-gray-950 text-[11px] font-black"
-            :disabled="savingAppFee || appFeeInput === applicationsStore.applicationFee || appFeeInput < 100"
-            @click="saveAppFee"
+            class="px-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors flex-1 sm:flex-none"
+            @click="showExportModal = true"
           >
-            {{ t('taifa.admin.saveBtn') }}
+            <span class="material-icons text-base">download</span>
+            <span>{{ t('taifa.admin.exportBtn') }}</span>
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors flex-1 sm:flex-none"
+            @click="applicationsStore.fetchApplicationsFromBackend()"
+          >
+            <span class="material-icons text-base">refresh</span>
+            <span>{{ t('taifa.admin.refreshBtn') }}</span>
           </button>
         </div>
-        <button
-          type="button"
-          class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm flex-1 sm:flex-none"
-          :class="
-            applicationsStore.applicationsOpen
-              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-              : 'bg-red-600 hover:bg-red-700 text-white'
-          "
-          :disabled="togglingOpen"
-          @click="toggleApplicationsOpen"
-        >
-          <span v-if="togglingOpen" class="material-icons text-base animate-spin">sync</span>
-          <span v-else class="material-icons text-base">{{
-            applicationsStore.applicationsOpen ? 'lock_open' : 'lock'
-          }}</span>
-          <span>{{
-            applicationsStore.applicationsOpen
-              ? t('taifa.admin.applicationsOpenBtn')
-              : t('taifa.admin.applicationsClosedBtn')
-          }}</span>
-        </button>
-        <button
-          type="button"
-          class="px-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors flex-1 sm:flex-none"
-          @click="showExportModal = true"
-        >
-          <span class="material-icons text-base">download</span>
-          <span>{{ t('taifa.admin.exportBtn') }}</span>
-        </button>
-        <button
-          type="button"
-          class="px-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors flex-1 sm:flex-none"
-          @click="applicationsStore.fetchApplicationsFromBackend()"
-        >
-          <span class="material-icons text-base">refresh</span>
-          <span>{{ t('taifa.admin.refreshBtn') }}</span>
-        </button>
+
+        <!-- Fee settings -->
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center md:justify-end">
+          <div
+            class="flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-xl border border-gray-200 dark:border-zinc-700 w-full sm:w-auto"
+            :title="t('taifa.admin.voteFeeLabel')"
+          >
+            <span class="text-[11px] font-bold text-gray-500 shrink-0">{{ t('taifa.admin.voteFeeLabel') }}</span>
+            <input
+              v-model.number="voteFeeInput"
+              type="number"
+              min="100"
+              step="100"
+              class="flex-1 min-w-0 sm:w-20 sm:flex-none px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 text-xs font-bold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FEBF01]"
+            />
+            <button
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-[#FEBF01] hover:bg-[#E5AC00] disabled:opacity-40 text-gray-950 text-[11px] font-black"
+              :disabled="savingFee || voteFeeInput === applicationsStore.voteFee || voteFeeInput < 100"
+              @click="saveVoteFee"
+            >
+              {{ t('taifa.admin.saveBtn') }}
+            </button>
+          </div>
+          <div
+            class="flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-xl border border-gray-200 dark:border-zinc-700 w-full sm:w-auto"
+            :title="t('taifa.admin.appFeeLabel')"
+          >
+            <span class="text-[11px] font-bold text-gray-500 shrink-0">{{ t('taifa.admin.appFeeLabel') }}</span>
+            <input
+              v-model.number="appFeeInput"
+              type="number"
+              min="100"
+              step="100"
+              class="flex-1 min-w-0 sm:w-24 sm:flex-none px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 text-xs font-bold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FEBF01]"
+            />
+            <button
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-[#FEBF01] hover:bg-[#E5AC00] disabled:opacity-40 text-gray-950 text-[11px] font-black"
+              :disabled="savingAppFee || appFeeInput === applicationsStore.applicationFee || appFeeInput < 100"
+              @click="saveAppFee"
+            >
+              {{ t('taifa.admin.saveBtn') }}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
