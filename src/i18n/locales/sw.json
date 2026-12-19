@@ -624,6 +624,7 @@
         "batchColumn": "Kundi la sasa",
         "selectedCount": "{count} wamechaguliwa"
       },
+      "dashboardNav": "Dashibodi",
       "universitiesNav": "Vyuo Vikuu",
       "categoriesNav": "Aina za Burudani",
       "votePackagesNav": "Vifurushi vya Kura",
@@ -993,7 +994,9 @@
       "approveBtn": "Thibitisha",
       "complete": "Kamilifu",
       "chartUniTitle": "Maombi kwa Chuo",
-      "chartUniDesc": "Vyuo 12 vinavyoongoza kwa idadi ya waombaji",
+      "chartUniDesc": "Vyuo vilivyoorodheshwa kwa idadi ya waombaji",
+      "chartViewAll": "Onyesha vyote",
+      "chartShowTop": "Onyesha 12 bora",
       "chartApplicants": "Waombaji",
       "chartStatusTitle": "Hali ya Maombi",
       "chartAwaitingFee": "Inasubiri Ada",

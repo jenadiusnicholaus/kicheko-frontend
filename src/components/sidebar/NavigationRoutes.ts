@@ -20,7 +20,7 @@ export default {
     },
     {
       name: 'admin-dashboard',
-      displayName: 'wof.admin.nav.studio',
+      displayName: 'taifa.admin.dashboardNav',
       meta: {
         icon: 'dashboard',
       },

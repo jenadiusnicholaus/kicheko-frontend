@@ -732,6 +732,7 @@
         "batchColumn": "Current batch",
         "selectedCount": "{count} selected"
       },
+      "dashboardNav": "Dashboard",
       "universitiesNav": "Universities",
       "categoriesNav": "Categories",
       "votePackagesNav": "Vote Packages",
@@ -1101,7 +1102,9 @@
       "approveBtn": "Approve",
       "complete": "Complete",
       "chartUniTitle": "Applications by University",
-      "chartUniDesc": "Top 12 universities by number of applicants",
+      "chartUniDesc": "Universities ranked by number of applicants",
+      "chartViewAll": "View all",
+      "chartShowTop": "Show top 12",
       "chartApplicants": "Applicants",
       "chartStatusTitle": "Application Status",
       "chartAwaitingFee": "Awaiting Fee",
