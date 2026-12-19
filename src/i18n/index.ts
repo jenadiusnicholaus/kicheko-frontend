@@ -20,10 +20,11 @@ Object.entries(fileNameToLocaleModuleDict)
 
 const LOCALE_KEY = 'taifa-locale'
 const savedLocale = localStorage.getItem(LOCALE_KEY)
+const initialLocale = savedLocale && messages[savedLocale] ? savedLocale : 'sw'
 
 const i18n = createI18n({
   legacy: false,
-  locale: savedLocale || 'sw',
+  locale: initialLocale,
   fallbackLocale: 'gb',
   messages,
 })

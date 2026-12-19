@@ -93,7 +93,7 @@ export default defineComponent({
   setup: (props, { emit }) => {
     const { getColor, colorToRgba } = useColors()
     const route = useRoute()
-    const { t, te } = useI18n()
+    const { t } = useI18n()
 
     const value = ref<boolean[]>([])
 
@@ -102,10 +102,7 @@ export default defineComponent({
       set: (v: boolean) => emit('update:visible', v),
     })
 
-    const getDisplayName = (r: INavigationRoute | { displayName: string }) => {
-      if (te(r.displayName)) return t(r.displayName)
-      return r.displayName
-    }
+    const getDisplayName = (r: INavigationRoute | { displayName: string }) => t(r.displayName)
 
     const isActiveChildRoute = (child: { name: string }) => route.name === child.name
 
