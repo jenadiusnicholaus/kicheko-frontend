@@ -130,21 +130,38 @@
       <div
         class="lg:col-span-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
       >
-        <div class="mb-4">
-          <h2 class="text-sm sm:text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
-            <span class="material-icons text-amber-500">bar_chart</span>
-            {{ t('taifa.dashboard.chartUniTitle') }}
-          </h2>
-          <p class="text-[11px] text-gray-500 mt-0.5">{{ t('taifa.dashboard.chartUniDesc') }}</p>
+        <div class="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+              <span class="material-icons text-amber-500">bar_chart</span>
+              {{ t('taifa.dashboard.chartUniTitle') }}
+            </h2>
+            <p class="text-[11px] text-gray-500 mt-0.5">{{ t('taifa.dashboard.chartUniDesc') }}</p>
+          </div>
+          <button
+            v-if="(stats?.by_university?.length ?? 0) > 12"
+            type="button"
+            class="shrink-0 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-[11px] font-bold text-gray-600 dark:text-gray-300 hover:border-amber-400 hover:text-amber-600 transition-colors flex items-center gap-1"
+            @click="showAllUniversities = !showAllUniversities"
+          >
+            <span class="material-icons text-sm">{{ showAllUniversities ? 'unfold_less' : 'unfold_more' }}</span>
+            {{
+              showAllUniversities
+                ? t('taifa.dashboard.chartShowTop')
+                : `${t('taifa.dashboard.chartViewAll')} (${stats?.by_university?.length ?? 0})`
+            }}
+          </button>
         </div>
-        <div class="h-80">
-          <HorizontalBarChart
-            v-if="topUniversities.length"
-            :data="uniChartData"
-            :options="uniChartOptions"
-            :plugins="[uniValueLabels]"
-          />
-          <div v-else class="h-full flex items-center justify-center text-xs text-gray-400">
+        <div :class="showAllUniversities ? 'max-h-[70vh] overflow-y-auto' : 'h-80'">
+          <div :style="{ height: showAllUniversities ? `${topUniversities.length * 30}px` : '100%' }">
+            <HorizontalBarChart
+              v-if="topUniversities.length"
+              :data="uniChartData"
+              :options="uniChartOptions"
+              :plugins="[uniValueLabels]"
+            />
+          </div>
+          <div v-if="!topUniversities.length" class="h-full flex items-center justify-center text-xs text-gray-400">
             {{ t('taifa.dashboard.chartNoData') }}
           </div>
         </div>
@@ -369,7 +386,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { defineVaDataTableColumns } from 'vuestic-ui'
 import { useComedianApplicationsStore } from '../../../stores/comedian-applications'
@@ -407,7 +424,11 @@ const recentApplications = computed(() => applicationsStore.applications.slice(0
 // ── Analytics charts — data from GET /applications/stats/ ─────
 const stats = computed(() => applicationsStore.stats)
 
-const topUniversities = computed(() => (stats.value?.by_university ?? []).slice(0, 12))
+const showAllUniversities = ref(false)
+const topUniversities = computed(() => {
+  const all = stats.value?.by_university ?? []
+  return showAllUniversities.value ? all : all.slice(0, 12)
+})
 
 const uniChartData = computed(() => ({
   labels: topUniversities.value.map((u) => {
