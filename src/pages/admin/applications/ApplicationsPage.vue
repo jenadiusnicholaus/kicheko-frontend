@@ -1,18 +1,18 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <!-- Header -->
     <div
-      class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 rounded-3xl shadow-sm"
+      class="flex flex-col md:flex-row md:items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm"
     >
-      <div class="flex items-center gap-3.5 min-w-0">
+      <div class="flex items-center gap-3 min-w-0">
         <div
-          class="w-12 h-12 rounded-2xl bg-[#FEBF01] text-gray-950 flex items-center justify-center font-black shadow-md shrink-0"
+          class="w-10 h-10 rounded-xl bg-[#FEBF01] text-gray-950 flex items-center justify-center font-black shadow-md shrink-0"
         >
-          <span class="material-icons text-2xl">how_to_reg</span>
+          <span class="material-icons text-xl">how_to_reg</span>
         </div>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight break-words">
+            <h1 class="text-lg sm:text-xl font-black text-gray-900 dark:text-white tracking-tight break-words">
               {{ t('taifa.admin.applicationsTitle') }}
             </h1>
             <span
@@ -94,7 +94,15 @@
         </button>
         <button
           type="button"
-          class="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors flex-1 sm:flex-none"
+          class="px-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors flex-1 sm:flex-none"
+          @click="showExportModal = true"
+        >
+          <span class="material-icons text-base">download</span>
+          <span>{{ t('taifa.admin.exportBtn') }}</span>
+        </button>
+        <button
+          type="button"
+          class="px-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors flex-1 sm:flex-none"
           @click="applicationsStore.fetchApplicationsFromBackend()"
         >
           <span class="material-icons text-base">refresh</span>
@@ -104,16 +112,16 @@
     </div>
 
     <!-- Stat Summary Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
       <!-- Total Applications -->
       <div
-        class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
+        class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
       >
-        <div class="flex items-center justify-between text-gray-400 mb-2">
+        <div class="flex items-center justify-between text-gray-400 mb-1">
           <span class="text-xs font-bold uppercase tracking-wider">{{ t('taifa.admin.totalApps') }}</span>
           <span class="material-icons text-blue-500">assignment</span>
         </div>
-        <div class="text-xl sm:text-3xl font-black break-words text-gray-900 dark:text-white">
+        <div class="text-lg sm:text-2xl font-black break-words text-gray-900 dark:text-white">
           {{ applicationsStore.totalApplications }}
         </div>
         <span class="text-[11px] text-gray-500">{{ t('taifa.admin.totalAppsDesc') }}</span>
@@ -121,27 +129,41 @@
 
       <!-- Paid & Pending Review -->
       <div
-        class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
+        class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
       >
-        <div class="flex items-center justify-between text-gray-400 mb-2">
+        <div class="flex items-center justify-between text-gray-400 mb-1">
           <span class="text-xs font-bold uppercase tracking-wider">{{ t('taifa.admin.pendingApproval') }}</span>
           <span class="material-icons text-amber-500">pending_actions</span>
         </div>
-        <div class="text-xl sm:text-3xl font-black break-words text-amber-600 dark:text-amber-400">
+        <div class="text-lg sm:text-2xl font-black break-words text-amber-600 dark:text-amber-400">
           {{ applicationsStore.pendingReviewCount }}
         </div>
         <span class="text-[11px] text-gray-500">{{ t('taifa.admin.pendingPaidDesc') }}</span>
       </div>
 
+      <!-- Paid Applications -->
+      <div
+        class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
+      >
+        <div class="flex items-center justify-between text-gray-400 mb-1">
+          <span class="text-xs font-bold uppercase tracking-wider">{{ t('taifa.admin.paidApps') }}</span>
+          <span class="material-icons text-emerald-500">paid</span>
+        </div>
+        <div class="text-lg sm:text-2xl font-black break-words text-emerald-600 dark:text-emerald-400">
+          {{ applicationsStore.paidCount }}
+        </div>
+        <span class="text-[11px] text-gray-500">{{ t('taifa.admin.paidAppsDesc') }}</span>
+      </div>
+
       <!-- Approved Comedians -->
       <div
-        class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
+        class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
       >
-        <div class="flex items-center justify-between text-gray-400 mb-2">
+        <div class="flex items-center justify-between text-gray-400 mb-1">
           <span class="text-xs font-bold uppercase tracking-wider">{{ t('taifa.admin.confirmedApps') }}</span>
           <span class="material-icons text-emerald-500">check_circle</span>
         </div>
-        <div class="text-xl sm:text-3xl font-black break-words text-emerald-600 dark:text-emerald-400">
+        <div class="text-lg sm:text-2xl font-black break-words text-emerald-600 dark:text-emerald-400">
           {{ applicationsStore.approvedCount }}
         </div>
         <span class="text-[11px] text-gray-500">{{ t('taifa.admin.confirmedDesc') }}</span>
@@ -149,13 +171,13 @@
 
       <!-- Total Fee Revenue Collected -->
       <div
-        class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
+        class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
       >
-        <div class="flex items-center justify-between text-gray-400 mb-2">
+        <div class="flex items-center justify-between text-gray-400 mb-1">
           <span class="text-xs font-bold uppercase tracking-wider">{{ t('taifa.admin.feeRevenueTitle') }}</span>
           <span class="material-icons text-[#FEBF01]">payments</span>
         </div>
-        <div class="text-lg sm:text-2xl font-black break-words text-gray-900 dark:text-white">
+        <div class="text-base sm:text-xl font-black break-words text-gray-900 dark:text-white">
           TSh {{ applicationsStore.totalFeeRevenue.toLocaleString() }}
         </div>
         <span class="text-[11px] text-gray-500">{{ t('taifa.admin.feeRevenueDesc') }}</span>
@@ -164,17 +186,17 @@
 
     <!-- Flow Hint -->
     <div
-      class="flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-300"
+      class="flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-300"
     >
-      <span class="material-icons text-lg shrink-0 mt-0.5">route</span>
-      <p class="text-xs font-medium leading-relaxed">
+      <span class="material-icons text-base shrink-0 mt-px">route</span>
+      <p class="text-[11px] font-medium leading-relaxed">
         {{ t('taifa.admin.flowHint') }}
       </p>
     </div>
 
     <!-- Filter Tabs & Search -->
     <div
-      class="sticky top-0 z-20 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-[#18181b] sm:flex-row sm:items-center sm:justify-between"
+      class="sticky top-0 z-20 flex flex-col gap-2 rounded-2xl border border-gray-200 bg-white p-2.5 shadow-sm dark:border-gray-800 dark:bg-[#18181b] sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
         <button
@@ -685,6 +707,126 @@
         </div>
       </div>
     </div>
+
+    <!-- Export Modal -->
+    <VaModal v-model="showExportModal" hide-default-actions max-width="480px">
+      <h3 class="text-lg font-black text-gray-900 dark:text-white">{{ t('taifa.admin.exportTitle') }}</h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ t('taifa.admin.exportDesc') }}</p>
+
+      <div class="mt-4 space-y-4">
+        <div>
+          <span class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+            {{ t('taifa.admin.exportFormat') }}
+          </span>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              v-for="opt in exportFormats"
+              :key="opt.value"
+              type="button"
+              class="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors"
+              :class="
+                exportFormat === opt.value
+                  ? 'border-[#FEBF01] bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                  : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-zinc-700 dark:text-gray-300 dark:hover:bg-zinc-800'
+              "
+              @click="exportFormat = opt.value"
+            >
+              <span class="material-icons text-base">{{ opt.icon }}</span>
+              {{ opt.label }}
+            </button>
+          </div>
+        </div>
+
+        <label class="block">
+          <span class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+            {{ t('taifa.admin.exportStatus') }}
+          </span>
+          <select
+            v-model="exportStatus"
+            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-200"
+          >
+            <option value="all">{{ t('taifa.admin.exportAllStatuses') }}</option>
+            <option value="pending_review">{{ t('taifa.admin.filterPending') }}</option>
+            <option value="approved">{{ t('taifa.admin.filterApproved') }}</option>
+            <option value="unpaid">{{ t('taifa.admin.filterUnpaid') }}</option>
+            <option value="rejected">{{ t('taifa.admin.filterRejected') }}</option>
+          </select>
+        </label>
+
+        <div>
+          <span class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+            {{ t('taifa.admin.exportUniversity') }}
+          </span>
+          <VaSelect
+            v-model="exportUniversity"
+            :options="exportUniOptions"
+            value-by="value"
+            text-by="text"
+            searchable
+            highlight-matched-text
+            :loading="universitiesStore.isLoading"
+            :search-placeholder-text="t('taifa.register.searchUniversity')"
+            :no-options-text="t('taifa.register.noUniversityFound')"
+            :max-height="'280px'"
+            class="w-full"
+          >
+            <template #prependInner>
+              <span class="material-icons text-lg text-gray-400 mr-1">school</span>
+            </template>
+          </VaSelect>
+        </div>
+
+        <label class="block">
+          <span class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+            {{ t('taifa.admin.exportBatch') }}
+          </span>
+          <select
+            v-model="exportBatch"
+            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-200"
+          >
+            <option value="all">{{ t('taifa.admin.batches.filterAll') }}</option>
+            <option value="none">{{ t('taifa.admin.batches.filterNone') }}</option>
+            <option v-for="batch in votingBatchesStore.batches" :key="batch.id" :value="String(batch.id)">
+              {{ batch.title }} ({{ t('taifa.admin.batches.levelValue', { level: batch.level }) }})
+            </option>
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+            {{ t('taifa.admin.exportSearch') }}
+          </span>
+          <input
+            v-model="exportSearch"
+            type="text"
+            :placeholder="t('taifa.admin.searchPlaceholder')"
+            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-200"
+          />
+        </label>
+
+        <p v-if="exportError" class="text-xs font-bold text-red-600 dark:text-red-400">{{ exportError }}</p>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button
+          type="button"
+          class="px-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
+          @click="showExportModal = false"
+        >
+          {{ t('taifa.admin.cancelBtn') }}
+        </button>
+        <button
+          type="button"
+          class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B2A4A] text-xs font-black text-white shadow-sm transition-colors hover:bg-[#263B68] disabled:cursor-not-allowed disabled:opacity-50"
+          :disabled="exporting"
+          @click="runExport"
+        >
+          <span v-if="exporting" class="material-icons text-sm animate-spin">sync</span>
+          <span v-else class="material-icons text-sm">download</span>
+          {{ exporting ? t('taifa.admin.exportWorking') : t('taifa.admin.exportDownload') }}
+        </button>
+      </div>
+    </VaModal>
   </div>
 </template>
 
@@ -697,11 +839,13 @@ import { useComedianApplicationsStore } from '../../../stores/comedian-applicati
 import type { ComedianApplication } from '../../../stores/comedian-applications'
 import { useVotingBatchesStore } from '../../../stores/voting-batches'
 import type { VotingBatch } from '../../../stores/voting-batches'
+import { useUniversitiesStore } from '../../../stores/universities'
 
 const { t } = useI18n()
 const router = useRouter()
 const applicationsStore = useComedianApplicationsStore()
 const votingBatchesStore = useVotingBatchesStore()
+const universitiesStore = useUniversitiesStore()
 const batchFilter = ref<'all' | 'none' | number>('all')
 const batchFilterStorageKey = 'taifa.admin.applications.batchFilter'
 
@@ -994,6 +1138,63 @@ watch([currentFilter, searchQuery, batchFilter, perPage], () => {
 watch(totalPages, (pages) => {
   if (currentPage.value > pages) currentPage.value = pages
 })
+
+// ── Export ────────────────────────────────────────────────────
+const showExportModal = ref(false)
+const exportFormat = ref<'pdf' | 'xlsx'>('pdf')
+const exportStatus = ref<'all' | 'pending_review' | 'approved' | 'unpaid' | 'rejected'>('all')
+const exportUniversity = ref('all')
+const exportBatch = ref('all')
+const exportSearch = ref('')
+const exporting = ref(false)
+const exportError = ref('')
+
+const exportFormats = [
+  { value: 'pdf' as const, label: 'PDF', icon: 'picture_as_pdf' },
+  { value: 'xlsx' as const, label: 'Excel', icon: 'table' },
+]
+
+const exportUniOptions = computed(() => [
+  { text: t('taifa.admin.exportAllUniversities'), value: 'all' },
+  ...universitiesStore.universities.map((u) => ({ text: `${u.code} - ${u.name}`, value: u.id })),
+])
+
+watch(showExportModal, (open) => {
+  if (!open) return
+  exportError.value = ''
+  exportStatus.value = currentFilter.value
+  exportUniversity.value = 'all'
+  exportBatch.value = String(batchFilter.value)
+  exportSearch.value = searchQuery.value
+  if (!universitiesStore.universities.length) universitiesStore.fetchUniversities()
+})
+
+const runExport = async () => {
+  exporting.value = true
+  exportError.value = ''
+  try {
+    const blob = await applicationsStore.exportApplications({
+      format: exportFormat.value,
+      status: exportStatus.value,
+      batch: exportBatch.value,
+      university: exportUniversity.value,
+      search: exportSearch.value.trim(),
+    })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `applications-${new Date().toISOString().slice(0, 10)}.${exportFormat.value}`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+    showExportModal.value = false
+  } catch {
+    exportError.value = t('taifa.admin.exportError')
+  } finally {
+    exporting.value = false
+  }
+}
 
 const confirmApp = (id: string) => {
   applicationsStore.approveApplication(id)
