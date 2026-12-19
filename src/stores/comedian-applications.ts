@@ -274,6 +274,16 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       return data as Blob
     },
 
+    /** Download the backend-generated universities share report (PNG, PDF or Excel). */
+    async downloadUniversitiesReport(format: 'png' | 'pdf' | 'xlsx'): Promise<Blob> {
+      const { data } = await http.get('/applications/universities-report/', {
+        params: { file_format: format },
+        responseType: 'blob',
+        timeout: 60000,
+      })
+      return data as Blob
+    },
+
     /** Public privacy-safe lookup for applications that can be resumed or accessed. */
     async lookupApplications(search: string): Promise<ApplicationLookup[]> {
       const { data } = await publicHttp.get('/applications/lookup/', { params: { search } })

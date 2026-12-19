@@ -1105,6 +1105,8 @@
       "chartUniDesc": "Universities ranked by number of applicants",
       "chartViewAll": "View all",
       "chartShowTop": "Show top 12",
+      "chartReportFormat": "Report format",
+      "chartDownloadReport": "Download report",
       "chartApplicants": "Applicants",
       "chartStatusTitle": "Application Status",
       "chartAwaitingFee": "Awaiting Fee",

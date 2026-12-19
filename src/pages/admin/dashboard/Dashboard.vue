@@ -138,19 +138,43 @@
             </h2>
             <p class="text-[11px] text-gray-500 mt-0.5">{{ t('taifa.dashboard.chartUniDesc') }}</p>
           </div>
-          <button
-            v-if="(stats?.by_university?.length ?? 0) > 12"
-            type="button"
-            class="shrink-0 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-[11px] font-bold text-gray-600 dark:text-gray-300 hover:border-amber-400 hover:text-amber-600 transition-colors flex items-center gap-1"
-            @click="showAllUniversities = !showAllUniversities"
-          >
-            <span class="material-icons text-sm">{{ showAllUniversities ? 'unfold_less' : 'unfold_more' }}</span>
-            {{
-              showAllUniversities
-                ? t('taifa.dashboard.chartShowTop')
-                : `${t('taifa.dashboard.chartViewAll')} (${stats?.by_university?.length ?? 0})`
-            }}
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center rounded-lg border border-gray-200 dark:border-zinc-700 overflow-hidden">
+              <select
+                v-model="uniReportFormat"
+                class="pl-2 pr-1 py-1.5 text-[11px] font-bold text-gray-600 dark:text-gray-300 bg-transparent focus:outline-none cursor-pointer"
+                :title="t('taifa.dashboard.chartReportFormat')"
+              >
+                <option value="png">PNG</option>
+                <option value="pdf">PDF</option>
+                <option value="xlsx">Excel</option>
+              </select>
+              <button
+                type="button"
+                class="px-2.5 py-1.5 text-[11px] font-bold text-gray-600 dark:text-gray-300 hover:text-amber-600 transition-colors flex items-center gap-1 disabled:opacity-40"
+                :disabled="!topUniversities.length || downloadingUniReport"
+                :title="t('taifa.dashboard.chartDownloadReport')"
+                @click="downloadUniversitiesReport"
+              >
+                <span class="material-icons text-sm" :class="{ 'animate-spin': downloadingUniReport }">{{
+                  downloadingUniReport ? 'sync' : 'download'
+                }}</span>
+              </button>
+            </div>
+            <button
+              v-if="(stats?.by_university?.length ?? 0) > 12"
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-[11px] font-bold text-gray-600 dark:text-gray-300 hover:border-amber-400 hover:text-amber-600 transition-colors flex items-center gap-1"
+              @click="showAllUniversities = !showAllUniversities"
+            >
+              <span class="material-icons text-sm">{{ showAllUniversities ? 'unfold_less' : 'unfold_more' }}</span>
+              {{
+                showAllUniversities
+                  ? t('taifa.dashboard.chartShowTop')
+                  : `${t('taifa.dashboard.chartViewAll')} (${stats?.by_university?.length ?? 0})`
+              }}
+            </button>
+          </div>
         </div>
         <div :class="showAllUniversities ? 'max-h-[70vh] overflow-y-auto' : 'h-80'">
           <div :style="{ height: showAllUniversities ? `${topUniversities.length * 30}px` : '100%' }">
@@ -484,6 +508,28 @@ const uniChartOptions = {
     x: { ticks: { precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,.15)' } },
     y: { ticks: { font: { size: 10 } }, grid: { display: false } },
   },
+}
+
+// Downloads the backend-generated universities share report (PNG / PDF / Excel).
+const uniReportFormat = ref<'png' | 'pdf' | 'xlsx'>('png')
+const downloadingUniReport = ref(false)
+
+const downloadUniversitiesReport = async () => {
+  if (downloadingUniReport.value) return
+  downloadingUniReport.value = true
+  try {
+    const blob = await applicationsStore.downloadUniversitiesReport(uniReportFormat.value)
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `universities-share-${new Date().toISOString().slice(0, 10)}.${uniReportFormat.value}`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  } finally {
+    downloadingUniReport.value = false
+  }
 }
 
 const statusChartData = computed(() => {
