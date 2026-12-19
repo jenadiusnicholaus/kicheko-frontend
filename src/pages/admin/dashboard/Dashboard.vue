@@ -45,7 +45,7 @@
           class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-gray-950 text-xs font-black shadow-md hover:shadow-amber-400/30 flex items-center gap-1.5 transition-all"
         >
           <span class="material-icons text-base">how_to_reg</span>
-          <span>{{ t('taifa.dashboard.reviewApps') }} ({{ applicationsStore.pendingReviewCount }})</span>
+          <span>{{ t('taifa.dashboard.reviewApps') }} ({{ pendingReview }})</span>
         </RouterLink>
       </div>
     </div>
@@ -62,16 +62,13 @@
           <span class="material-icons text-blue-500 group-hover:scale-110 transition-transform">assignment</span>
         </div>
         <div class="text-3xl font-black text-gray-900 dark:text-white">
-          {{ applicationsStore.totalApplications }}
+          {{ totalApps }}
         </div>
         <div class="flex items-center justify-between text-[11px] text-gray-500 mt-1">
           <span
-            >{{ t('taifa.dashboard.approved') }}:
-            <strong class="text-emerald-600">{{ applicationsStore.approvedCount }}</strong></span
+            >{{ t('taifa.dashboard.approved') }}: <strong class="text-emerald-600">{{ approvedApps }}</strong></span
           >
-          <span class="text-amber-600 font-bold"
-            >{{ applicationsStore.pendingReviewCount }} {{ t('taifa.dashboard.newApps') }}</span
-          >
+          <span class="text-amber-600 font-bold">{{ pendingReview }} {{ t('taifa.dashboard.newApps') }}</span>
         </div>
       </RouterLink>
 
@@ -82,11 +79,11 @@
           <span class="material-icons text-emerald-500">payments</span>
         </div>
         <div class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
-          TSh {{ applicationsStore.totalFeeRevenue.toLocaleString() }}
+          TSh {{ feeRevenue.toLocaleString() }}
         </div>
         <div class="text-[11px] text-gray-500 mt-1">
           {{ t('taifa.dashboard.feeFrom') }}
-          {{ applicationsStore.applications.filter((a) => a.paymentStatus === 'paid').length }}
+          {{ paidApps }}
         </div>
       </div>
 
@@ -125,6 +122,92 @@
         </div>
         <div class="text-[11px] text-gray-500 mt-1">{{ t('taifa.dashboard.fameApproved') }}</div>
       </RouterLink>
+    </div>
+
+    <!-- Analytics Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Universities vs Applicants -->
+      <div
+        class="lg:col-span-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+      >
+        <div class="mb-4">
+          <h2 class="text-sm sm:text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+            <span class="material-icons text-amber-500">bar_chart</span>
+            {{ t('taifa.dashboard.chartUniTitle') }}
+          </h2>
+          <p class="text-[11px] text-gray-500 mt-0.5">{{ t('taifa.dashboard.chartUniDesc') }}</p>
+        </div>
+        <div class="h-80">
+          <HorizontalBarChart
+            v-if="topUniversities.length"
+            :data="uniChartData"
+            :options="uniChartOptions"
+            :plugins="[uniValueLabels]"
+          />
+          <div v-else class="h-full flex items-center justify-center text-xs text-gray-400">
+            {{ t('taifa.dashboard.chartNoData') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Applications by Status -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+      >
+        <div class="mb-4">
+          <h2 class="text-sm sm:text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+            <span class="material-icons text-blue-500">donut_large</span>
+            {{ t('taifa.dashboard.chartStatusTitle') }}
+          </h2>
+        </div>
+        <div class="h-80">
+          <DoughnutChart
+            v-if="(stats && stats.total) || applicationsStore.totalApplications"
+            :data="statusChartData"
+            :options="doughnutOptions"
+          />
+          <div v-else class="h-full flex items-center justify-center text-xs text-gray-400">
+            {{ t('taifa.dashboard.chartNoData') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Applications Trend (14 days) -->
+      <div
+        class="lg:col-span-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+      >
+        <div class="mb-4">
+          <h2 class="text-sm sm:text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+            <span class="material-icons text-emerald-500">trending_up</span>
+            {{ t('taifa.dashboard.chartTrendTitle') }}
+          </h2>
+        </div>
+        <div class="h-60">
+          <LineChart :data="trendChartData" :options="lineChartOptions" />
+        </div>
+      </div>
+
+      <!-- Applications by Category -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+      >
+        <div class="mb-4">
+          <h2 class="text-sm sm:text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+            <span class="material-icons text-purple-500">pie_chart</span>
+            {{ t('taifa.dashboard.chartCategoryTitle') }}
+          </h2>
+        </div>
+        <div class="h-60">
+          <DoughnutChart
+            v-if="(stats && stats.total) || applicationsStore.totalApplications"
+            :data="categoryChartData"
+            :options="doughnutOptions"
+          />
+          <div v-else class="h-full flex items-center justify-center text-xs text-gray-400">
+            {{ t('taifa.dashboard.chartNoData') }}
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Active "Nani ni Nani" Battle Spotlight Card -->
@@ -227,7 +310,7 @@
           to="/admin/applications"
           class="text-xs font-bold text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-1 shrink-0"
         >
-          <span>{{ t('taifa.dashboard.viewAll') }} ({{ applicationsStore.totalApplications }})</span>
+          <span>{{ t('taifa.dashboard.viewAll') }} ({{ totalApps }})</span>
           <span class="material-icons text-sm">arrow_forward</span>
         </RouterLink>
       </div>
@@ -293,6 +376,9 @@ import { useComedianApplicationsStore } from '../../../stores/comedian-applicati
 import { useNaniNiNaniStore } from '../../../stores/nani-ni-nani'
 import { useWallOfFameStore } from '../../../stores/wall-of-fame'
 import { useVoteStatsStore } from '../../../stores/vote-stats'
+import HorizontalBarChart from '../../../components/va-charts/chart-types/HorizontalBarChart.vue'
+import DoughnutChart from '../../../components/va-charts/chart-types/DoughnutChart.vue'
+import LineChart from '../../../components/va-charts/chart-types/LineChart.vue'
 
 const { t } = useI18n()
 const applicationsStore = useComedianApplicationsStore()
@@ -302,6 +388,13 @@ const voteStatsStore = useVoteStatsStore()
 
 const battle = computed(() => naniStore.activeBattle)
 
+// Headline metrics — API stats, with the local list as a fallback while loading.
+const totalApps = computed(() => stats.value?.total ?? applicationsStore.totalApplications)
+const approvedApps = computed(() => stats.value?.approved ?? applicationsStore.approvedCount)
+const pendingReview = computed(() => stats.value?.pending_review ?? applicationsStore.pendingReviewCount)
+const feeRevenue = computed(() => stats.value?.revenue ?? applicationsStore.totalFeeRevenue)
+const paidApps = computed(() => stats.value?.paid ?? applicationsStore.paidCount)
+
 // Confirmed payment totals from /payments/vote-stats/ — fall back to the
 // battle-derived estimate only while the stats endpoint hasn't answered.
 const naniVotes = computed(() => (voteStatsStore.fetchedAt ? voteStatsStore.nani.totals.votes : naniStore.totalVotes))
@@ -310,6 +403,133 @@ const naniRevenue = computed(() =>
 )
 
 const recentApplications = computed(() => applicationsStore.applications.slice(0, 5))
+
+// ── Analytics charts — data from GET /applications/stats/ ─────
+const stats = computed(() => applicationsStore.stats)
+
+const topUniversities = computed(() => (stats.value?.by_university ?? []).slice(0, 12))
+
+const uniChartData = computed(() => ({
+  labels: topUniversities.value.map((u) => {
+    const name = u.university__code || u.university__name || '—'
+    return name.length > 32 ? `${name.slice(0, 30)}…` : name
+  }),
+  datasets: [
+    {
+      label: t('taifa.dashboard.chartApplicants'),
+      data: topUniversities.value.map((u) => u.count),
+      backgroundColor: '#FEBF01',
+      borderRadius: 6,
+      maxBarThickness: 22,
+    },
+  ],
+}))
+
+// Draws "count (share%)" right after each bar.
+const uniValueLabels = {
+  id: 'uniValueLabels',
+  afterDatasetsDraw(chart: any) {
+    const total = stats.value?.total || 0
+    const { ctx, data } = chart
+    ctx.save()
+    ctx.font = 'bold 10px sans-serif'
+    ctx.fillStyle = '#94A3B8'
+    chart.getDatasetMeta(0).data.forEach((bar: any, i: number) => {
+      const value = data.datasets[0].data[i] as number
+      const pct = total ? Math.round((value / total) * 1000) / 10 : 0
+      ctx.fillText(`${value} (${pct}%)`, bar.x + 6, bar.y + 3)
+    })
+    ctx.restore()
+  },
+}
+
+const uniChartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  layout: { padding: { right: 70 } },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      callbacks: {
+        label: (item: any) => {
+          const total = stats.value?.total || 0
+          const pct = total ? Math.round((item.parsed.x / total) * 1000) / 10 : 0
+          return ` ${item.parsed.x} ${t('taifa.dashboard.chartApplicants')} (${pct}%)`
+        },
+      },
+    },
+  },
+  scales: {
+    x: { ticks: { precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,.15)' } },
+    y: { ticks: { font: { size: 10 } }, grid: { display: false } },
+  },
+}
+
+const statusChartData = computed(() => {
+  const s = stats.value
+  return {
+    labels: [
+      t('taifa.dashboard.chartAwaitingFee'),
+      t('taifa.dashboard.statusPendingReview'),
+      t('taifa.dashboard.statusApproved'),
+      t('taifa.admin.statusRejected'),
+    ],
+    datasets: [
+      {
+        data: [s?.awaiting_fee ?? 0, s?.pending_review ?? 0, s?.approved ?? 0, s?.rejected ?? 0],
+        backgroundColor: ['#64748B', '#F59E0B', '#10B981', '#EF4444'],
+        borderWidth: 0,
+      },
+    ],
+  }
+})
+
+const categoryChartData = computed(() => {
+  const palette = ['#FEBF01', '#1B2A4A', '#10B981', '#8B5CF6', '#EF4444', '#0EA5E9', '#F97316', '#64748B']
+  const entries = stats.value?.by_category ?? []
+  return {
+    labels: entries.map((e) => e.entertainment_type__name || '—'),
+    datasets: [
+      {
+        data: entries.map((e) => e.count),
+        backgroundColor: entries.map((_, i) => palette[i % palette.length]),
+        borderWidth: 0,
+      },
+    ],
+  }
+})
+
+const trendChartData = computed(() => {
+  const rows = stats.value?.trend ?? []
+  return {
+    labels: rows.map((r) =>
+      new Date(`${r.day}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    ),
+    datasets: [
+      {
+        label: t('taifa.dashboard.chartApplicants'),
+        data: rows.map((r) => r.count),
+      },
+    ],
+  }
+})
+
+const doughnutOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  cutout: '62%',
+  plugins: { legend: { position: 'bottom' as const, labels: { boxWidth: 10, font: { size: 10 }, padding: 12 } } },
+}
+
+const lineChartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { ticks: { font: { size: 10 } }, grid: { display: false } },
+    y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,.15)' } },
+  },
+}
 
 const recentAppColumns = computed(() =>
   defineVaDataTableColumns([
@@ -329,6 +549,7 @@ const recentAppColumns = computed(() =>
 onMounted(() => {
   naniStore.fetchActiveBattle()
   applicationsStore.fetchApplicationsFromBackend()
+  applicationsStore.fetchStats()
   fameStore.fetchInducteesFromBackend()
   voteStatsStore.fetchVoteStats()
 })

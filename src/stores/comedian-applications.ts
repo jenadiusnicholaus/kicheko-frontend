@@ -36,6 +36,20 @@ export interface ComedianApplication {
   credentialsSentVia?: string
 }
 
+export interface ApplicationStats {
+  total: number
+  paid: number
+  awaiting_fee: number
+  pending_review: number
+  approved: number
+  rejected: number
+  revenue: number
+  by_university: { university__name: string | null; university__code: string | null; count: number }[]
+  by_category: { entertainment_type__name: string | null; count: number }[]
+  by_status: { status: string; count: number }[]
+  trend: { day: string; count: number }[]
+}
+
 export interface ApplicationLookup {
   id: string
   firstName: string
@@ -177,6 +191,7 @@ function getVoterKey(): string {
 export const useComedianApplicationsStore = defineStore('comedianApplications', {
   state: () => ({
     applications: [] as ComedianApplication[],
+    stats: null as ApplicationStats | null,
     applicationsOpen: true,
     voteFee: 1000,
     applicationFee: 10000,
@@ -224,6 +239,16 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
         console.warn('Failed to fetch applications from backend', e)
       } finally {
         this.isLoading = false
+      }
+    },
+
+    /** Aggregated dashboard metrics (totals, per-university, per-category, trend). */
+    async fetchStats() {
+      try {
+        const { data } = await http.get<ApplicationStats>('/applications/stats/')
+        this.stats = data
+      } catch (e) {
+        console.warn('Failed to fetch application stats', e)
       }
     },
 

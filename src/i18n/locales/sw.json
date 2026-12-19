@@ -991,7 +991,15 @@
       "statusApproved": "Imethibitishwa",
       "statusPendingReview": "Inasubiri Idhini",
       "approveBtn": "Thibitisha",
-      "complete": "Kamilifu"
+      "complete": "Kamilifu",
+      "chartUniTitle": "Maombi kwa Chuo",
+      "chartUniDesc": "Vyuo 12 vinavyoongoza kwa idadi ya waombaji",
+      "chartApplicants": "Waombaji",
+      "chartStatusTitle": "Hali ya Maombi",
+      "chartAwaitingFee": "Inasubiri Ada",
+      "chartTrendTitle": "Maombi — siku 14 zilizopita",
+      "chartCategoryTitle": "Maombi kwa Aina ya Burudani",
+      "chartNoData": "Hakuna data bado"
     },
     "pages": {
       "common": {

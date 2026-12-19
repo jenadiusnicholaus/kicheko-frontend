@@ -1,10 +1,10 @@
 <template>
-  <Bar :data="props.data" :options="{ ...options, ...horizontalBarOptions }" />
+  <Bar :data="props.data" :options="{ ...options, ...horizontalBarOptions }" :plugins="plugins" />
 </template>
 
 <script lang="ts" setup>
 import { Bar } from 'vue-chartjs'
-import type { ChartOptions } from 'chart.js'
+import type { ChartOptions, Plugin } from 'chart.js'
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, LinearScale, CategoryScale } from 'chart.js'
 import { TBarChartData } from '../../../data/types'
 
@@ -22,5 +22,6 @@ const horizontalBarOptions = {
 const props = defineProps<{
   data: TBarChartData
   options?: ChartOptions<'bar'>
+  plugins?: Plugin<'bar'>[]
 }>()
 </script>

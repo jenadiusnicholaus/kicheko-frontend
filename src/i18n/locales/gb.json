@@ -1099,7 +1099,15 @@
       "statusApproved": "Approved",
       "statusPendingReview": "Pending Review",
       "approveBtn": "Approve",
-      "complete": "Complete"
+      "complete": "Complete",
+      "chartUniTitle": "Applications by University",
+      "chartUniDesc": "Top 12 universities by number of applicants",
+      "chartApplicants": "Applicants",
+      "chartStatusTitle": "Application Status",
+      "chartAwaitingFee": "Awaiting Fee",
+      "chartTrendTitle": "Applications — last 14 days",
+      "chartCategoryTitle": "Applications by Category",
+      "chartNoData": "No data yet"
     },
     "pages": {
       "common": {
