@@ -322,7 +322,15 @@
       class="bg-white dark:bg-[#18181b] rounded-3xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden"
     >
       <div class="overflow-x-auto">
-        <VaDataTable class="applications-table" :columns="appColumns" :items="filteredApplications" items-track-by="id">
+        <VaDataTable
+          v-model:current-page="currentPage"
+          class="applications-table"
+          :columns="appColumns"
+          :items="filteredApplications"
+          :per-page="20"
+          items-track-by="id"
+          style="--va-data-table-cell-padding: 0.35rem 0.6rem"
+        >
           <!-- Select-all checkbox (approved rows only) -->
           <template #header(select)>
             <input
@@ -350,9 +358,9 @@
 
           <!-- Name & Username -->
           <template #cell(applicant)="{ rowData: app }">
-            <div class="flex items-center gap-3 py-1">
+            <div class="flex items-center gap-2.5">
               <div
-                class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400 font-black flex items-center justify-center text-sm shadow-sm shrink-0"
+                class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400 font-black flex items-center justify-center text-xs shadow-sm shrink-0"
               >
                 {{ app.firstName.charAt(0) }}{{ app.lastName.charAt(0) }}
               </div>
@@ -365,23 +373,18 @@
             </div>
           </template>
 
-          <!-- University -->
+          <!-- University + Category -->
           <template #cell(university)="{ rowData: app }">
             <div class="font-semibold text-gray-800 dark:text-gray-200 text-xs">
               {{ app.university }}
             </div>
-          </template>
-
-          <!-- Entertainment Category -->
-          <template #cell(category)="{ rowData: app }">
             <span
               v-if="app.entertainmentType"
-              class="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-400 font-bold text-[11px] inline-flex items-center gap-1"
+              class="mt-1 px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-400 font-bold text-[10px] inline-flex items-center gap-1"
             >
               <span class="material-icons text-xs">theater_comedy</span>
               {{ app.entertainmentType }}
             </span>
-            <span v-else class="text-[11px] text-gray-400">—</span>
           </template>
 
           <!-- Phone & Date -->
@@ -394,47 +397,11 @@
             </div>
           </template>
 
-          <!-- Fee Status -->
-          <template #cell(fee)="{ rowData: app }">
-            <div v-if="app.paymentStatus === 'paid'" class="flex flex-col">
-              <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
-                <span class="material-icons text-sm">check_circle</span>
-                <span>{{ t('taifa.admin.feePaidLabel', { amount: app.amountPaid.toLocaleString() }) }}</span>
-              </span>
-              <span class="text-[10px] text-gray-400 font-mono"> {{ app.paymentMethod }} • {{ app.paymentRef }} </span>
-            </div>
-            <div v-else-if="app.paymentStatus === 'underpaid'" class="flex flex-col">
-              <span class="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-bold text-xs">
-                <span class="material-icons text-sm">error</span>
-                <span>{{
-                  t('taifa.admin.feeUnderpaidLabel', {
-                    amount: app.amountPaid.toLocaleString(),
-                    fee: app.feeAmount.toLocaleString(),
-                  })
-                }}</span>
-              </span>
-              <span class="text-[10px] text-gray-400 font-mono"> {{ app.paymentMethod }} • {{ app.paymentRef }} </span>
-            </div>
-            <div v-else-if="app.paymentStatus === 'processing'" class="flex flex-col">
-              <span class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold text-xs">
-                <span class="material-icons text-sm animate-spin">sync</span>
-                <span>{{ t('taifa.admin.feeProcessingLabel') }}</span>
-              </span>
-              <span class="text-[10px] text-gray-400 font-mono">{{ app.paymentRef }}</span>
-            </div>
-            <div v-else class="flex flex-col">
-              <span class="inline-flex items-center gap-1 text-gray-500 dark:text-gray-400 font-bold text-xs">
-                <span class="material-icons text-sm">schedule</span>
-                <span>{{ t('taifa.admin.feePendingLabel') }}</span>
-              </span>
-              <span class="text-[10px] text-gray-400">TSh {{ app.feeAmount.toLocaleString() }}</span>
-            </div>
-          </template>
-
-          <!-- Application Status -->
+          <!-- Application status badge + payment state -->
           <template #cell(status)="{ rowData: app }">
-            <span
-              v-if="app.status === 'approved'"
+            <div class="flex flex-col items-start gap-1">
+              <span
+                v-if="app.status === 'approved'"
               class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 font-bold text-[11px] inline-flex items-center gap-1"
             >
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -459,6 +426,45 @@
             >
               {{ t('taifa.admin.statusRejected') }}
             </span>
+
+            <span
+              v-if="app.paymentStatus === 'paid'"
+              class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]"
+              :title="`${app.paymentMethod} • ${app.paymentRef}`"
+            >
+              <span class="material-icons text-xs">check_circle</span>
+              {{ t('taifa.admin.feePaidLabel', { amount: app.amountPaid.toLocaleString() }) }}
+            </span>
+            <span
+              v-else-if="app.paymentStatus === 'underpaid'"
+              class="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-bold text-[11px]"
+              :title="`${app.paymentMethod} • ${app.paymentRef}`"
+            >
+              <span class="material-icons text-xs">error</span>
+              {{
+                t('taifa.admin.feeUnderpaidLabel', {
+                  amount: app.amountPaid.toLocaleString(),
+                  fee: app.feeAmount.toLocaleString(),
+                })
+              }}
+            </span>
+            <span
+              v-else-if="app.paymentStatus === 'processing'"
+              class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold text-[11px]"
+              :title="app.paymentRef"
+            >
+              <span class="material-icons text-xs animate-spin">sync</span>
+              {{ t('taifa.admin.feeProcessingLabel') }}
+            </span>
+              <span
+                v-else
+                class="inline-flex items-center gap-1 text-gray-400 font-bold text-[11px]"
+                :title="`TSh ${app.feeAmount.toLocaleString()}`"
+              >
+                <span class="material-icons text-xs">schedule</span>
+                {{ t('taifa.admin.feePendingLabel') }}
+              </span>
+            </div>
           </template>
 
           <!-- Audition Level + Votes -->
@@ -507,71 +513,93 @@
             </div>
           </template>
 
-          <!-- Actions -->
+          <!-- Actions — single ⋮ menu keeps the row compact -->
           <template #cell(actions)="{ rowData: app }">
-            <div class="flex items-center justify-end gap-1.5 flex-wrap">
-              <!-- Approve Button -->
-              <button
-                v-if="app.status !== 'approved'"
-                type="button"
-                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1 shadow-sm transition-all"
-                :title="t('taifa.admin.approveBtn')"
-                @click="confirmApp(app.id)"
-              >
-                <span class="material-icons text-sm">verified</span>
-                <span>{{ t('taifa.admin.approveBtn') }}</span>
-              </button>
-
-              <!-- Reject Button -->
-              <button
-                v-if="app.status !== 'rejected'"
-                type="button"
-                class="px-2.5 py-1.5 rounded-xl border border-red-200 dark:border-red-900/60 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-bold transition-all"
-                :title="t('taifa.admin.rejectBtn')"
-                @click="rejectApp(app.id)"
-              >
-                {{ t('taifa.admin.rejectBtn') }}
-              </button>
-
-              <!-- Copy payment resume link -->
-              <button
-                v-if="app.paymentStatus !== 'paid' && app.status !== 'rejected'"
-                type="button"
-                class="px-2.5 py-1.5 rounded-xl border border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-xs font-bold transition-all flex items-center gap-1"
-                :title="t('taifa.admin.copyPaymentLinkBtn')"
-                @click="copyPaymentLink(app)"
-              >
-                <span class="material-icons text-sm">{{ copiedPaymentLinkId === app.id ? 'check' : 'link' }}</span>
-                <span>{{
-                  copiedPaymentLinkId === app.id
-                    ? t('taifa.admin.paymentLinkCopiedBtn')
-                    : t('taifa.admin.copyPaymentLinkBtn')
-                }}</span>
-              </button>
-
-              <!-- Send Login Details -->
-              <button
-                v-if="app.userId && app.paymentStatus === 'paid' && app.status !== 'rejected'"
-                type="button"
-                class="px-2.5 py-1.5 rounded-xl border border-sky-200 dark:border-sky-900/60 text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/30 text-xs font-bold transition-all flex items-center gap-1"
-                :title="t('taifa.admin.sendCredentialsBtn')"
-                :disabled="sendingCredentials === app.id"
-                @click="sendCredentials(app)"
-              >
-                <span class="material-icons text-sm">send</span>
-                <span>{{ t('taifa.admin.sendCredentialsBtn') }}</span>
-              </button>
-
-              <!-- Delete -->
+            <div class="flex items-center justify-end">
               <button
                 type="button"
-                class="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
-                :title="t('taifa.admin.deleteBtn')"
-                @click="deleteApp(app.id)"
+                class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-zinc-800 transition-colors"
+                :title="t('taifa.admin.actionsTh')"
+                :aria-label="t('taifa.admin.actionsTh')"
+                aria-haspopup="menu"
+                :aria-expanded="actionsMenuFor === app.id"
+                @click="toggleActionsMenu(app.id, $event)"
               >
-                <span class="material-icons text-base">delete_outline</span>
+                <span class="material-icons text-xl">more_vert</span>
               </button>
             </div>
+
+            <!-- Fixed position: escapes the table's overflow-x-auto clipping -->
+            <Teleport to="body">
+              <div v-if="actionsMenuFor === app.id" class="fixed inset-0 z-40" @click="actionsMenuFor = null"></div>
+              <div
+                v-if="actionsMenuFor === app.id"
+                role="menu"
+                class="fixed z-50 w-48 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
+                :style="actionsMenuStyle"
+              >
+                <button
+                  v-if="app.status !== 'approved'"
+                  type="button"
+                  role="menuitem"
+                  class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30 transition-colors"
+                  @click="runRowAction(() => confirmApp(app.id))"
+                >
+                  <span class="material-icons text-base">verified</span>
+                  {{ t('taifa.admin.approveBtn') }}
+                </button>
+
+                <button
+                  v-if="app.status !== 'rejected'"
+                  type="button"
+                  role="menuitem"
+                  class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 transition-colors"
+                  @click="runRowAction(() => rejectApp(app.id))"
+                >
+                  <span class="material-icons text-base">cancel</span>
+                  {{ t('taifa.admin.rejectBtn') }}
+                </button>
+
+                <button
+                  v-if="app.paymentStatus !== 'paid' && app.status !== 'rejected'"
+                  type="button"
+                  role="menuitem"
+                  class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-xs font-bold text-amber-700 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30 transition-colors"
+                  @click="copyPaymentLink(app)"
+                >
+                  <span class="material-icons text-base">{{ copiedPaymentLinkId === app.id ? 'check' : 'link' }}</span>
+                  {{
+                    copiedPaymentLinkId === app.id
+                      ? t('taifa.admin.paymentLinkCopiedBtn')
+                      : t('taifa.admin.copyPaymentLinkBtn')
+                  }}
+                </button>
+
+                <button
+                  v-if="app.userId && app.paymentStatus === 'paid' && app.status !== 'rejected'"
+                  type="button"
+                  role="menuitem"
+                  :disabled="sendingCredentials === app.id"
+                  class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-xs font-bold text-sky-700 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/30 transition-colors disabled:opacity-50"
+                  @click="runRowAction(() => sendCredentials(app))"
+                >
+                  <span class="material-icons text-base" :class="{ 'animate-spin': sendingCredentials === app.id }">{{
+                    sendingCredentials === app.id ? 'sync' : 'send'
+                  }}</span>
+                  {{ t('taifa.admin.sendCredentialsBtn') }}
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 transition-colors"
+                  @click="runRowAction(() => deleteApp(app.id))"
+                >
+                  <span class="material-icons text-base">delete_outline</span>
+                  {{ t('taifa.admin.deleteBtn') }}
+                </button>
+              </div>
+            </Teleport>
           </template>
 
           <!-- Empty State -->
@@ -607,7 +635,7 @@ const batchFilterStorageKey = 'taifa.admin.applications.batchFilter'
 
 const appColumns = computed(() =>
   defineVaDataTableColumns([
-    { label: ' ', key: 'select', width: '2.5rem', thAlign: 'center', tdAlign: 'center' },
+    { label: ' ', key: 'select', width: '2rem', thAlign: 'center', tdAlign: 'center' },
     { label: t('taifa.admin.applicantTh'), key: 'applicant' },
     {
       label: t('taifa.admin.universityTh'),
@@ -615,17 +643,10 @@ const appColumns = computed(() =>
       thClass: 'hidden sm:table-cell',
       tdClass: 'hidden sm:table-cell',
     },
-    {
-      label: t('taifa.admin.categoryTh'),
-      key: 'category',
-      thClass: 'hidden md:table-cell',
-      tdClass: 'hidden md:table-cell',
-    },
     { label: t('taifa.admin.phoneTh'), key: 'phone', thClass: 'hidden sm:table-cell', tdClass: 'hidden sm:table-cell' },
-    { label: t('taifa.admin.feeTh'), key: 'fee' },
     { label: t('taifa.admin.statusTh'), key: 'status' },
     { label: t('taifa.admin.levelTh'), key: 'level' },
-    { label: ' ', key: 'actions', thAlign: 'right', tdAlign: 'right' },
+    { label: ' ', key: 'actions', width: '3rem', thAlign: 'right', tdAlign: 'right' },
   ]),
 )
 
@@ -790,6 +811,11 @@ const addSelectedToBatch = async () => {
 
 const currentFilter = ref<'all' | 'pending_review' | 'approved' | 'unpaid' | 'rejected'>('all')
 const searchQuery = ref('')
+const currentPage = ref(1)
+
+watch([currentFilter, searchQuery, batchFilter], () => {
+  currentPage.value = 1
+})
 
 const restoreBatchFilter = () => {
   const storedValue = window.localStorage.getItem(batchFilterStorageKey)
@@ -893,6 +919,41 @@ const confirmApp = (id: string) => {
 
 const rejectApp = (id: string) => {
   applicationsStore.rejectApplication(id)
+}
+
+// ── Row actions menu (⋮) ──────────────────────────────────────
+const actionsMenuFor = ref<string | null>(null)
+const actionsMenuPos = ref({ top: 0, right: 0, openUp: false })
+
+const MENU_EST_HEIGHT = 190
+
+const actionsMenuStyle = computed(() => {
+  const { top, right, openUp } = actionsMenuPos.value
+  return openUp
+    ? { bottom: `${window.innerHeight - top + 6}px`, right: `${right}px` }
+    : { top: `${top + 6}px`, right: `${right}px` }
+})
+
+const toggleActionsMenu = (id: string, event: MouseEvent) => {
+  if (actionsMenuFor.value === id) {
+    actionsMenuFor.value = null
+    return
+  }
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const spaceBelow = window.innerHeight - rect.bottom
+  // Open upward when the menu would overflow the bottom of the viewport.
+  const openUp = spaceBelow < MENU_EST_HEIGHT && rect.top > spaceBelow
+  actionsMenuPos.value = {
+    top: openUp ? rect.top : rect.bottom,
+    right: Math.max(8, window.innerWidth - rect.right),
+    openUp,
+  }
+  actionsMenuFor.value = id
+}
+
+const runRowAction = (action: () => void) => {
+  actionsMenuFor.value = null
+  action()
 }
 
 const copiedPaymentLinkId = ref<string | null>(null)

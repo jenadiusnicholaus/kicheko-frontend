@@ -206,10 +206,18 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       this.isLoading = true
       this.error = null
       try {
-        const { data } = await http.get('/applications/')
-        if (Array.isArray(data)) {
-          this.applications = data.map(normalizeBackendApplication)
+        const apps: ComedianApplication[] = []
+        let page = 1
+        for (;;) {
+          const { data } = await http.get('/applications/', {
+            params: { page, page_size: 100 },
+          })
+          const results = Array.isArray(data) ? data : data?.results || []
+          apps.push(...results.map(normalizeBackendApplication))
+          if (!data?.next || !results.length) break
+          page += 1
         }
+        this.applications = apps
       } catch (e: any) {
         this.error = e?.message || 'Failed to load applications'
         console.warn('Failed to fetch applications from backend', e)
