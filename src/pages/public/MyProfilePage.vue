@@ -301,129 +301,6 @@
               <span class="material-icons text-3xl animate-spin">progress_activity</span>
             </div>
 
-            <!-- No application yet — finish the details right here -->
-            <div v-else-if="!app">
-              <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                {{ t('taifa.profile.completeDetailsDesc') }}
-              </p>
-
-              <!-- Identity comes from the signed-in account -->
-              <div
-                class="rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 px-3.5 py-3 mb-4 flex items-center gap-3"
-              >
-                <span class="material-icons text-lg text-gray-400">account_circle</span>
-                <div class="min-w-0 text-sm">
-                  <p class="font-bold text-gray-900 dark:text-white truncate">{{ displayName || '—' }}</p>
-                  <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                    {{ authStore.user?.email || (authStore.user?.username ? `@${authStore.user.username}` : '—') }}
-                  </p>
-                </div>
-              </div>
-
-              <form class="space-y-4" @submit.prevent="submitDetails">
-                <div>
-                  <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-                    {{ t('taifa.register.university') }}
-                  </label>
-                  <VaSelect
-                    :key="uniStore.universities.length"
-                    v-model="detailsForm.university"
-                    :options="uniOptions"
-                    value-by="value"
-                    text-by="text"
-                    searchable
-                    highlight-matched-text
-                    :loading="uniStore.isLoading"
-                    :placeholder="t('taifa.register.selectUniversity')"
-                    :search-placeholder-text="t('taifa.register.searchUniversity')"
-                    :no-options-text="t('taifa.register.noUniversityFound')"
-                    :max-height="'280px'"
-                    class="uni-search-select w-full"
-                  >
-                    <template #prependInner>
-                      <span class="material-icons text-lg text-gray-400 mr-1">school</span>
-                    </template>
-                  </VaSelect>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-                    {{ t('taifa.register.category') }}
-                  </label>
-                  <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                      <span class="material-icons text-lg">theater_comedy</span>
-                    </span>
-                    <select
-                      v-model="detailsForm.category"
-                      :required="entTypesStore.activeTypes.length > 0"
-                      class="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all appearance-none cursor-pointer"
-                    >
-                      <option value="" disabled>{{ t('taifa.register.selectCategory') }}</option>
-                      <option v-for="type in entTypesStore.activeTypes" :key="type.id" :value="type.id">
-                        {{ type.name }}
-                      </option>
-                    </select>
-                    <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
-                      <span class="material-icons text-lg">expand_more</span>
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-                    {{ t('taifa.register.phone') }}
-                  </label>
-                  <div
-                    class="relative flex rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 focus-within:ring-2 focus-within:ring-[#FEBF01] focus-within:border-[#FEBF01] transition-all overflow-hidden"
-                  >
-                    <span class="pl-3.5 flex items-center text-gray-400">
-                      <span class="material-icons text-lg">call</span>
-                    </span>
-                    <div
-                      class="flex items-center gap-1.5 px-2.5 py-3 border-r border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-300"
-                    >
-                      <span class="text-base">🇹🇿</span>
-                      <span>+255</span>
-                    </div>
-                    <input
-                      v-model="detailsForm.phone"
-                      type="tel"
-                      required
-                      placeholder="712 345 678"
-                      class="w-full px-3 py-3 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
-                    {{ t('taifa.register.whyApplying') }}
-                  </label>
-                  <textarea
-                    v-model="detailsForm.bio"
-                    rows="3"
-                    :placeholder="t('taifa.register.whyApplyingPlaceholder')"
-                    class="w-full px-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all resize-none"
-                  ></textarea>
-                </div>
-
-                <p v-if="detailsError" class="text-xs font-bold text-red-500">{{ detailsError }}</p>
-
-                <button
-                  type="submit"
-                  :disabled="detailsSubmitting"
-                  class="w-full py-3.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-60 cursor-pointer"
-                >
-                  <span v-if="detailsSubmitting" class="material-icons animate-spin text-base">sync</span>
-                  <span>{{
-                    detailsSubmitting ? t('taifa.register.confirming') : t('taifa.register.continueBtn')
-                  }}</span>
-                  <span v-if="!detailsSubmitting" class="material-icons text-base">arrow_forward</span>
-                </button>
-              </form>
-            </div>
-
             <template v-else>
               <!-- Application journey — slim step indicator (same on all screens) -->
               <ol class="flex mb-6">
@@ -433,7 +310,7 @@
                     v-if="i > 0"
                     class="absolute top-[11px] left-0 h-0.5 w-1/2"
                     :class="
-                      i <= profileStepIndex || app.status === 'approved'
+                      i <= profileStepIndex || app?.status === 'approved'
                         ? 'bg-emerald-400'
                         : 'bg-gray-200 dark:bg-zinc-700'
                     "
@@ -442,7 +319,7 @@
                     v-if="i < profileSteps.length - 1"
                     class="absolute top-[11px] right-0 h-0.5 w-1/2"
                     :class="
-                      i < profileStepIndex || app.status === 'approved'
+                      i < profileStepIndex || app?.status === 'approved'
                         ? 'bg-emerald-400'
                         : 'bg-gray-200 dark:bg-zinc-700'
                     "
@@ -464,79 +341,208 @@
                 </li>
               </ol>
 
-              <!-- Current step: pay the fee — checkout lives inside the profile -->
-              <PayItCheckout
-                v-if="profileStepIndex === 1"
-                embedded
-                :application-id="app.id"
-                :applicant-name="app.displayName || `${app.firstName} ${app.lastName}`.trim() || app.username"
-                :applicant-phone="app.phone"
-                :applicant-university="app.university"
-                :amount="app.feeAmount ? app.feeAmount.toLocaleString() : ''"
-                @close="store.fetchMyApplication()"
-              />
+              <!-- No application yet — finish the details right here -->
+              <div v-if="!app">
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                  {{ t('taifa.profile.completeDetailsDesc') }}
+                </p>
 
-              <!-- Current step: under review -->
-              <div
-                v-else-if="profileStepIndex === 2"
-                class="rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 p-4 text-sm text-sky-800 dark:text-sky-300 flex items-center gap-2"
-              >
-                <span class="material-icons text-base">hourglass_top</span>
-                {{ t('taifa.profile.reviewingNow') }}
-              </div>
-
-              <!-- Current step: decision -->
-              <template v-else-if="profileStepIndex === 3">
+                <!-- Identity comes from the signed-in account -->
                 <div
-                  v-if="app.status === 'rejected'"
-                  class="rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 p-4"
+                  class="rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 px-3.5 py-3 mb-4 flex items-center gap-3"
                 >
-                  <p class="text-sm font-bold text-red-700 dark:text-red-300 mb-1">
-                    {{ t('taifa.profile.rejectedTitle') }}
-                  </p>
-                  <p class="text-sm text-red-600 dark:text-red-400">
-                    {{ app.rejectedReason || t('taifa.profile.rejectedDefault') }}
-                  </p>
-                </div>
-                <div
-                  v-else
-                  class="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 p-4"
-                >
-                  <p class="text-sm font-bold text-emerald-700 dark:text-emerald-300 mb-2 flex items-center gap-1.5">
-                    <span class="material-icons text-base">event</span>
-                    {{ t('taifa.profile.auditionTitle') }}
-                  </p>
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                    <div>
-                      <p
-                        class="text-[10px] text-emerald-600/70 dark:text-emerald-400/70 font-bold uppercase tracking-wider"
-                      >
-                        {{ t('taifa.profile.auditionLevel') }}
-                      </p>
-                      <p class="font-black text-emerald-800 dark:text-emerald-200">{{ app.auditionLevel }}</p>
-                    </div>
-                    <div>
-                      <p
-                        class="text-[10px] text-emerald-600/70 dark:text-emerald-400/70 font-bold uppercase tracking-wider"
-                      >
-                        {{ t('taifa.profile.auditionVenue') }}
-                      </p>
-                      <p class="font-black text-emerald-800 dark:text-emerald-200">
-                        {{ app.auditionVenue || t('taifa.profile.tba') }}
-                      </p>
-                    </div>
-                    <div>
-                      <p
-                        class="text-[10px] text-emerald-600/70 dark:text-emerald-400/70 font-bold uppercase tracking-wider"
-                      >
-                        {{ t('taifa.profile.auditionDate') }}
-                      </p>
-                      <p class="font-black text-emerald-800 dark:text-emerald-200">
-                        {{ app.auditionDate || t('taifa.profile.tba') }}
-                      </p>
-                    </div>
+                  <span class="material-icons text-lg text-gray-400">account_circle</span>
+                  <div class="min-w-0 text-sm">
+                    <p class="font-bold text-gray-900 dark:text-white truncate">{{ displayName || '—' }}</p>
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                      {{ authStore.user?.email || (authStore.user?.username ? `@${authStore.user.username}` : '—') }}
+                    </p>
                   </div>
                 </div>
+
+                <form class="space-y-4" @submit.prevent="submitDetails">
+                  <div>
+                    <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                      {{ t('taifa.register.university') }}
+                    </label>
+                    <VaSelect
+                      :key="uniStore.universities.length"
+                      v-model="detailsForm.university"
+                      :options="uniOptions"
+                      value-by="value"
+                      text-by="text"
+                      searchable
+                      highlight-matched-text
+                      :loading="uniStore.isLoading"
+                      :placeholder="t('taifa.register.selectUniversity')"
+                      :search-placeholder-text="t('taifa.register.searchUniversity')"
+                      :no-options-text="t('taifa.register.noUniversityFound')"
+                      :max-height="'280px'"
+                      class="uni-search-select w-full"
+                    >
+                      <template #prependInner>
+                        <span class="material-icons text-lg text-gray-400 mr-1">school</span>
+                      </template>
+                    </VaSelect>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                      {{ t('taifa.register.category') }}
+                    </label>
+                    <div class="relative">
+                      <span
+                        class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400"
+                      >
+                        <span class="material-icons text-lg">theater_comedy</span>
+                      </span>
+                      <select
+                        v-model="detailsForm.category"
+                        :required="entTypesStore.activeTypes.length > 0"
+                        class="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all appearance-none cursor-pointer"
+                      >
+                        <option value="" disabled>{{ t('taifa.register.selectCategory') }}</option>
+                        <option v-for="type in entTypesStore.activeTypes" :key="type.id" :value="type.id">
+                          {{ type.name }}
+                        </option>
+                      </select>
+                      <span
+                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400"
+                      >
+                        <span class="material-icons text-lg">expand_more</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                      {{ t('taifa.register.phone') }}
+                    </label>
+                    <div
+                      class="relative flex rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 focus-within:ring-2 focus-within:ring-[#FEBF01] focus-within:border-[#FEBF01] transition-all overflow-hidden"
+                    >
+                      <span class="pl-3.5 flex items-center text-gray-400">
+                        <span class="material-icons text-lg">call</span>
+                      </span>
+                      <div
+                        class="flex items-center gap-1.5 px-2.5 py-3 border-r border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-300"
+                      >
+                        <span class="text-base">🇹🇿</span>
+                        <span>+255</span>
+                      </div>
+                      <input
+                        v-model="detailsForm.phone"
+                        type="tel"
+                        required
+                        placeholder="712 345 678"
+                        class="w-full px-3 py-3 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                      {{ t('taifa.register.whyApplying') }}
+                    </label>
+                    <textarea
+                      v-model="detailsForm.bio"
+                      rows="3"
+                      :placeholder="t('taifa.register.whyApplyingPlaceholder')"
+                      class="w-full px-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all resize-none"
+                    ></textarea>
+                  </div>
+
+                  <p v-if="detailsError" class="text-xs font-bold text-red-500">{{ detailsError }}</p>
+
+                  <button
+                    type="submit"
+                    :disabled="detailsSubmitting"
+                    class="w-full py-3.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-60 cursor-pointer"
+                  >
+                    <span v-if="detailsSubmitting" class="material-icons animate-spin text-base">sync</span>
+                    <span>{{
+                      detailsSubmitting ? t('taifa.register.confirming') : t('taifa.register.continueBtn')
+                    }}</span>
+                    <span v-if="!detailsSubmitting" class="material-icons text-base">arrow_forward</span>
+                  </button>
+                </form>
+              </div>
+
+              <template v-else>
+                <!-- Current step: pay the fee — checkout lives inside the profile -->
+                <PayItCheckout
+                  v-if="profileStepIndex === 1"
+                  embedded
+                  :application-id="app.id"
+                  :applicant-name="app.displayName || `${app.firstName} ${app.lastName}`.trim() || app.username"
+                  :applicant-phone="app.phone"
+                  :applicant-university="app.university"
+                  :amount="app.feeAmount ? app.feeAmount.toLocaleString() : ''"
+                  @close="store.fetchMyApplication()"
+                />
+
+                <!-- Current step: under review -->
+                <div
+                  v-else-if="profileStepIndex === 2"
+                  class="rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 p-4 text-sm text-sky-800 dark:text-sky-300 flex items-center gap-2"
+                >
+                  <span class="material-icons text-base">hourglass_top</span>
+                  {{ t('taifa.profile.reviewingNow') }}
+                </div>
+
+                <!-- Current step: decision -->
+                <template v-else-if="profileStepIndex === 3">
+                  <div
+                    v-if="app.status === 'rejected'"
+                    class="rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 p-4"
+                  >
+                    <p class="text-sm font-bold text-red-700 dark:text-red-300 mb-1">
+                      {{ t('taifa.profile.rejectedTitle') }}
+                    </p>
+                    <p class="text-sm text-red-600 dark:text-red-400">
+                      {{ app.rejectedReason || t('taifa.profile.rejectedDefault') }}
+                    </p>
+                  </div>
+                  <div
+                    v-else
+                    class="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 p-4"
+                  >
+                    <p class="text-sm font-bold text-emerald-700 dark:text-emerald-300 mb-2 flex items-center gap-1.5">
+                      <span class="material-icons text-base">event</span>
+                      {{ t('taifa.profile.auditionTitle') }}
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                      <div>
+                        <p
+                          class="text-[10px] text-emerald-600/70 dark:text-emerald-400/70 font-bold uppercase tracking-wider"
+                        >
+                          {{ t('taifa.profile.auditionLevel') }}
+                        </p>
+                        <p class="font-black text-emerald-800 dark:text-emerald-200">{{ app.auditionLevel }}</p>
+                      </div>
+                      <div>
+                        <p
+                          class="text-[10px] text-emerald-600/70 dark:text-emerald-400/70 font-bold uppercase tracking-wider"
+                        >
+                          {{ t('taifa.profile.auditionVenue') }}
+                        </p>
+                        <p class="font-black text-emerald-800 dark:text-emerald-200">
+                          {{ app.auditionVenue || t('taifa.profile.tba') }}
+                        </p>
+                      </div>
+                      <div>
+                        <p
+                          class="text-[10px] text-emerald-600/70 dark:text-emerald-400/70 font-bold uppercase tracking-wider"
+                        >
+                          {{ t('taifa.profile.auditionDate') }}
+                        </p>
+                        <p class="font-black text-emerald-800 dark:text-emerald-200">
+                          {{ app.auditionDate || t('taifa.profile.tba') }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </template>
               </template>
             </template>
           </div>
@@ -736,8 +742,7 @@ const profileStepIndex = computed(() => {
 
 const profileSteps = computed(() => {
   const a = app.value
-  if (!a) return []
-  const rejected = a.status === 'rejected'
+  const rejected = a?.status === 'rejected'
 
   return [
     { label: t('taifa.register.stepDetails'), icon: 'person' },
@@ -745,7 +750,7 @@ const profileSteps = computed(() => {
     { label: t('taifa.profile.stepReview'), icon: 'hourglass_top' },
     {
       label: rejected ? t('taifa.profile.statusRejected') : t('taifa.profile.stepDecision'),
-      icon: a.status === 'approved' ? 'verified' : rejected ? 'close' : 'flag',
+      icon: a?.status === 'approved' ? 'verified' : rejected ? 'close' : 'flag',
     },
   ]
 })
@@ -753,7 +758,7 @@ const profileSteps = computed(() => {
 // done | current | error | todo — drives dot, line and label styling.
 const stepState = (i: number): 'done' | 'current' | 'error' | 'todo' => {
   const a = app.value
-  if (!a) return 'todo'
+  if (!a) return i === 0 ? 'current' : 'todo'
   if (a.status === 'rejected' && i === 3) return 'error'
   if (a.status === 'approved' || i < profileStepIndex.value) return 'done'
   return i === profileStepIndex.value ? 'current' : 'todo'
