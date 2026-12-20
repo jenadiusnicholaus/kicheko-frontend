@@ -78,6 +78,12 @@ export function removePendingPayment(paymentId: string): void {
   if (next.length !== list.length) writeAll(next)
 }
 
+/** Drop pending records — all of them, or only one purpose (e.g.
+ * 'application_fee' when a different user signs in on this device). */
+export function clearPendingPayments(purpose?: string): void {
+  writeAll(purpose ? readAll().filter((p) => p.purpose !== purpose) : [])
+}
+
 /** Terminal payment states — once reached the pending record is dropped,
  * so a failed/expired payment can't trap the user in a resume loop. */
 const TERMINAL_STATUSES = ['paid', 'failed', 'underpaid', 'expired', 'cancelled']

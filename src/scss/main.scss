@@ -55,3 +55,52 @@ pre {
   font-size: 0.8125rem;
   line-height: 1rem;
 }
+
+/* VaSelect teleports its dropdown to <body> with z-index 1, which sits under
+   the public layout's z-10 content — lift it above the page and bottom nav. */
+.va-select-dropdown__content {
+  z-index: 60 !important;
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
+}
+/* Long university names wrap: let rows grow instead of overlapping, and keep
+   highlighted search matches inline with the surrounding text. */
+.va-select-dropdown__content .va-select-option {
+  display: block;
+  height: auto !important;
+  min-height: 36px;
+  flex-shrink: 0;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  line-height: 1.35;
+  font-size: 0.8125rem;
+}
+.va-select-dropdown__content .va-select-option__highlighted {
+  display: inline;
+  padding: 0 1px;
+  border-radius: 3px;
+}
+
+/* Compact styled variant of VaSelect used on public application forms. */
+.uni-search-select {
+  --va-input-wrapper-min-height: 46px;
+  --va-input-wrapper-border-radius: 0.75rem;
+  --va-input-wrapper-border-color: #e5e7eb;
+  --va-input-wrapper-background: rgb(249 250 251 / 0.5);
+  --va-input-wrapper-focus-border-color: #febf01;
+  --va-input-wrapper-text-color: #111827;
+  --va-input-wrapper-placeholder-text-color: #9ca3af;
+  font-size: 0.875rem;
+}
+.uni-search-select .va-input-wrapper__field {
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+.uni-search-select .va-input-wrapper--focused .va-input-wrapper__field {
+  box-shadow: 0 0 0 2px #febf01;
+}
+.dark .uni-search-select {
+  --va-input-wrapper-border-color: #3f3f46;
+  --va-input-wrapper-background: rgb(39 39 42 / 0.6);
+  --va-input-wrapper-text-color: #ffffff;
+}

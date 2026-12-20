@@ -551,32 +551,10 @@ const progressAccessError = ref('')
 // ── Google fast path: sign in first, then complete the application details ──
 const googleButtonEl = ref<HTMLElement | null>(null)
 
-/** Prefill the details form from the signed-in account (Google or otherwise). */
-const prefillFromAccount = () => {
-  const u = authStore.user
-  if (!u) return
-  const nameParts = (u.display_name || '').trim().split(/\s+/).filter(Boolean)
-  if (!form.firstName && nameParts.length) form.firstName = nameParts[0]
-  if (!form.lastName && nameParts.length > 1) form.lastName = nameParts.slice(1).join(' ')
-  if (!form.email && u.email) form.email = u.email
-  if (!form.phone && u.phone_number) form.phone = u.phone_number.replace(/^\+255/, '').replace(/^0/, '')
-}
-
+// Google covers the identity details — the profile collects the rest and
+// carries the application forward, so sign-in always lands there.
 const onGoogleSignedIn = async () => {
-  // Already applied under this account → land them on their profile directly.
-  try {
-    await applicationsStore.fetchMyApplication()
-  } catch {
-    /* lookup failed — stay on the form */
-  }
-  if (applicationsStore.myApplication) {
-    router.push({ name: 'profile' })
-    return
-  }
-
-  // New applicant: prefill what Google knows, they finish university /
-  // category / phone themselves.
-  prefillFromAccount()
+  await router.push({ name: 'profile' })
 }
 
 const { googleEnabled, isGoogleLoading, renderGoogleButton } = useGoogleAuth(onGoogleSignedIn)
@@ -595,19 +573,11 @@ onMounted(async () => {
   applicationsStore.fetchConfig()
   renderGoogleButton(googleButtonEl.value)
 
-  // Already signed in (e.g. via Google): an existing application goes
-  // straight to the profile; otherwise prefill the form from the account.
-  if (authStore.isAuthenticated) {
-    try {
-      await applicationsStore.fetchMyApplication()
-    } catch {
-      /* lookup failed — stay on the form */
-    }
-    if (applicationsStore.myApplication) {
-      router.push({ name: 'profile' })
-      return
-    }
-    prefillFromAccount()
+  // Signed-in users apply/pay inside their profile — staff may still view
+  // the public form.
+  if (authStore.isAuthenticated && !authStore.isAdmin) {
+    router.push({ name: 'profile' })
+    return
   }
   const pending = findPendingPayment('application_fee')
   if (pending) {
@@ -808,59 +778,10 @@ const handleStepDetails = async () => {
 </script>
 
 <style scoped>
-.uni-search-select {
-  --va-input-wrapper-min-height: 46px;
-  --va-input-wrapper-border-radius: 0.75rem;
-  --va-input-wrapper-border-color: #e5e7eb;
-  --va-input-wrapper-background: rgb(249 250 251 / 0.5);
-  --va-input-wrapper-focus-border-color: #febf01;
-  --va-input-wrapper-text-color: #111827;
-  --va-input-wrapper-placeholder-text-color: #9ca3af;
-  font-size: 0.875rem;
-}
-.uni-search-select :deep(.va-input-wrapper__field) {
-  padding-left: 0.875rem;
-  padding-right: 0.875rem;
-}
-.uni-search-select :deep(.va-input-wrapper--focused .va-input-wrapper__field) {
-  box-shadow: 0 0 0 2px #febf01;
-}
 /* VaStepper marks the current AND completed steps with --active; completed
    steps are the ones without aria-current, so retarget their color var to
    green (the icon is already swapped to 'check' in stepperSteps). */
 .reg-stepper :deep(.va-stepper__step-button--active:not([aria-current='step'])) {
   --va-stepper-color: #10b981 !important;
-}
-:global(.dark) .uni-search-select {
-  --va-input-wrapper-border-color: #3f3f46;
-  --va-input-wrapper-background: rgb(39 39 42 / 0.6);
-  --va-input-wrapper-text-color: #ffffff;
-}
-</style>
-
-<style>
-/* VaSelect teleports its dropdown to <body> with z-index 1, which sits under
-   the public layout's z-10 content — lift it above the page and bottom nav. */
-.va-select-dropdown__content {
-  z-index: 60 !important;
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
-}
-/* Long university names wrap: let rows grow instead of overlapping, and keep
-   highlighted search matches inline with the surrounding text. */
-.va-select-dropdown__content .va-select-option {
-  display: block;
-  height: auto !important;
-  min-height: 36px;
-  flex-shrink: 0;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  line-height: 1.35;
-  font-size: 0.8125rem;
-}
-.va-select-dropdown__content .va-select-option__highlighted {
-  display: inline;
-  padding: 0 1px;
-  border-radius: 3px;
 }
 </style>

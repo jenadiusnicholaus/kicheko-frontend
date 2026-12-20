@@ -1474,6 +1474,7 @@
       "applicationTitle": "My Application",
       "noAppTitle": "No application yet",
       "noAppDesc": "You haven't applied for the Talent Search yet.",
+      "completeDetailsDesc": "Complete your application details to continue.",
       "applyNow": "Apply Now",
       "stepSubmitted": "Application submitted",
       "stepPayment": "Payment confirmed",

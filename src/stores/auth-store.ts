@@ -9,6 +9,22 @@ import {
   type RegisterPayload,
   type UpdateProfilePayload,
 } from '../services/api'
+import { clearPendingPayments } from '../lib/pending-payments'
+
+/** Reset device-local applicant payment state (pending fee record,
+ * unfinished-application id, undismissed credentials card). Called when a
+ * session starts or ends so the next visitor on this device doesn't
+ * inherit the previous person's payment or credentials. */
+const clearDevicePaymentState = () => {
+  clearPendingPayments('application_fee')
+  try {
+    localStorage.removeItem('pending_application_id')
+    sessionStorage.removeItem('pending_application_id')
+    sessionStorage.removeItem('taifa.new_credentials')
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -56,11 +72,10 @@ export const useAuthStore = defineStore('auth', {
       this.accessToken = session.access
       this.refreshToken = session.refresh
       this.user = user
-    },
-
-    setUser(user: CurrentUser) {
-      this.user = user
-      tokenStorage.setUser(user)
+      // A signed-in applicant pays inside their profile — drop any
+      // application-fee payment record + unfinished-application id left
+      // behind on this device (it may belong to a different person).
+      clearDevicePaymentState()
     },
 
     logout() {
@@ -68,6 +83,12 @@ export const useAuthStore = defineStore('auth', {
       this.user = null
       this.accessToken = null
       this.refreshToken = null
+      clearDevicePaymentState()
+    },
+
+    setUser(user: CurrentUser) {
+      this.user = user
+      tokenStorage.setUser(user)
     },
   },
 })

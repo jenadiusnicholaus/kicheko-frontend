@@ -572,6 +572,27 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       return true
     },
 
+    /** Authenticated applicant finishing their details from the profile —
+     * the session binds the application to their account (no creds flow). */
+    async createMyApplication(payload: {
+      university: string
+      entertainmentType?: string
+      phone: string
+    }): Promise<ComedianApplication> {
+      const { data } = await http.post('/applications/', {
+        university: payload.university,
+        ...(payload.entertainmentType ? { entertainment_type: payload.entertainmentType } : {}),
+        phone: payload.phone.trim(),
+        phone_number: payload.phone.trim(),
+      })
+      const newApp = normalizeBackendApplication(data)
+      const existingIndex = this.applications.findIndex((a) => a.id === newApp.id)
+      if (existingIndex !== -1) this.applications[existingIndex] = newApp
+      else this.applications.unshift(newApp)
+      this.myApplication = newApp
+      return newApp
+    },
+
     async fetchMyApplication() {
       try {
         const { data } = await http.get('/applications/my/')
