@@ -260,6 +260,19 @@
             <option value="none">{{ t('taifa.admin.batches.filterNone') }}</option>
           </select>
         </div>
+        <div class="w-full sm:w-40">
+          <label class="sr-only" for="application-season-filter">
+            {{ t('taifa.profile.auditionSeason') }}
+          </label>
+          <select
+            id="application-season-filter"
+            v-model="seasonFilter"
+            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-gray-200"
+          >
+            <option value="all">{{ t('taifa.admin.allSeasons') }}</option>
+            <option v-for="y in seasonOptions" :key="y" :value="y">{{ y }}</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -926,6 +939,7 @@ const levelUpdating = ref<string | null>(null)
 
 // ── Audition season override ──────────────────────────────────
 const seasonUpdating = ref<string | null>(null)
+const seasonFilter = ref<string>('all')
 
 // Seasons run Sept→Aug: in Sep 2026–Aug 2027 the current season is '2026-2027'.
 const currentSeason = (() => {
@@ -1161,6 +1175,7 @@ const filterTabs = computed(() => [
 
 const filteredApplications = computed(() => {
   return batchFilteredApplications.value.filter((app) => {
+    if (seasonFilter.value !== 'all' && (app.auditionYear || currentSeason) !== seasonFilter.value) return false
     if (currentFilter.value === 'pending_review' && app.status !== 'pending' && app.status !== 'paid_pending_review')
       return false
     if (currentFilter.value === 'approved' && app.status !== 'approved') return false
@@ -1188,7 +1203,7 @@ const totalPages = computed(() => Math.max(1, Math.ceil(filteredApplications.val
 const pageRangeStart = computed(() => (currentPage.value - 1) * perPage.value + 1)
 const pageRangeEnd = computed(() => Math.min(currentPage.value * perPage.value, filteredApplications.value.length))
 
-watch([currentFilter, searchQuery, batchFilter, perPage], () => {
+watch([currentFilter, searchQuery, batchFilter, seasonFilter, perPage], () => {
   currentPage.value = 1
 })
 
