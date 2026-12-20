@@ -168,7 +168,7 @@
                     v-if="!application.paymentConfirmed"
                     type="button"
                     class="shrink-0 px-3.5 py-2 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                    @click="continueLookupPayment()"
+                    @click="continueLookupPayment(application)"
                   >
                     <span class="material-icons text-sm">payments</span>
                     <span>{{ t('taifa.register.lookupContinue') }}</span>
@@ -479,10 +479,25 @@ const stepperSteps = computed(() =>
   ].map((s, i) => ({ ...s, icon: i < step.value ? 'mso-check' : s.icon })),
 )
 
-const continueToPayment = () => {
-  // Existing accounts get no session — send them to their profile; the auth
-  // guard bounces to login, and the profile embeds the payment checkout.
-  router.push({ name: 'profile' })
+const goToPayment = (appId: string, extra: Record<string, string | undefined> = {}) => {
+  // Logged-in applicants pay inside their profile; guests go straight to the
+  // public checkout — no login required.
+  if (authStore.isAuthenticated) {
+    router.push({ name: 'profile' })
+    return
+  }
+  router.push({
+    name: 'payment-checkout',
+    query: { app: appId, ...extra },
+  })
+}
+
+const continueToPayment = (appId: string) => {
+  goToPayment(appId, {
+    name: `${form.firstName} ${form.lastName}`.trim(),
+    phone: form.phone,
+    uni: form.university,
+  })
 }
 const uniStore = useUniversitiesStore()
 const entTypesStore = useEntertainmentTypesStore()
@@ -527,7 +542,11 @@ onMounted(async () => {
 const resumePendingPayment = () => {
   const applicationId = pendingPayment.value?.referenceId || unfinishedApplicationId.value
   if (!applicationId) return
-  router.push({ name: 'profile' })
+  goToPayment(applicationId, {
+    name: pendingPayment.value?.label || `${form.firstName} ${form.lastName}`.trim(),
+    phone: pendingPayment.value?.phone || form.phone,
+    uni: form.university || undefined,
+  })
 }
 
 const searchExistingApplications = async () => {
@@ -570,8 +589,11 @@ const requestLookupProgressAccess = async (application: ApplicationLookup) => {
   }
 }
 
-const continueLookupPayment = () => {
-  router.push({ name: 'profile' })
+const continueLookupPayment = (application: ApplicationLookup) => {
+  goToPayment(application.id, {
+    name: application.displayName,
+    uni: application.university || undefined,
+  })
 }
 
 const FORM_DRAFT_KEY = 'taifa_registration_draft'
@@ -693,10 +715,9 @@ const handleStepDetails = async () => {
       }
       router.push({ name: 'profile' })
     } else {
-      // Existing account (resumed application): no new session to create, so
-      // sending them to the profile would just bounce to login — take them
-      // straight to the payment checkout instead.
-      continueToPayment()
+      // Existing account (resumed application): guests go to the public
+      // checkout; logged-in users pay inside their profile.
+      continueToPayment(app.id)
     }
   } catch (e: any) {
     submitError.value = e?.response?.data?.detail || e?.message || t('taifa.register.submitFailed')
