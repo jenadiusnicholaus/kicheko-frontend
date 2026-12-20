@@ -222,6 +222,36 @@
           >
             <!-- Step 1: applicant details -->
             <template #step-content-0>
+              <!-- Fast path: sign in with Google, then complete the details below -->
+              <div v-if="googleEnabled" class="mb-4">
+                <div
+                  v-if="!authStore.isAuthenticated"
+                  ref="googleButtonEl"
+                  class="flex justify-center"
+                  :class="{ 'opacity-60 pointer-events-none': isGoogleLoading }"
+                ></div>
+                <div
+                  v-else
+                  class="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 px-3.5 py-2.5"
+                >
+                  <span class="material-icons text-base text-emerald-600">check_circle</span>
+                  <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300 truncate">
+                    {{
+                      t('taifa.register.googleSignedIn', {
+                        name: authStore.user?.display_name || authStore.user?.email,
+                      })
+                    }}
+                  </span>
+                </div>
+                <div class="flex items-center gap-3 mt-4">
+                  <div class="h-px flex-1 bg-gray-200 dark:bg-zinc-700"></div>
+                  <span class="text-[10px] font-black uppercase tracking-wider text-gray-400">{{
+                    t('taifa.register.orFillDetails')
+                  }}</span>
+                  <div class="h-px flex-1 bg-gray-200 dark:bg-zinc-700"></div>
+                </div>
+              </div>
+
               <form @submit.prevent="handleStepDetails">
                 <div class="space-y-4 sm:space-y-5">
                   <!-- First Name & Last Name (Side by Side) -->
@@ -461,6 +491,7 @@ import {
   type ApplicationLookup,
 } from '../../stores/comedian-applications'
 import { useAuthStore } from '../../stores/auth-store'
+import { useGoogleAuth } from '../../composables/useGoogleAuth'
 import { useUniversitiesStore } from '../../stores/universities'
 import { useEntertainmentTypesStore } from '../../stores/entertainment-types'
 import { findPendingPayment, type PendingPayment } from '../../lib/pending-payments'
@@ -517,6 +548,39 @@ const progressAccessSendingId = ref('')
 const progressAccessSentId = ref('')
 const progressAccessError = ref('')
 
+// ── Google fast path: sign in first, then complete the application details ──
+const googleButtonEl = ref<HTMLElement | null>(null)
+
+/** Prefill the details form from the signed-in account (Google or otherwise). */
+const prefillFromAccount = () => {
+  const u = authStore.user
+  if (!u) return
+  const nameParts = (u.display_name || '').trim().split(/\s+/).filter(Boolean)
+  if (!form.firstName && nameParts.length) form.firstName = nameParts[0]
+  if (!form.lastName && nameParts.length > 1) form.lastName = nameParts.slice(1).join(' ')
+  if (!form.email && u.email) form.email = u.email
+  if (!form.phone && u.phone_number) form.phone = u.phone_number.replace(/^\+255/, '').replace(/^0/, '')
+}
+
+const onGoogleSignedIn = async () => {
+  // Already applied under this account → land them on their profile directly.
+  try {
+    await applicationsStore.fetchMyApplication()
+  } catch {
+    /* lookup failed — stay on the form */
+  }
+  if (applicationsStore.myApplication) {
+    router.push({ name: 'profile' })
+    return
+  }
+
+  // New applicant: prefill what Google knows, they finish university /
+  // category / phone themselves.
+  prefillFromAccount()
+}
+
+const { googleEnabled, isGoogleLoading, renderGoogleButton } = useGoogleAuth(onGoogleSignedIn)
+
 const readPendingApplicationId = () => {
   try {
     return localStorage.getItem('pending_application_id') || sessionStorage.getItem('pending_application_id') || ''
@@ -529,6 +593,22 @@ onMounted(async () => {
   uniStore.fetchUniversities()
   entTypesStore.fetchTypes()
   applicationsStore.fetchConfig()
+  renderGoogleButton(googleButtonEl.value)
+
+  // Already signed in (e.g. via Google): an existing application goes
+  // straight to the profile; otherwise prefill the form from the account.
+  if (authStore.isAuthenticated) {
+    try {
+      await applicationsStore.fetchMyApplication()
+    } catch {
+      /* lookup failed — stay on the form */
+    }
+    if (applicationsStore.myApplication) {
+      router.push({ name: 'profile' })
+      return
+    }
+    prefillFromAccount()
+  }
   const pending = findPendingPayment('application_fee')
   if (pending) {
     // If the webhook already confirmed it, fetchPaymentStatus clears the

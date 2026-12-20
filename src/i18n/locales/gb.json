@@ -452,6 +452,8 @@
     "register": {
       "createAccount": "Apply Now",
       "fillDetails": "Fill in your details to get started on your Talent Search journey.",
+      "orFillDetails": "or fill in your details",
+      "googleSignedIn": "Signed in as {name} — complete your details below",
       "firstName": "First Name",
       "firstNamePlaceholder": "Enter your first name",
       "lastName": "Last Name",

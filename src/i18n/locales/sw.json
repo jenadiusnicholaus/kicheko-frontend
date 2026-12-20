@@ -344,6 +344,8 @@
     "register": {
       "createAccount": "Tuma Maombi Sasa",
       "fillDetails": "Jaza taarifa zako kuanza safari yako ya Talent Search.",
+      "orFillDetails": "au jaza taarifa zako",
+      "googleSignedIn": "Umeingia kama {name} — kamilisha taarifa zako hapa chini",
       "firstName": "Jina la Kwanza",
       "firstNamePlaceholder": "Weka jina lako la kwanza",
       "lastName": "Jina la Ukoo",

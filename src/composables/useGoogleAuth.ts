@@ -32,8 +32,10 @@ const loadGis = () => {
 }
 
 /** Google Identity Services sign-in. Renders the official Google button and
- * exchanges the returned credential for an app session via /auth/google/. */
-export const useGoogleAuth = () => {
+ * exchanges the returned credential for an app session via /auth/google/.
+ * Pass `onSignedIn` to take over what happens after the session is created
+ * (default: welcome toast + navigate to the post-auth target). */
+export const useGoogleAuth = (onSignedIn?: () => void | Promise<void>) => {
   const googleEnabled = computed(() => Boolean(CLIENT_ID))
   const isGoogleLoading = ref(false)
   const store = useAuthStore()
@@ -48,7 +50,7 @@ export const useGoogleAuth = () => {
     try {
       await store.googleLogin(credential)
       toast({ message: t('auth.google.welcomeToast'), color: 'success' })
-      push(postAuthTarget.value)
+      await (onSignedIn ? onSignedIn() : push(postAuthTarget.value))
     } catch (e) {
       const msg = isApiError(e) ? e.detail : t('auth.google.failed')
       toast({ message: msg, color: 'danger' })
