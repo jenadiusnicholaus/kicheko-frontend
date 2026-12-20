@@ -280,6 +280,12 @@
                 </dt>
                 <dd class="font-bold text-gray-900 dark:text-white">{{ app.university || '—' }}</dd>
               </div>
+              <div>
+                <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {{ t('taifa.profile.auditionSeason') }}
+                </dt>
+                <dd class="font-bold text-gray-900 dark:text-white">{{ app.auditionYear || '—' }}</dd>
+              </div>
             </dl>
           </div>
         </div>

@@ -29,6 +29,7 @@ export interface ComedianApplication {
   auditionVenue?: string
   auditionStatus?: string
   auditionLevel: number
+  auditionYear?: string
   voteCount: number
   batchId: number | null
   batchTitle: string | null
@@ -141,6 +142,7 @@ function normalizeBackendApplication(raw: any): ComedianApplication {
     auditionVenue: raw.audition_venue || '',
     auditionStatus: raw.audition_status || 'pending',
     auditionLevel: raw.audition_level ?? 1,
+    auditionYear: raw.audition_year || '',
     voteCount: raw.vote_count ?? 0,
     batchId: raw.batch ?? null,
     batchTitle: raw.batch_title ?? null,

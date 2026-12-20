@@ -434,6 +434,13 @@
                   {{ app.firstName }} {{ app.lastName }}
                 </div>
                 <div class="text-[11px] text-gray-400">@{{ app.username }}</div>
+                <span
+                  v-if="app.auditionYear"
+                  class="mt-1 px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-400 font-bold text-[10px] inline-flex items-center gap-0.5"
+                >
+                  <span class="material-icons text-[11px] leading-none">calendar_month</span>
+                  {{ app.auditionYear }}
+                </span>
               </div>
             </div>
           </template>
