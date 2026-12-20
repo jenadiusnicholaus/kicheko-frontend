@@ -226,10 +226,20 @@
               <div v-if="googleEnabled" class="mb-4">
                 <div
                   v-if="!authStore.isAuthenticated"
-                  ref="googleButtonEl"
-                  class="flex justify-center"
-                  :class="{ 'opacity-60 pointer-events-none': isGoogleLoading }"
-                ></div>
+                  class="rounded-2xl border border-gray-200 dark:border-zinc-700 bg-gray-50/60 dark:bg-zinc-800/40 p-4 text-center"
+                >
+                  <p class="text-sm font-black text-gray-900 dark:text-white mb-1">
+                    {{ t('taifa.register.googleAltTitle') }}
+                  </p>
+                  <p class="text-[11px] text-gray-500 dark:text-gray-400 mb-3">
+                    {{ t('taifa.register.googleAltDesc') }}
+                  </p>
+                  <div
+                    ref="googleButtonEl"
+                    class="flex justify-center"
+                    :class="{ 'opacity-60 pointer-events-none': isGoogleLoading }"
+                  ></div>
+                </div>
                 <div
                   v-else
                   class="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 px-3.5 py-2.5"
@@ -403,6 +413,19 @@
                     <p class="text-[11px] text-gray-400 mt-1">
                       {{ t('taifa.register.phoneNote') }}
                     </p>
+                  </div>
+
+                  <!-- Why applying (optional) -->
+                  <div>
+                    <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                      {{ t('taifa.register.whyApplying') }}
+                    </label>
+                    <textarea
+                      v-model="form.bio"
+                      rows="3"
+                      :placeholder="t('taifa.register.whyApplyingPlaceholder')"
+                      class="w-full px-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all resize-none"
+                    ></textarea>
                   </div>
 
                   <!-- Submit Error -->
@@ -655,6 +678,7 @@ const form = reactive({
   university: '',
   category: '',
   phone: '',
+  bio: '',
 })
 
 // Restore in-progress form details so a refresh or navigating back from
@@ -722,6 +746,7 @@ const handleStepDetails = async () => {
       university: form.university,
       entertainmentType: form.category,
       phone: form.phone,
+      bio: form.bio,
     })
     const app = result.app
     // The backend may return an existing application instead of creating a

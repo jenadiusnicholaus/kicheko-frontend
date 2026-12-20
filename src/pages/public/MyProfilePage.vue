@@ -103,7 +103,10 @@
               </span>
             </div>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-              @{{ authStore.user?.username }}<span v-if="authStore.user?.email"> · {{ authStore.user.email }}</span>
+              {{ authStore.user?.username ? `@${authStore.user.username}` : ''
+              }}<span v-if="authStore.user?.email"
+                >{{ authStore.user?.username ? ' · ' : '' }}{{ authStore.user.email }}</span
+              >
             </p>
           </div>
           <button
@@ -310,9 +313,9 @@
               >
                 <span class="material-icons text-lg text-gray-400">account_circle</span>
                 <div class="min-w-0 text-sm">
-                  <p class="font-bold text-gray-900 dark:text-white truncate">{{ displayName }}</p>
+                  <p class="font-bold text-gray-900 dark:text-white truncate">{{ displayName || '—' }}</p>
                   <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                    {{ authStore.user?.email || `@${authStore.user?.username}` }}
+                    {{ authStore.user?.email || (authStore.user?.username ? `@${authStore.user.username}` : '—') }}
                   </p>
                 </div>
               </div>
@@ -391,6 +394,18 @@
                       class="w-full px-3 py-3 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">
+                    {{ t('taifa.register.whyApplying') }}
+                  </label>
+                  <textarea
+                    v-model="detailsForm.bio"
+                    rows="3"
+                    :placeholder="t('taifa.register.whyApplyingPlaceholder')"
+                    class="w-full px-3.5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] focus:border-[#FEBF01] transition-all resize-none"
+                  ></textarea>
                 </div>
 
                 <p v-if="detailsError" class="text-xs font-bold text-red-500">{{ detailsError }}</p>
@@ -551,7 +566,7 @@ const uniStore = useUniversitiesStore()
 const entTypesStore = useEntertainmentTypesStore()
 
 // ── Complete-details form (signed-in users without an application yet) ──
-const detailsForm = reactive({ university: '', category: '', phone: '' })
+const detailsForm = reactive({ university: '', category: '', phone: '', bio: '' })
 const detailsSubmitting = ref(false)
 const detailsError = ref('')
 
@@ -567,6 +582,7 @@ const submitDetails = async () => {
       university: detailsForm.university,
       entertainmentType: detailsForm.category || undefined,
       phone: `+255${detailsForm.phone.replace(/\D/g, '').replace(/^0/, '')}`,
+      bio: detailsForm.bio,
     })
   } catch {
     detailsError.value = t('taifa.register.submitFailed')
@@ -597,7 +613,9 @@ const avatarUrl = computed(() => resolveMediaUrl(authStore.user?.avatar))
 const avatarFailed = ref(false)
 watch(avatarUrl, () => (avatarFailed.value = false))
 
-const displayName = computed(() => authStore.user?.display_name || authStore.user?.username || '')
+const displayName = computed(
+  () => authStore.user?.display_name || authStore.user?.username || authStore.user?.email || '',
+)
 const userInitial = computed(() => (displayName.value.trim().charAt(0) || '?').toUpperCase())
 
 const statusLabel = computed(() => {
@@ -686,7 +704,7 @@ const dismissCredentials = () => {
 
 const logout = async () => {
   await authStore.logout()
-  router.push({ name: 'login' })
+  router.push({ name: 'home' })
 }
 
 onMounted(() => {

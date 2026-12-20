@@ -127,6 +127,7 @@ function normalizeBackendApplication(raw: any): ComedianApplication {
     entertainmentType: raw.entertainment_type || '',
     entertainmentTypeId: raw.entertainment_type_id || '',
     phone: raw.phone || raw.phone_number || '',
+    bio: raw.bio || '',
     status: raw.status || 'pending',
     feeAmount: raw.fee_amount ?? 0,
     amountPaid: raw.amount_paid ?? 0,
@@ -578,12 +579,14 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       university: string
       entertainmentType?: string
       phone: string
+      bio?: string
     }): Promise<ComedianApplication> {
       const { data } = await http.post('/applications/', {
         university: payload.university,
         ...(payload.entertainmentType ? { entertainment_type: payload.entertainmentType } : {}),
         phone: payload.phone.trim(),
         phone_number: payload.phone.trim(),
+        bio: payload.bio || '',
       })
       const newApp = normalizeBackendApplication(data)
       const existingIndex = this.applications.findIndex((a) => a.id === newApp.id)
