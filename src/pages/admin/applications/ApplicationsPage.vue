@@ -434,13 +434,20 @@
                   {{ app.firstName }} {{ app.lastName }}
                 </div>
                 <div class="text-[11px] text-gray-400">@{{ app.username }}</div>
-                <span
-                  v-if="app.auditionYear"
-                  class="mt-1 px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-400 font-bold text-[10px] inline-flex items-center gap-0.5"
+                <select
+                  :value="app.auditionYear || currentSeason"
+                  :disabled="seasonUpdating === app.id"
+                  :title="t('taifa.profile.auditionSeason')"
+                  class="mt-1 pl-1.5 pr-5 py-0.5 rounded bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-400 border-0 font-bold text-[10px] focus:outline-none focus:ring-1 focus:ring-[#FEBF01] cursor-pointer disabled:opacity-50 appearance-none bg-no-repeat"
+                  :style="{
+                    backgroundImage:
+                      'url(\'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%226%22 viewBox=%220 0 10 6%22><path d=%22M1 1l4 4 4-4%22 stroke=%22%23999%22 stroke-width=%221.5%22 fill=%22none%22/></svg>\')',
+                    backgroundPosition: 'right 4px center',
+                  }"
+                  @change="changeSeason(app, ($event.target as HTMLSelectElement).value, $event)"
                 >
-                  <span class="material-icons text-[11px] leading-none">calendar_month</span>
-                  {{ app.auditionYear }}
-                </span>
+                  <option v-for="y in seasonOptions" :key="y" :value="y">{{ y }}</option>
+                </select>
               </div>
             </div>
           </template>
@@ -916,6 +923,42 @@ const saveAppFee = async () => {
 
 const togglingOpen = ref(false)
 const levelUpdating = ref<string | null>(null)
+
+// ── Audition season override ──────────────────────────────────
+const seasonUpdating = ref<string | null>(null)
+
+// Seasons run Sept→Aug: in Sep 2026–Aug 2027 the current season is '2026-2027'.
+const currentSeason = (() => {
+  const now = new Date()
+  const startYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
+  return `${startYear}-${startYear + 1}`
+})()
+
+// Progressive list: earliest season in use (or current) through current + 4.
+const seasonOptions = computed(() => {
+  const firstOf = (s?: string) => (s ? parseInt(s.split('-')[0], 10) : NaN)
+  const starts = applicationsStore.applications.map((a) => firstOf(a.auditionYear)).filter((n) => !isNaN(n))
+  const currentStart = firstOf(currentSeason)
+  const first = starts.length ? Math.min(currentStart, ...starts) : currentStart
+  const options: string[] = []
+  for (let y = first; y <= currentStart + 4; y++) {
+    options.push(`${y}-${y + 1}`)
+  }
+  return options
+})
+
+const changeSeason = async (app: ComedianApplication, year: string, event: Event) => {
+  if (year === app.auditionYear) return
+  seasonUpdating.value = app.id
+  try {
+    await applicationsStore.setAuditionYear(app.id, year)
+  } catch {
+    ;(event.target as HTMLSelectElement).value = app.auditionYear || currentSeason
+    await applicationsStore.fetchApplicationsFromBackend()
+  } finally {
+    seasonUpdating.value = null
+  }
+}
 
 const toggleApplicationsOpen = async () => {
   togglingOpen.value = true

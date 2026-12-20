@@ -476,6 +476,16 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       }
     },
 
+    /** Admin: override an application's audition season (e.g. '2026-2027'). */
+    async setAuditionYear(id: string, year: string): Promise<void> {
+      const { data } = await http.patch(`/applications/${id}/`, { audition_year: year })
+      const updated = normalizeBackendApplication(data)
+      const idx = this.applications.findIndex((a) => a.id === id)
+      if (idx !== -1) {
+        this.applications[idx] = updated
+      }
+    },
+
     /** Admin: set one audition level on many applications at once.
      * Returns { skipped } — ids not updated because they aren't approved. */
     async bulkSetAuditionLevel(ids: string[], level: number): Promise<{ skipped: string[] }> {
