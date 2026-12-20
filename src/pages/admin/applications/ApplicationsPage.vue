@@ -440,11 +440,11 @@
               <div
                 class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400 font-black flex items-center justify-center text-xs shadow-sm shrink-0"
               >
-                {{ app.firstName.charAt(0) }}{{ app.lastName.charAt(0) }}
+                {{ (app.firstName || app.displayName || app.username).charAt(0) }}{{ (app.lastName || '').charAt(0) }}
               </div>
               <div>
                 <div class="font-black text-gray-900 dark:text-white text-sm">
-                  {{ app.firstName }} {{ app.lastName }}
+                  {{ `${app.firstName} ${app.lastName}`.trim() || app.displayName || '—' }}
                 </div>
                 <div class="text-[11px] text-gray-400">@{{ app.username }}</div>
                 <select
