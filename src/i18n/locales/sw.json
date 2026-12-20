@@ -424,7 +424,25 @@
       "lookupProgressSending": "Inatuma...",
       "lookupProgressSent": "Kiungo kimetumwa",
       "lookupProgressHint": "Kama ombi hili lina barua pepe, tumetuma kiungo salama cha kuingia. Fungua kiungo hicho kuona maendeleo ya ombi lako.",
-      "lookupProgressFailed": "Hatukuweza kutuma kiungo cha maendeleo sasa. Jaribu tena au ingia kwa taarifa zako."
+      "lookupProgressFailed": "Hatukuweza kutuma kiungo cha maendeleo sasa. Jaribu tena au ingia kwa taarifa zako.",
+      "stepDetails": "Taarifa zako",
+      "stepAccount": "Akaunti yako",
+      "stepPayment": "Malipo",
+      "continueBtn": "Endelea",
+      "accountCreatedTitle": "Akaunti yako iko tayari",
+      "accountCreatedDesc": "Hifadhi taarifa hizi za kuingia — utazihitaji kuingia na kufuatilia ombi lako.",
+      "credUsername": "Jina la mtumiaji",
+      "credPassword": "Nenosiri",
+      "credCopy": "Nakili",
+      "credCopied": "Imenakiliwa",
+      "credKeepSafe": "Zihifadhi — hazitaonyeshwa tena.",
+      "goToDashboard": "Nenda dashibodi yangu",
+      "continueToPayment": "Endelea na malipo",
+      "paymentStepTitle": "Lipa ada ya usajili",
+      "paymentStepDesc": "Lipa ada kukamilisha ombi lako. Unaweza pia kulipa baadaye kupitia dashibodi yako.",
+      "summaryName": "Jina",
+      "payNowBtn": "Lipa sasa",
+      "payLaterBtn": "Lipa baadaye"
     },
     "progressAccess": {
       "loadingTitle": "Tunafungua maendeleo ya ombi lako…",
@@ -1362,7 +1380,11 @@
       "auditionDate": "Tarehe",
       "tba": "Itatangazwa",
       "paymentPending": "Kamilisha ombi lako kwa kufanya malipo ya usajili.",
-      "payNow": "Lipa Sasa"
+      "payNow": "Lipa Sasa",
+      "newCredsTitle": "Akaunti yako imeundwa",
+      "newCredsDesc": "Hifadhi taarifa hizi za kuingia — utazihitaji kuingia tena baadaye.",
+      "credDownload": "Pakua",
+      "credDismiss": "Nimeyahifadhi"
     }
   }
 }

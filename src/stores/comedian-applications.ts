@@ -50,6 +50,16 @@ export interface ApplicationStats {
   trend: { day: string; count: number }[]
 }
 
+export interface ApplicationCreateResult {
+  app: ComedianApplication
+  credentials?: { username: string; password: string }
+  session?: AuthSession
+}
+
+/** sessionStorage key carrying a freshly created account's credentials from
+ * the registration page to the profile page (shown once, then dismissed). */
+export const NEW_CREDENTIALS_KEY = 'taifa.new_credentials'
+
 export interface ApplicationLookup {
   id: string
   firstName: string
@@ -331,7 +341,7 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       entertainmentType?: string
       phone: string
       bio?: string
-    }): Promise<ComedianApplication> {
+    }): Promise<ApplicationCreateResult> {
       // Public endpoint — sent without the session token so the backend
       // doesn't bind the application to a logged-in account.
       const { data } = await publicHttp.post('/applications/', {
@@ -349,7 +359,12 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       const existingIndex = this.applications.findIndex((a) => a.id === newApp.id)
       if (existingIndex !== -1) this.applications[existingIndex] = newApp
       else this.applications.unshift(newApp)
-      return newApp
+      return {
+        app: newApp,
+        // Present only when a brand-new account was created server-side.
+        credentials: data.credentials as ApplicationCreateResult['credentials'],
+        session: data.auth as AuthSession | undefined,
+      }
     },
 
     /** Ask the backend to push a mobile-money prompt to the payer's phone. */

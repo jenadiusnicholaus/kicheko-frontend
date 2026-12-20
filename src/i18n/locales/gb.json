@@ -532,7 +532,25 @@
       "lookupProgressSending": "Sending...",
       "lookupProgressSent": "Link sent",
       "lookupProgressHint": "If this application has an email address, we sent a secure sign-in link there. Open it to view your application progress.",
-      "lookupProgressFailed": "We could not send the progress link right now. Please try again or log in."
+      "lookupProgressFailed": "We could not send the progress link right now. Please try again or log in.",
+      "stepDetails": "Your details",
+      "stepAccount": "Your account",
+      "stepPayment": "Payment",
+      "continueBtn": "Continue",
+      "accountCreatedTitle": "Your account is ready",
+      "accountCreatedDesc": "Save these login details — you'll need them to sign in and track your application.",
+      "credUsername": "Username",
+      "credPassword": "Password",
+      "credCopy": "Copy",
+      "credCopied": "Copied",
+      "credKeepSafe": "Keep these safe — they won't be shown again.",
+      "goToDashboard": "Go to my dashboard",
+      "continueToPayment": "Continue to payment",
+      "paymentStepTitle": "Pay the registration fee",
+      "paymentStepDesc": "Pay the fee to complete your application. You can also pay later from your dashboard.",
+      "summaryName": "Name",
+      "payNowBtn": "Pay now",
+      "payLaterBtn": "Pay later"
     },
     "progressAccess": {
       "loadingTitle": "Opening your application progress…",
@@ -1470,7 +1488,11 @@
       "auditionDate": "Date",
       "tba": "To be announced",
       "paymentPending": "Complete your application by paying the application fee.",
-      "payNow": "Pay Now"
+      "payNow": "Pay Now",
+      "newCredsTitle": "Your account is ready",
+      "newCredsDesc": "Save these login details — you will need them to sign in again later.",
+      "credDownload": "Download",
+      "credDismiss": "I've saved them"
     }
   }
 }
