@@ -108,3 +108,19 @@ export const uploadAvatar = async (body: FormData): Promise<never> => {
   void body
   return crudUnsupported()
 }
+
+export type CampaignResult = {
+  sent: number
+  skipped: string[]
+  failed: string[]
+}
+
+/** Admin: send one email to many (or a single) user accounts. */
+export const sendCampaign = async (userIds: string[], subject: string, message: string): Promise<CampaignResult> => {
+  const { data } = await http.post('/applications/send-campaign/', {
+    user_ids: userIds,
+    subject,
+    message,
+  })
+  return data
+}

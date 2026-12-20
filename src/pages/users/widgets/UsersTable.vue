@@ -34,6 +34,7 @@ const props = defineProps({
   pagination: { type: Object as PropType<Pagination>, required: true },
   sortBy: { type: String as PropType<Sorting['sortBy']>, required: true },
   sortingOrder: { type: String as PropType<Sorting['sortingOrder']>, default: null },
+  selected: { type: Array as PropType<User[]>, default: () => [] },
 })
 
 const emit = defineEmits<{
@@ -41,11 +42,13 @@ const emit = defineEmits<{
   (event: 'delete-user', user: User): void
   (event: 'update:sortBy', sortBy: Sorting['sortBy']): void
   (event: 'update:sortingOrder', sortingOrder: Sorting['sortingOrder']): void
+  (event: 'update:selected', selected: User[]): void
 }>()
 
 const users = toRef(props, 'users')
 const sortByVModel = useVModel(props, 'sortBy', emit)
 const sortingOrderVModel = useVModel(props, 'sortingOrder', emit)
+const selectedVModel = useVModel(props, 'selected', emit)
 
 const roleColors: Record<UserRole, string> = {
   admin: 'danger',
@@ -102,9 +105,12 @@ const formatProjectNames = (projects: Project['id'][]) => {
     <VaDataTable
       v-model:sort-by="sortByVModel"
       v-model:sorting-order="sortingOrderVModel"
+      v-model="selectedVModel"
       :columns="columns"
       :items="users"
       :loading="$props.loading"
+      selectable
+      select-mode="multiple"
     >
       <template #cell(fullname)="{ rowData }">
         <div class="flex items-center gap-2 max-w-[230px] ellipsis">
