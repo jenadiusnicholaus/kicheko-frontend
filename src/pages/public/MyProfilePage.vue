@@ -1,39 +1,77 @@
 <template>
   <div class="w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
     <div class="flex flex-col sm:flex-row gap-4">
-      <!-- Account sidebar — same tabs as the public nav + profile.
-           Mobile: compact 5-cell icon strip; desktop: vertical rail. -->
-      <aside class="sm:w-52 shrink-0">
+      <!-- Drawer backdrop (mobile) -->
+      <div v-if="mobileMenuOpen" class="fixed inset-0 bg-black/50 z-40 sm:hidden" @click="mobileMenuOpen = false"></div>
+
+      <!-- Account sidebar — vertical rail on desktop, slide-in drawer on mobile -->
+      <aside
+        class="fixed sm:static inset-y-0 left-0 z-50 w-64 sm:w-52 shrink-0 -translate-x-full sm:translate-x-0 transition-transform duration-200"
+        :class="{ 'translate-x-0': mobileMenuOpen }"
+      >
         <nav
-          class="grid grid-cols-5 sm:flex sm:flex-col gap-1 p-2 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+          class="h-full sm:h-auto flex flex-col gap-1 p-3 sm:p-2 bg-white dark:bg-[#18181b] border-r sm:border border-gray-200 dark:border-gray-800 shadow-xl sm:shadow-sm sm:rounded-2xl overflow-y-auto"
         >
-          <RouterLink
-            v-for="tab in accountTabs"
-            :key="tab.to"
-            :to="tab.to"
-            class="flex flex-col sm:flex-row items-center sm:items-center justify-center sm:justify-start gap-1 sm:gap-2.5 px-1 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-[10px] sm:text-xs font-bold transition-all text-center sm:text-left"
+          <div class="flex items-center justify-between px-2 py-1.5 sm:hidden">
+            <span class="text-xs font-black text-gray-900 dark:text-white">Taifa House</span>
+            <button
+              type="button"
+              class="p-1 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
+              @click="mobileMenuOpen = false"
+            >
+              <span class="material-icons text-lg">close</span>
+            </button>
+          </div>
+          <button
+            v-for="tab in viewTabs"
+            :key="tab.key"
+            type="button"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-left cursor-pointer"
             :class="
-              route.path === tab.to
+              viewTab === tab.key
                 ? 'bg-amber-400 text-gray-950 shadow-sm'
                 : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-zinc-800'
             "
+            @click="((viewTab = tab.key), (mobileMenuOpen = false))"
           >
-            <span class="material-icons text-lg sm:text-base">{{ tab.icon }}</span>
-            <span class="truncate max-w-full">{{ tab.label }}</span>
+            <span class="material-icons text-base">{{ tab.icon }}</span>
+            {{ tab.label }}
+          </button>
+          <div class="h-px bg-gray-100 dark:bg-zinc-800 my-1"></div>
+          <RouterLink
+            v-for="link in publicLinks"
+            :key="link.to"
+            :to="link.to"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-all"
+            @click="mobileMenuOpen = false"
+          >
+            <span class="material-icons text-base">{{ link.icon }}</span>
+            {{ link.label }}
           </RouterLink>
           <button
             type="button"
-            class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2.5 px-1 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-[10px] sm:text-xs font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all cursor-pointer"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all cursor-pointer text-left"
             @click="logout"
           >
-            <span class="material-icons text-lg sm:text-base">logout</span>
-            <span class="truncate max-w-full">{{ t('taifa.layout.logout') }}</span>
+            <span class="material-icons text-base">logout</span>
+            {{ t('taifa.layout.logout') }}
           </button>
         </nav>
       </aside>
 
       <!-- Main column -->
       <div class="flex-1 min-w-0 space-y-4">
+        <!-- Mobile: hamburger opens the account drawer -->
+        <button
+          type="button"
+          class="sm:hidden flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm text-xs font-bold text-gray-700 dark:text-gray-200 cursor-pointer"
+          :aria-label="t('taifa.profile.menuItem')"
+          @click="mobileMenuOpen = true"
+        >
+          <span class="material-icons text-lg">menu</span>
+          {{ t('taifa.profile.menuItem') }}
+        </button>
+
         <!-- Dashboard header card -->
         <div
           class="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
@@ -78,7 +116,7 @@
           </button>
         </div>
 
-        <!-- One-time credentials card — fresh account, shown until dismissed -->
+        <!-- One-time credentials card — one-time, sits on top of whichever view is active -->
         <div
           v-if="newCredentials"
           class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 border-l-4 border-l-amber-400 shadow-sm"
@@ -152,108 +190,191 @@
           </div>
         </div>
 
-        <!-- Stat cards -->
-        <div v-if="app" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="p-3 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm">
-            <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mb-1">
-              <span class="material-icons text-base text-gray-400 dark:text-gray-500">payments</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('taifa.profile.statPayment') }}</span>
+        <!-- ── Overview view ── -->
+        <div v-show="viewTab === 'overview'" class="space-y-4">
+          <!-- Stat cards -->
+          <div v-if="app" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div
+              class="p-3 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+            >
+              <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mb-1">
+                <span class="material-icons text-base text-gray-400 dark:text-gray-500">payments</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('taifa.profile.statPayment') }}</span>
+              </div>
+              <div
+                class="text-sm font-black"
+                :class="app.paymentStatus === 'paid' ? 'text-emerald-600' : 'text-amber-600'"
+              >
+                {{ app.paymentStatus === 'paid' ? t('taifa.profile.paidBadge') : t('taifa.profile.unpaidBadge') }}
+              </div>
             </div>
             <div
-              class="text-sm font-black"
-              :class="app.paymentStatus === 'paid' ? 'text-emerald-600' : 'text-amber-600'"
+              class="p-3 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
             >
-              {{ app.paymentStatus === 'paid' ? t('taifa.profile.paidBadge') : t('taifa.profile.unpaidBadge') }}
+              <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mb-1">
+                <span class="material-icons text-base text-gray-400 dark:text-gray-500">assignment</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('taifa.profile.statStatus') }}</span>
+              </div>
+              <div class="text-sm font-black text-gray-900 dark:text-white">{{ statusLabel }}</div>
+            </div>
+            <div
+              class="p-3 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+            >
+              <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mb-1">
+                <span class="material-icons text-base text-gray-400 dark:text-gray-500">school</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('taifa.register.university') }}</span>
+              </div>
+              <div class="text-sm font-black text-gray-900 dark:text-white truncate">{{ app.university || '—' }}</div>
+            </div>
+            <div
+              class="p-3 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+            >
+              <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mb-1">
+                <span class="material-icons text-base text-gray-400 dark:text-gray-500">event</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('taifa.profile.statApplied') }}</span>
+              </div>
+              <div class="text-sm font-black text-gray-900 dark:text-white">{{ app.appliedAt || '—' }}</div>
             </div>
           </div>
-          <div class="p-3 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm">
-            <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mb-1">
-              <span class="material-icons text-base text-gray-400 dark:text-gray-500">assignment</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('taifa.profile.statStatus') }}</span>
-            </div>
-            <div class="text-sm font-black text-gray-900 dark:text-white">{{ statusLabel }}</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm">
-            <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mb-1">
-              <span class="material-icons text-base text-gray-400 dark:text-gray-500">school</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('taifa.register.university') }}</span>
-            </div>
-            <div class="text-sm font-black text-gray-900 dark:text-white truncate">{{ app.university || '—' }}</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm">
-            <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mb-1">
-              <span class="material-icons text-base text-gray-400 dark:text-gray-500">event</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('taifa.profile.statApplied') }}</span>
-            </div>
-            <div class="text-sm font-black text-gray-900 dark:text-white">{{ app.appliedAt || '—' }}</div>
+
+          <!-- Application details -->
+          <div
+            v-if="app"
+            class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+          >
+            <h2 class="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2 mb-4">
+              <span class="material-icons text-amber-500">badge</span>
+              {{ t('taifa.register.stepDetails') }}
+            </h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+              <div>
+                <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {{ t('taifa.register.firstName') }} / {{ t('taifa.register.lastName') }}
+                </dt>
+                <dd class="font-bold text-gray-900 dark:text-white">{{ app.displayName || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {{ t('taifa.register.phone') }}
+                </dt>
+                <dd class="font-bold text-gray-900 dark:text-white">{{ app.phone || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {{ t('taifa.register.email') }}
+                </dt>
+                <dd class="font-bold text-gray-900 dark:text-white truncate">{{ app.email || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {{ t('taifa.register.category') }}
+                </dt>
+                <dd class="font-bold text-gray-900 dark:text-white">{{ app.entertainmentType || '—' }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {{ t('taifa.register.university') }}
+                </dt>
+                <dd class="font-bold text-gray-900 dark:text-white">{{ app.university || '—' }}</dd>
+              </div>
+            </dl>
           </div>
         </div>
+        <!-- ── end overview view ── -->
 
-        <!-- Application progress card -->
-        <div
-          class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
-        >
-          <h2 class="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2 mb-5">
-            <span class="material-icons text-amber-500">timeline</span>
-            {{ t('taifa.profile.applicationTitle') }}
-          </h2>
+        <!-- ── Progress view ── -->
+        <div v-show="viewTab === 'progress'">
+          <!-- Application progress card -->
+          <div
+            class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-gray-200 dark:border-gray-800 shadow-sm"
+          >
+            <h2 class="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2 mb-5">
+              <span class="material-icons text-amber-500">timeline</span>
+              {{ t('taifa.profile.applicationTitle') }}
+            </h2>
 
-          <!-- Loading -->
-          <div v-if="!store.myApplicationLoaded" class="py-10 text-center text-gray-400">
-            <span class="material-icons text-3xl animate-spin">progress_activity</span>
-          </div>
+            <!-- Loading -->
+            <div v-if="!store.myApplicationLoaded" class="py-10 text-center text-gray-400">
+              <span class="material-icons text-3xl animate-spin">progress_activity</span>
+            </div>
 
-          <!-- No application -->
-          <div v-else-if="!app" class="py-8 text-center">
-            <span class="material-icons text-5xl text-gray-300 dark:text-zinc-600 mb-3">description</span>
-            <p class="font-bold text-gray-700 dark:text-gray-200 mb-1">{{ t('taifa.profile.noAppTitle') }}</p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mb-5">{{ t('taifa.profile.noAppDesc') }}</p>
-            <RouterLink
-              :to="{ name: 'register-comedian' }"
-              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-black text-sm shadow-lg transition-all"
-            >
-              <span class="material-icons text-base">how_to_reg</span>
-              {{ t('taifa.profile.applyNow') }}
-            </RouterLink>
-          </div>
+            <!-- No application -->
+            <div v-else-if="!app" class="py-8 text-center">
+              <span class="material-icons text-5xl text-gray-300 dark:text-zinc-600 mb-3">description</span>
+              <p class="font-bold text-gray-700 dark:text-gray-200 mb-1">{{ t('taifa.profile.noAppTitle') }}</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mb-5">{{ t('taifa.profile.noAppDesc') }}</p>
+              <RouterLink
+                :to="{ name: 'register-comedian' }"
+                class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-black text-sm shadow-lg transition-all"
+              >
+                <span class="material-icons text-base">how_to_reg</span>
+                {{ t('taifa.profile.applyNow') }}
+              </RouterLink>
+            </div>
 
-          <template v-else>
-            <!-- Application journey — vertical stepper, content under current step -->
-            <VaStepper
-              :model-value="profileStepIndex"
-              :steps="profileSteps"
-              :navigation-disabled="true"
-              :controls-hidden="true"
-              linear
-              vertical
-              class="profile-stepper mb-4"
-              :class="{ 'profile-stepper--done': app.status === 'approved' }"
-            >
+            <template v-else>
+              <!-- Application journey — slim step indicator (same on all screens) -->
+              <ol class="flex mb-6">
+                <li v-for="(s, i) in profileSteps" :key="i" class="relative flex-1 flex flex-col items-center">
+                  <!-- connector halves — always meet at the circle centre -->
+                  <span
+                    v-if="i > 0"
+                    class="absolute top-[11px] left-0 h-0.5 w-1/2"
+                    :class="
+                      i <= profileStepIndex || app.status === 'approved'
+                        ? 'bg-emerald-400'
+                        : 'bg-gray-200 dark:bg-zinc-700'
+                    "
+                  ></span>
+                  <span
+                    v-if="i < profileSteps.length - 1"
+                    class="absolute top-[11px] right-0 h-0.5 w-1/2"
+                    :class="
+                      i < profileStepIndex || app.status === 'approved'
+                        ? 'bg-emerald-400'
+                        : 'bg-gray-200 dark:bg-zinc-700'
+                    "
+                  ></span>
+                  <span
+                    class="relative z-10 w-6 h-6 rounded-full flex items-center justify-center border-2"
+                    :class="stepDotClass(i)"
+                  >
+                    <span class="material-icons text-[13px] leading-none">
+                      {{ stepState(i) === 'done' ? 'check' : s.icon }}
+                    </span>
+                  </span>
+                  <span
+                    class="mt-1.5 text-[9px] sm:text-[10px] font-bold text-center leading-tight max-w-full truncate"
+                    :class="stepLabelClass(i)"
+                  >
+                    {{ s.label }}
+                  </span>
+                </li>
+              </ol>
+
               <!-- Current step: pay the fee — checkout lives inside the profile -->
-              <template #step-content-2>
-                <PayItCheckout
-                  embedded
-                  :application-id="app.id"
-                  :applicant-name="app.displayName || `${app.firstName} ${app.lastName}`.trim() || app.username"
-                  :applicant-phone="app.phone"
-                  :applicant-university="app.university"
-                  :amount="app.feeAmount ? app.feeAmount.toLocaleString() : ''"
-                  @close="store.fetchMyApplication()"
-                />
-              </template>
+              <PayItCheckout
+                v-if="profileStepIndex === 1"
+                embedded
+                :application-id="app.id"
+                :applicant-name="app.displayName || `${app.firstName} ${app.lastName}`.trim() || app.username"
+                :applicant-phone="app.phone"
+                :applicant-university="app.university"
+                :amount="app.feeAmount ? app.feeAmount.toLocaleString() : ''"
+                @close="store.fetchMyApplication()"
+              />
 
               <!-- Current step: under review -->
-              <template #step-content-3>
-                <div
-                  class="rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 p-4 text-sm text-sky-800 dark:text-sky-300 flex items-center gap-2"
-                >
-                  <span class="material-icons text-base">hourglass_top</span>
-                  {{ t('taifa.profile.reviewingNow') }}
-                </div>
-              </template>
+              <div
+                v-else-if="profileStepIndex === 2"
+                class="rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 p-4 text-sm text-sky-800 dark:text-sky-300 flex items-center gap-2"
+              >
+                <span class="material-icons text-base">hourglass_top</span>
+                {{ t('taifa.profile.reviewingNow') }}
+              </div>
 
               <!-- Current step: decision -->
-              <template #step-content-4>
+              <template v-else-if="profileStepIndex === 3">
                 <div
                   v-if="app.status === 'rejected'"
                   class="rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 p-4"
@@ -305,9 +426,10 @@
                   </div>
                 </div>
               </template>
-            </VaStepper>
-          </template>
+            </template>
+          </div>
         </div>
+        <!-- ── end progress view ── -->
       </div>
     </div>
   </div>
@@ -315,21 +437,29 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../../stores/auth-store'
 import { useComedianApplicationsStore, NEW_CREDENTIALS_KEY } from '../../stores/comedian-applications'
 import PayItCheckout from '../../components/PayItCheckout.vue'
 import { resolveMediaUrl } from '../../services/api/config'
 
-const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const authStore = useAuthStore()
 const store = useComedianApplicationsStore()
 
-const accountTabs = computed(() => [
-  { to: '/profile', icon: 'person', label: t('taifa.profile.menuItem') },
+// ── Sidebar: in-page views (Profile / Progress) + public nav ──
+// Default to Progress — the stepper/checkout is what an applicant lands for.
+const viewTab = ref<'overview' | 'progress'>('progress')
+const mobileMenuOpen = ref(false)
+
+const viewTabs = computed(() => [
+  { key: 'overview' as const, icon: 'person', label: t('taifa.profile.menuItem') },
+  { key: 'progress' as const, icon: 'timeline', label: t('taifa.profile.viewProgress') },
+])
+
+const publicLinks = computed(() => [
   { to: '/', icon: 'search', label: t('taifa.layout.talentSearch') },
   { to: '/nani-ni-nani', icon: 'groups', label: t('taifa.layout.naniNiNani') },
   { to: '/wall-of-fame', icon: 'emoji_events', label: t('taifa.layout.wallOfFame') },
@@ -445,59 +575,53 @@ onMounted(() => {
   }
 })
 
-// ── Journey stepper: details → account → payment → review → decision ──
+// ── Journey stepper: details → payment → review → decision ──
 const profileStepIndex = computed(() => {
   const a = app.value
   if (!a) return 0
-  if (a.status === 'approved' || a.status === 'rejected') return 4
-  if (a.paymentStatus !== 'paid') return 2
-  return 3
+  if (a.status === 'approved' || a.status === 'rejected') return 3
+  if (a.paymentStatus !== 'paid') return 1
+  return 2
 })
 
 const profileSteps = computed(() => {
   const a = app.value
   if (!a) return []
-  const cur = profileStepIndex.value
   const rejected = a.status === 'rejected'
 
   return [
-    { label: t('taifa.register.stepDetails'), icon: 'mso-person' },
-    { label: t('taifa.register.stepAccount'), icon: 'mso-key' },
-    { label: t('taifa.profile.stepPayment'), icon: 'mso-payments' },
-    { label: t('taifa.profile.stepReview'), icon: 'mso-hourglass_top' },
+    { label: t('taifa.register.stepDetails'), icon: 'person' },
+    { label: t('taifa.register.stepPayment'), icon: 'payments' },
+    { label: t('taifa.profile.stepReview'), icon: 'hourglass_top' },
     {
       label: rejected ? t('taifa.profile.statusRejected') : t('taifa.profile.stepDecision'),
-      icon: a.status === 'approved' ? 'mso-verified' : rejected ? 'mso-close' : 'mso-flag',
+      icon: a.status === 'approved' ? 'verified' : rejected ? 'close' : 'flag',
     },
-  ].map((s, i) => ({
-    ...s,
-    icon: i < cur ? 'mso-check' : s.icon,
-    completed: i < cur,
-    hasError: rejected && i === 4,
-  }))
+  ]
 })
-</script>
 
-<style scoped>
-/* Completed steps (active but not aria-current) go green — the icon is
-   already swapped to 'mso-check' in profileSteps. */
-.profile-stepper :deep(.va-stepper__step-button--active:not([aria-current='step'])) {
-  --va-stepper-color: #10b981 !important;
+// done | current | error | todo — drives dot, line and label styling.
+const stepState = (i: number): 'done' | 'current' | 'error' | 'todo' => {
+  const a = app.value
+  if (!a) return 'todo'
+  if (a.status === 'rejected' && i === 3) return 'error'
+  if (a.status === 'approved' || i < profileStepIndex.value) return 'done'
+  return i === profileStepIndex.value ? 'current' : 'todo'
 }
-/* Approved: every step done, including the current one. */
-.profile-stepper--done :deep(.va-stepper__step-button--active) {
-  --va-stepper-color: #10b981 !important;
-}
-/* Mobile: vertical stepper lays nav + content side by side — stack them so
-   the embedded checkout gets the full card width. */
-@media (max-width: 639px) {
-  .profile-stepper :deep(.va-stepper--vertical) {
-    flex-direction: column;
-  }
-  .profile-stepper :deep(.va-stepper__step-content-wrapper) {
-    width: 100%;
-    padding-left: 0;
-    padding-right: 0;
-  }
-}
-</style>
+
+const stepDotClass = (i: number) =>
+  ({
+    done: 'bg-emerald-500 border-emerald-500 text-white',
+    error: 'bg-red-500 border-red-500 text-white',
+    current: 'bg-amber-400 border-amber-400 text-gray-950',
+    todo: 'bg-white dark:bg-zinc-900 border-gray-300 dark:border-zinc-600 text-gray-400 dark:text-gray-500',
+  })[stepState(i)]
+
+const stepLabelClass = (i: number) =>
+  ({
+    done: 'text-emerald-600 dark:text-emerald-400',
+    error: 'text-red-600 dark:text-red-400',
+    current: 'text-amber-600 dark:text-amber-400',
+    todo: 'text-gray-400 dark:text-gray-500',
+  })[stepState(i)]
+</script>

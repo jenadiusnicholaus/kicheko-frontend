@@ -168,7 +168,7 @@
                     v-if="!application.paymentConfirmed"
                     type="button"
                     class="shrink-0 px-3.5 py-2 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                    @click="continueLookupPayment(application)"
+                    @click="continueLookupPayment()"
                   >
                     <span class="material-icons text-sm">payments</span>
                     <span>{{ t('taifa.register.lookupContinue') }}</span>
@@ -470,28 +470,19 @@ const { t } = useI18n()
 const applicationsStore = useComedianApplicationsStore()
 const authStore = useAuthStore()
 
-// ── Stepper: details → account → payment (progress visual) ──
+// ── Stepper: details → payment (progress visual) ──
 const step = ref(0)
 const stepperSteps = computed(() =>
   [
     { label: t('taifa.register.stepDetails'), icon: 'mso-person' },
-    { label: t('taifa.register.stepAccount'), icon: 'mso-key' },
     { label: t('taifa.register.stepPayment'), icon: 'mso-payments' },
   ].map((s, i) => ({ ...s, icon: i < step.value ? 'mso-check' : s.icon })),
 )
 
 const continueToPayment = () => {
-  const appId = pendingApplicationId.value || pendingPayment.value?.referenceId || unfinishedApplicationId.value
-  if (!appId) return
-  router.push({
-    name: 'payment-checkout',
-    query: {
-      app: appId,
-      name: `${form.firstName} ${form.lastName}`.trim(),
-      phone: form.phone,
-      uni: form.university,
-    },
-  })
+  // Existing accounts get no session — send them to their profile; the auth
+  // guard bounces to login, and the profile embeds the payment checkout.
+  router.push({ name: 'profile' })
 }
 const uniStore = useUniversitiesStore()
 const entTypesStore = useEntertainmentTypesStore()
@@ -536,15 +527,7 @@ onMounted(async () => {
 const resumePendingPayment = () => {
   const applicationId = pendingPayment.value?.referenceId || unfinishedApplicationId.value
   if (!applicationId) return
-  router.push({
-    name: 'payment-checkout',
-    query: {
-      app: applicationId,
-      name: pendingPayment.value?.label || `${form.firstName} ${form.lastName}`.trim(),
-      phone: pendingPayment.value?.phone || form.phone,
-      uni: form.university || undefined,
-    },
-  })
+  router.push({ name: 'profile' })
 }
 
 const searchExistingApplications = async () => {
@@ -587,21 +570,8 @@ const requestLookupProgressAccess = async (application: ApplicationLookup) => {
   }
 }
 
-const continueLookupPayment = (application: ApplicationLookup) => {
-  try {
-    localStorage.setItem('pending_application_id', application.id)
-    sessionStorage.removeItem('pending_application_id')
-  } catch {
-    /* ignore storage access error */
-  }
-  router.push({
-    name: 'payment-checkout',
-    query: {
-      app: application.id,
-      name: application.displayName,
-      uni: application.university || undefined,
-    },
-  })
+const continueLookupPayment = () => {
+  router.push({ name: 'profile' })
 }
 
 const FORM_DRAFT_KEY = 'taifa_registration_draft'
@@ -661,8 +631,6 @@ const samePhone = (a: string, b: string) => {
   return !!da && !!db && da.slice(-9) === db.slice(-9)
 }
 
-const pendingApplicationId = ref('')
-
 const handleStepDetails = async () => {
   isSubmitting.value = true
   submitError.value = ''
@@ -707,7 +675,6 @@ const handleStepDetails = async () => {
       }
       return
     }
-    pendingApplicationId.value = app.id
     try {
       localStorage.setItem('pending_application_id', app.id)
       sessionStorage.removeItem('pending_application_id')

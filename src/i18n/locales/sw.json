@@ -1360,6 +1360,7 @@
     },
     "profile": {
       "menuItem": "Wasifu Wangu",
+      "viewProgress": "Tazama hatua",
       "applicationTitle": "Ombi Langu",
       "noAppTitle": "Huna ombi bado",
       "noAppDesc": "Bado hujawasilisha ombi la Talent Search.",

@@ -1468,6 +1468,7 @@
     },
     "profile": {
       "menuItem": "My Profile",
+      "viewProgress": "View progress",
       "applicationTitle": "My Application",
       "noAppTitle": "No application yet",
       "noAppDesc": "You haven't applied for the Talent Search yet.",
