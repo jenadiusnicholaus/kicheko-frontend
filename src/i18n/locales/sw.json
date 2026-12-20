@@ -1384,7 +1384,16 @@
       "newCredsTitle": "Akaunti yako imeundwa",
       "newCredsDesc": "Hifadhi taarifa hizi za kuingia — utazihitaji kuingia tena baadaye.",
       "credDownload": "Pakua",
-      "credDismiss": "Nimeyahifadhi"
+      "credDismiss": "Nimeyahifadhi",
+      "logout": "Toka",
+      "statPayment": "Malipo",
+      "statStatus": "Hali",
+      "statApplied": "Imewasilishwa",
+      "paidBadge": "Imelipwa",
+      "unpaidBadge": "Haijalipwa",
+      "statusAwaitingPayment": "Inasubiri malipo",
+      "statusInReview": "Inapitiwa",
+      "statusNone": "Hakuna ombi"
     }
   }
 }

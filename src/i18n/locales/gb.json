@@ -1492,7 +1492,16 @@
       "newCredsTitle": "Your account is ready",
       "newCredsDesc": "Save these login details — you will need them to sign in again later.",
       "credDownload": "Download",
-      "credDismiss": "I've saved them"
+      "credDismiss": "I've saved them",
+      "logout": "Sign out",
+      "statPayment": "Payment",
+      "statStatus": "Status",
+      "statApplied": "Applied",
+      "paidBadge": "Paid",
+      "unpaidBadge": "Unpaid",
+      "statusAwaitingPayment": "Awaiting payment",
+      "statusInReview": "In review",
+      "statusNone": "No application"
     }
   }
 }

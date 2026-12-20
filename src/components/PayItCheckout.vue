@@ -250,8 +250,10 @@ onBeforeUnmount(() => {
       @click.self="!embedded && close()"
     >
       <div
-        class="w-full bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl shadow-2xl relative overflow-hidden flex flex-col"
-        :class="embedded ? '' : 'max-w-md max-h-[92vh] animate-fade-in'"
+        class="w-full bg-white dark:bg-zinc-900 rounded-3xl relative overflow-hidden flex flex-col"
+        :class="
+          embedded ? '' : 'max-w-md max-h-[92vh] animate-fade-in shadow-2xl border border-gray-200 dark:border-zinc-800'
+        "
       >
         <!-- Header -->
         <div class="px-5 sm:px-7 pt-6 sm:pt-7 pb-3 flex items-start justify-between gap-4">
@@ -300,7 +302,7 @@ onBeforeUnmount(() => {
             <div v-if="applicationId" class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3">
               <dt class="text-xs text-gray-400 shrink-0">Ref</dt>
               <dd class="text-[11px] font-mono font-bold text-gray-400 dark:text-gray-500 text-right truncate">
-                {{ applicationId }}
+                {{ applicationId.slice(0, 8).toUpperCase() }}
               </dd>
             </div>
             <div class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3.5 bg-white dark:bg-zinc-900">
@@ -362,9 +364,10 @@ onBeforeUnmount(() => {
               <span>{{ t('taifa.payment.instructions') }}</span>
             </p>
 
-            <!-- Hosted Pay-IT page — only offered while Pay-IT is the active gateway -->
+            <!-- Hosted Pay-IT page — only offered on the standalone checkout,
+                 not when embedded inside the profile -->
             <button
-              v-if="applicationsStore.paymentGateway === 'payit'"
+              v-if="applicationsStore.paymentGateway === 'payit' && !embedded"
               type="button"
               class="block mx-auto text-[11px] font-bold text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 underline underline-offset-2 transition-colors cursor-pointer"
               @click="openPayItPopup"
@@ -376,13 +379,15 @@ onBeforeUnmount(() => {
 
         <!-- Footer -->
         <footer
-          class="px-5 sm:px-7 py-4 border-t border-gray-100 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-800/40 flex items-center justify-between gap-3 text-[11px] text-gray-400"
+          class="px-5 sm:px-7 py-4 border-t border-gray-100 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-800/40 flex items-center gap-3 text-[11px] text-gray-400"
+          :class="embedded ? 'justify-center' : 'justify-between'"
         >
           <span class="flex items-center gap-1.5 min-w-0">
             <span class="material-icons text-sm shrink-0">verified_user</span>
             <span class="truncate">{{ t('taifa.payment.secureFooter') }}</span>
           </span>
           <button
+            v-if="!embedded"
             type="button"
             class="shrink-0 font-bold hover:text-gray-600 dark:hover:text-white transition-colors cursor-pointer"
             @click="close"

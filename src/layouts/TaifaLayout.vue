@@ -135,9 +135,14 @@
       </div>
 
       <!-- Bottom Floating Nav Bar & African Pattern (Visible across public screens) -->
-      <footer class="relative z-20 w-full pt-6 pb-28 sm:pb-16 flex flex-col items-center">
-        <!-- 3-Pill Bottom Navigation Bar matching PDF (fixed so it never leaves the viewport) -->
+      <footer
+        class="relative z-20 w-full pt-6 flex flex-col items-center"
+        :class="route.path === '/profile' ? 'pb-10 sm:pb-8' : 'pb-28 sm:pb-16'"
+      >
+        <!-- 3-Pill Bottom Navigation Bar matching PDF (fixed so it never leaves the viewport).
+             Hidden on the profile page — it has its own sidebar tabs. -->
         <div
+          v-if="route.path !== '/profile'"
           class="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 flex items-stretch gap-1 sm:gap-3 p-1 sm:p-1.5 bg-[#183153] rounded-2xl shadow-xl border border-white/10 w-[94vw] max-w-md sm:w-auto sm:max-w-[94vw]"
         >
           <RouterLink
