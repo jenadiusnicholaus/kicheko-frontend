@@ -105,6 +105,16 @@ const statusBadge = (status: string) =>
     skipped: 'bg-gray-100 text-gray-500 dark:bg-zinc-800 dark:text-gray-400',
   })[status] || 'bg-gray-100 text-gray-500'
 
+const payBadge = (ps: string) =>
+  ({
+    paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+    pending: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+    processing: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
+    underpaid: 'bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300',
+    failed: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300',
+    'n/a': 'bg-gray-100 text-gray-500 dark:bg-zinc-800 dark:text-gray-400',
+  })[ps] || 'bg-gray-100 text-gray-500'
+
 const fmtDate = (iso: string) => (iso ? new Date(iso).toLocaleString() : '—')
 
 const load = async () => {
@@ -138,6 +148,8 @@ const openEdit = (c: EmailCampaign) => {
   formName.value = c.name
   formSubject.value = c.subject
   formBody.value = c.body
+  pickerSelected.value = new Set()
+  pickerSearch.value = ''
   editorOpen.value = true
 }
 
@@ -145,21 +157,20 @@ const saveCampaign = async () => {
   saving.value = true
   try {
     const payload = { name: formName.value.trim(), subject: formSubject.value.trim(), body: formBody.value }
-    if (editingId.value) {
-      await updateCampaign(editingId.value, payload)
-    } else {
-      const created = await createCampaign(payload)
-      if (pickerSelected.value.size) {
-        const res = await addCampaignRecipients(created.id, [...pickerSelected.value])
-        notify({
-          message: t('taifa.misc.users.campaign.added', {
-            added: res.added,
-            already: res.already_in_campaign,
-            campaign: created.name,
-          }),
-          color: 'success',
-        })
-      }
+    const targetId = editingId.value
+      ? (await updateCampaign(editingId.value, payload)).id
+      : (await createCampaign(payload)).id
+    if (pickerSelected.value.size) {
+      const res = await addCampaignRecipients(targetId, [...pickerSelected.value])
+      notify({
+        message: t('taifa.misc.users.campaign.added', {
+          added: res.added,
+          already: res.already_in_campaign,
+          campaign: formName.value.trim(),
+        }),
+        color: 'success',
+      })
+      pickerSelected.value = new Set()
     }
     notify({
       message: t(editingId.value ? 'taifa.admin.campaigns.updated' : 'taifa.admin.campaigns.created'),
@@ -242,7 +253,11 @@ const loadPool = async () => {
   }
 }
 
-const inCampaign = (userId: string) => activeCampaign.value?.recipients.find((r) => String(r.user_id) === userId)
+const pickerCampaign = computed(() =>
+  editingId.value ? campaigns.value.find((c) => c.id === editingId.value) || null : activeCampaign.value,
+)
+
+const inCampaign = (userId: string) => pickerCampaign.value?.recipients.find((r) => String(r.user_id) === userId)
 
 const filteredPicker = computed(() => {
   const q = pickerSearch.value.trim().toLowerCase()
@@ -485,8 +500,8 @@ const removeRecipient = async (r: { id: number; status: string }) => {
             </div>
 
             <div class="flex-1 overflow-y-auto px-5 py-4">
-              <!-- Recipients picker (create mode only) -->
-              <template v-if="!editingId">
+              <!-- Recipients picker -->
+              <template>
                 <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-400">
                   {{ t('taifa.admin.campaigns.recipientsOptional', { n: pickerSelected.size }) }}
                 </label>
@@ -538,25 +553,67 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                       t('taifa.admin.campaigns.selectAll', { n: selectableFiltered.length })
                     }}</span>
                   </div>
-                  <ul class="max-h-56 divide-y divide-gray-100 overflow-y-auto dark:divide-zinc-800">
-                    <li
-                      v-for="u in filteredPicker"
-                      :key="u.id"
-                      class="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-xs text-gray-800 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-zinc-800/60"
-                      @click="togglePick(u.id)"
-                    >
-                      <input
-                        type="checkbox"
-                        class="accent-[#FEBF01] pointer-events-none"
-                        :checked="pickerSelected.has(u.id)"
-                      />
-                      <span class="min-w-0 flex-1">
-                        <span class="block truncate">{{ u.label }}</span>
-                        <span v-if="u.email" class="block truncate text-[10px] text-gray-400">{{ u.email }}</span>
-                      </span>
-                    </li>
-                    <li v-if="!filteredPicker.length" class="px-3 py-4 text-center text-xs text-gray-400">—</li>
-                  </ul>
+                  <div class="max-h-56 overflow-y-auto">
+                    <table class="w-full text-left text-xs">
+                      <thead
+                        class="sticky top-0 bg-gray-50 text-[10px] uppercase tracking-wider text-gray-400 dark:bg-zinc-900"
+                      >
+                        <tr>
+                          <th class="w-8 px-3 py-2"></th>
+                          <th class="px-2 py-2">{{ t('taifa.admin.campaigns.col.recipient') }}</th>
+                          <th class="px-3 py-2">{{ t('taifa.admin.campaigns.col.payment') }}</th>
+                          <th class="w-20 px-3 py-2"></th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                        <tr
+                          v-for="u in filteredPicker"
+                          :key="u.id"
+                          :class="
+                            inCampaign(u.id)
+                              ? 'opacity-70'
+                              : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800/60'
+                          "
+                          @click="!inCampaign(u.id) && togglePick(u.id)"
+                        >
+                          <td class="px-3 py-2">
+                            <input
+                              type="checkbox"
+                              class="accent-[#FEBF01] pointer-events-none"
+                              :checked="pickerSelected.has(u.id)"
+                              :disabled="!!inCampaign(u.id)"
+                            />
+                          </td>
+                          <td class="px-2 py-2 text-gray-800 dark:text-gray-200">
+                            <span class="block truncate">{{ u.label }}</span>
+                            <span v-if="u.email" class="block truncate text-[10px] text-gray-400">{{ u.email }}</span>
+                          </td>
+                          <td class="px-3 py-2">
+                            <span
+                              class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                              :class="payBadge(u.paymentStatus)"
+                              >{{
+                                t(
+                                  `taifa.admin.campaigns.payFilter.${u.paymentStatus === 'n/a' ? 'na' : u.paymentStatus}`,
+                                )
+                              }}</span
+                            >
+                          </td>
+                          <td class="px-3 py-2">
+                            <span
+                              v-if="inCampaign(u.id)"
+                              class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                              :class="statusBadge(inCampaign(u.id)!.status)"
+                              >{{ t(`taifa.admin.campaigns.status.${inCampaign(u.id)!.status}`) }}</span
+                            >
+                          </td>
+                        </tr>
+                        <tr v-if="!filteredPicker.length">
+                          <td colspan="4" class="px-3 py-4 text-center text-gray-400">—</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </template>
               <label class="mb-1.5 mt-5 block text-xs font-bold uppercase tracking-wider text-gray-400">
@@ -699,35 +756,63 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                     t('taifa.admin.campaigns.selectAll', { n: selectableFiltered.length })
                   }}</span>
                 </div>
-                <ul class="max-h-56 divide-y divide-gray-100 overflow-y-auto dark:divide-zinc-800">
-                  <li
-                    v-for="u in filteredPicker"
-                    :key="u.id"
-                    class="flex items-center gap-2.5 px-3 py-2 text-xs text-gray-800 dark:text-gray-200"
-                    :class="
-                      inCampaign(u.id) ? 'opacity-70' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800/60'
-                    "
-                    @click="!inCampaign(u.id) && togglePick(u.id)"
-                  >
-                    <input
-                      type="checkbox"
-                      class="accent-[#FEBF01] pointer-events-none"
-                      :checked="pickerSelected.has(u.id)"
-                      :disabled="!!inCampaign(u.id)"
-                    />
-                    <span class="min-w-0 flex-1">
-                      <span class="block truncate">{{ u.label }}</span>
-                      <span v-if="u.email" class="block truncate text-[10px] text-gray-400">{{ u.email }}</span>
-                    </span>
-                    <span
-                      v-if="inCampaign(u.id)"
-                      class="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                      :class="statusBadge(inCampaign(u.id)!.status)"
-                      >{{ t(`taifa.admin.campaigns.status.${inCampaign(u.id)!.status}`) }}</span
+                <div class="max-h-56 overflow-y-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead
+                      class="sticky top-0 bg-gray-50 text-[10px] uppercase tracking-wider text-gray-400 dark:bg-zinc-900"
                     >
-                  </li>
-                  <li v-if="!filteredPicker.length" class="px-3 py-4 text-center text-xs text-gray-400">—</li>
-                </ul>
+                      <tr>
+                        <th class="w-8 px-3 py-2"></th>
+                        <th class="px-2 py-2">{{ t('taifa.admin.campaigns.col.recipient') }}</th>
+                        <th class="px-3 py-2">{{ t('taifa.admin.campaigns.col.payment') }}</th>
+                        <th class="w-20 px-3 py-2"></th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                      <tr
+                        v-for="u in filteredPicker"
+                        :key="u.id"
+                        :class="
+                          inCampaign(u.id) ? 'opacity-70' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800/60'
+                        "
+                        @click="!inCampaign(u.id) && togglePick(u.id)"
+                      >
+                        <td class="px-3 py-2">
+                          <input
+                            type="checkbox"
+                            class="accent-[#FEBF01] pointer-events-none"
+                            :checked="pickerSelected.has(u.id)"
+                            :disabled="!!inCampaign(u.id)"
+                          />
+                        </td>
+                        <td class="px-2 py-2 text-gray-800 dark:text-gray-200">
+                          <span class="block truncate">{{ u.label }}</span>
+                          <span v-if="u.email" class="block truncate text-[10px] text-gray-400">{{ u.email }}</span>
+                        </td>
+                        <td class="px-3 py-2">
+                          <span
+                            class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                            :class="payBadge(u.paymentStatus)"
+                            >{{
+                              t(`taifa.admin.campaigns.payFilter.${u.paymentStatus === 'n/a' ? 'na' : u.paymentStatus}`)
+                            }}</span
+                          >
+                        </td>
+                        <td class="px-3 py-2">
+                          <span
+                            v-if="inCampaign(u.id)"
+                            class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                            :class="statusBadge(inCampaign(u.id)!.status)"
+                            >{{ t(`taifa.admin.campaigns.status.${inCampaign(u.id)!.status}`) }}</span
+                          >
+                        </td>
+                      </tr>
+                      <tr v-if="!filteredPicker.length">
+                        <td colspan="4" class="px-3 py-4 text-center text-gray-400">—</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
                 <div class="flex justify-end gap-2 border-t border-gray-200 px-3 py-2 dark:border-zinc-700">
                   <button
                     type="button"
