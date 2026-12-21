@@ -792,7 +792,17 @@
         "remove": "Remove",
         "removeFailed": "Could not remove the recipient.",
         "addSelected": "Add {n} selected",
+        "selectAll": "Select all ({n})",
         "recipientsOptional": "Recipients (optional — {n} selected)",
+        "payFilter": {
+          "all": "All payments",
+          "paid": "Paid",
+          "pending": "Pending",
+          "processing": "Processing",
+          "underpaid": "Underpaid",
+          "failed": "Failed",
+          "na": "No payment"
+        },
         "addFailed": "Could not add recipients.",
         "status": {
           "pending": "Pending",

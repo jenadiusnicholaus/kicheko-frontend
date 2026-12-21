@@ -36,6 +36,7 @@ type ApplicationRow = {
   status?: string
   university?: string
   university_badge?: string
+  payment_status?: string
 }
 
 const appToUser = (app: ApplicationRow): User => ({
@@ -121,4 +122,30 @@ export const removeUser = async (user: User): Promise<never> => {
 export const uploadAvatar = async (body: FormData): Promise<never> => {
   void body
   return crudUnsupported()
+}
+
+export type UserPoolEntry = { id: string; label: string; paymentStatus: string }
+
+/** All applicant accounts (one per user) with their application's payment
+ * status — the recipient pool for email campaigns. */
+export const getUserPool = async (): Promise<UserPoolEntry[]> => {
+  const raw = await fetchAllApplications()
+  const seen = new Set<string>()
+  const pool: UserPoolEntry[] = []
+  for (const app of raw) {
+    const key = app.user_id || app.username || app.email || app.id
+    if (seen.has(key)) continue
+    seen.add(key)
+    pool.push({
+      id: String(app.user_id || app.id),
+      label:
+        app.display_name?.trim() ||
+        [app.first_name, app.last_name].filter(Boolean).join(' ').trim() ||
+        app.username ||
+        app.email ||
+        '',
+      paymentStatus: app.payment_status || 'n/a',
+    })
+  }
+  return pool
 }

@@ -684,7 +684,17 @@
         "remove": "Ondoa",
         "removeFailed": "Mpokeaji hakuweza kuondolewa.",
         "addSelected": "Ongeza {n} waliochaguliwa",
+        "selectAll": "Chagua zote ({n})",
         "recipientsOptional": "Wapokeaji (hiari — {n} wamechaguliwa)",
+        "payFilter": {
+          "all": "Malipo yote",
+          "paid": "Amelipa",
+          "pending": "Hajalipa",
+          "processing": "Inachakatwa",
+          "underpaid": "Amelipa kidogo",
+          "failed": "Imeshindwa",
+          "na": "Hakuna malipo"
+        },
         "addFailed": "Wapokeaji hawakuweza kuongezwa.",
         "status": {
           "pending": "Inasubiri",
