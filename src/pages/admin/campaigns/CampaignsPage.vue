@@ -249,7 +249,7 @@ const filteredPicker = computed(() => {
   return poolUsers.value.filter(
     (u) =>
       (paymentFilter.value === 'all' || u.paymentStatus === paymentFilter.value) &&
-      (!q || u.label.toLowerCase().includes(q)),
+      (!q || u.label.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)),
   )
 })
 
@@ -266,6 +266,17 @@ const toggleSelectAll = () => {
   } else {
     selectableFiltered.value.forEach((u) => next.add(u.id))
   }
+  pickerSelected.value = next
+}
+
+const selectedPoolUsers = computed(() => {
+  const byId = new Map(poolUsers.value.map((u) => [u.id, u]))
+  return [...pickerSelected.value].map((id) => byId.get(id)).filter((u): u is UserPoolEntry => !!u)
+})
+
+const removePick = (id: string) => {
+  const next = new Set(pickerSelected.value)
+  next.delete(id)
   pickerSelected.value = next
 }
 
@@ -479,6 +490,23 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                 <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-400">
                   {{ t('taifa.admin.campaigns.recipientsOptional', { n: pickerSelected.size }) }}
                 </label>
+                <div v-if="pickerSelected.size" class="mb-2 flex flex-wrap gap-1.5">
+                  <span
+                    v-for="u in selectedPoolUsers"
+                    :key="u.id"
+                    class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700 dark:bg-zinc-800 dark:text-gray-300"
+                  >
+                    {{ u.label }}<template v-if="u.email"> · {{ u.email }}</template>
+                    <button
+                      type="button"
+                      class="leading-none text-gray-400 hover:text-red-500"
+                      :aria-label="t('taifa.admin.campaigns.remove')"
+                      @click.stop="removePick(u.id)"
+                    >
+                      <span class="material-icons text-xs">close</span>
+                    </button>
+                  </span>
+                </div>
                 <div class="overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-700">
                   <div class="flex gap-2 border-b border-gray-200 p-2 dark:border-zinc-700">
                     <input
@@ -522,7 +550,10 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                         class="accent-[#FEBF01] pointer-events-none"
                         :checked="pickerSelected.has(u.id)"
                       />
-                      <span class="flex-1 truncate">{{ u.label }}</span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block truncate">{{ u.label }}</span>
+                        <span v-if="u.email" class="block truncate text-[10px] text-gray-400">{{ u.email }}</span>
+                      </span>
                     </li>
                     <li v-if="!filteredPicker.length" class="px-3 py-4 text-center text-xs text-gray-400">—</li>
                   </ul>
@@ -621,6 +652,23 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                 <span class="material-icons text-sm">{{ pickerOpen ? 'expand_less' : 'person_add' }}</span>
                 {{ t('taifa.misc.users.campaign.addRecipients') }}
               </button>
+              <div v-if="pickerSelected.size" class="mt-2 flex flex-wrap gap-1.5">
+                <span
+                  v-for="u in selectedPoolUsers"
+                  :key="u.id"
+                  class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700 dark:bg-zinc-800 dark:text-gray-300"
+                >
+                  {{ u.label }}<template v-if="u.email"> · {{ u.email }}</template>
+                  <button
+                    type="button"
+                    class="leading-none text-gray-400 hover:text-red-500"
+                    :aria-label="t('taifa.admin.campaigns.remove')"
+                    @click.stop="removePick(u.id)"
+                  >
+                    <span class="material-icons text-xs">close</span>
+                  </button>
+                </span>
+              </div>
               <div
                 v-if="pickerOpen"
                 class="mt-3 overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-700"
@@ -667,7 +715,10 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                       :checked="pickerSelected.has(u.id)"
                       :disabled="!!inCampaign(u.id)"
                     />
-                    <span class="flex-1 truncate">{{ u.label }}</span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate">{{ u.label }}</span>
+                      <span v-if="u.email" class="block truncate text-[10px] text-gray-400">{{ u.email }}</span>
+                    </span>
                     <span
                       v-if="inCampaign(u.id)"
                       class="rounded-full px-2 py-0.5 text-[10px] font-bold"

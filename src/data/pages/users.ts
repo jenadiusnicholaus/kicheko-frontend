@@ -124,7 +124,7 @@ export const uploadAvatar = async (body: FormData): Promise<never> => {
   return crudUnsupported()
 }
 
-export type UserPoolEntry = { id: string; label: string; paymentStatus: string }
+export type UserPoolEntry = { id: string; label: string; email: string; paymentStatus: string }
 
 /** All applicant accounts (one per user) with their application's payment
  * status — the recipient pool for email campaigns. */
@@ -144,6 +144,7 @@ export const getUserPool = async (): Promise<UserPoolEntry[]> => {
         app.username ||
         app.email ||
         '',
+      email: app.email || (app.username?.includes('@') ? app.username : ''),
       paymentStatus: app.payment_status || 'n/a',
     })
   }
