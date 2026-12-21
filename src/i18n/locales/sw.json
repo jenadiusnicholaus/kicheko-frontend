@@ -681,6 +681,8 @@
         "loadFailed": "Kampeni hazikuweza kupakiwa.",
         "noEmail": "hakuna barua pepe kwenye akaunti",
         "noRecipients": "Bado hakuna wapokeaji — ongeza kutoka Watumiaji au Maombi.",
+        "remove": "Ondoa",
+        "removeFailed": "Mpokeaji hakuweza kuondolewa.",
         "status": {
           "pending": "Inasubiri",
           "sent": "Imetumwa",

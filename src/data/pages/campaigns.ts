@@ -96,6 +96,10 @@ export const addCampaignRecipients = async (
   return { added: data?.added || 0, already_in_campaign: data?.already_in_campaign || 0 }
 }
 
+export const removeCampaignRecipient = async (campaignId: string, recipientId: number): Promise<void> => {
+  await http.delete(`/campaigns/${campaignId}/recipients/${recipientId}/`)
+}
+
 export const sendCampaignNow = async (id: string): Promise<{ sent: number; failed: string[]; detail?: string }> => {
   const { data } = await http.post(`/campaigns/${id}/send/`)
   return { sent: data?.sent || 0, failed: data?.failed || [], detail: data?.detail }

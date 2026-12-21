@@ -25,6 +25,7 @@ import {
   deleteCampaign,
   EmailCampaign,
   listCampaigns,
+  removeCampaignRecipient,
   sendCampaignNow,
   updateCampaign,
 } from '../../../data/pages/campaigns'
@@ -204,6 +205,27 @@ const removeCampaign = async (c: EmailCampaign) => {
 }
 
 const pendingCount = (c: EmailCampaign) => c.counts.pending + c.counts.failed
+
+const removingRecipient = ref<number | null>(null)
+const removeRecipient = async (r: { id: number; status: string }) => {
+  if (!activeCampaign.value) return
+  removingRecipient.value = r.id
+  try {
+    await removeCampaignRecipient(activeCampaign.value.id, r.id)
+    const c = activeCampaign.value
+    c.recipients = c.recipients.filter((x) => x.id !== r.id)
+    c.counts[r.status as 'pending' | 'sent' | 'failed' | 'skipped'] -= 1
+    c.counts.total -= 1
+    const inList = campaigns.value.find((x) => x.id === c.id)
+    if (inList) {
+      inList.counts = { ...c.counts }
+    }
+  } catch {
+    notify({ message: t('taifa.admin.campaigns.removeFailed'), color: 'danger' })
+  } finally {
+    removingRecipient.value = null
+  }
+}
 </script>
 
 <template>
@@ -442,6 +464,7 @@ const pendingCount = (c: EmailCampaign) => c.counts.pending + c.counts.failed
                     <th class="px-5 py-3">{{ t('taifa.admin.campaigns.col.recipient') }}</th>
                     <th class="px-3 py-3">{{ t('taifa.admin.campaigns.col.status') }}</th>
                     <th class="px-5 py-3">{{ t('taifa.admin.campaigns.col.sentAt') }}</th>
+                    <th class="w-10 px-2 py-3"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
@@ -463,6 +486,19 @@ const pendingCount = (c: EmailCampaign) => c.counts.pending + c.counts.failed
                       >
                     </td>
                     <td class="px-5 py-3 text-gray-500 dark:text-gray-400">{{ fmtDate(r.sent_at || '') }}</td>
+                    <td class="px-2 py-3">
+                      <button
+                        type="button"
+                        class="flex h-7 w-7 items-center justify-center rounded-lg text-gray-300 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-40 dark:hover:bg-red-950/40"
+                        :disabled="removingRecipient === r.id"
+                        :aria-label="t('taifa.admin.campaigns.remove')"
+                        :title="t('taifa.admin.campaigns.remove')"
+                        @click="removeRecipient(r)"
+                      >
+                        <span v-if="removingRecipient === r.id" class="material-icons animate-spin text-sm">sync</span>
+                        <span v-else class="material-icons text-sm">person_remove</span>
+                      </button>
+                    </td>
                   </tr>
                   <tr v-if="!activeCampaign.recipients.length">
                     <td colspan="3" class="px-5 py-10 text-center text-gray-400">
