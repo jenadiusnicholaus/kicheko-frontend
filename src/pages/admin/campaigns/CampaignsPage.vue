@@ -16,6 +16,8 @@ import {
   Heading,
   BlockQuote,
   Undo,
+  SourceEditing,
+  GeneralHtmlSupport,
 } from 'ckeditor5'
 import 'ckeditor5/ckeditor5.css'
 import {
@@ -43,7 +45,21 @@ const saving = ref(false)
 
 const editorConfig = {
   licenseKey: 'GPL',
-  plugins: [Essentials, Paragraph, Bold, Italic, Underline, Strikethrough, Link, List, Heading, BlockQuote, Undo],
+  plugins: [
+    Essentials,
+    Paragraph,
+    Bold,
+    Italic,
+    Underline,
+    Strikethrough,
+    Link,
+    List,
+    Heading,
+    BlockQuote,
+    Undo,
+    SourceEditing,
+    GeneralHtmlSupport,
+  ],
   toolbar: [
     'undo',
     'redo',
@@ -59,7 +75,14 @@ const editorConfig = {
     'bulletedList',
     'numberedList',
     'blockQuote',
+    '|',
+    'sourceEditing',
   ],
+  // Keep pasted HTML templates intact — CKEditor would otherwise strip
+  // tags/attributes it doesn't know (tables, inline styles, classes).
+  htmlSupport: {
+    allow: [{ name: /.*/, attributes: true, classes: true, styles: true } as never],
+  },
 }
 
 // ---- Recipients drawer ----
