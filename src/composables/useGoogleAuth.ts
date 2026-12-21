@@ -48,7 +48,15 @@ export const useGoogleAuth = (onSignedIn?: () => void | Promise<void>) => {
     if (!credential || isGoogleLoading.value) return
     isGoogleLoading.value = true
     try {
-      await store.googleLogin(credential)
+      try {
+        await store.googleLogin(credential)
+      } catch (e) {
+        // A request that never reached the API (timeout, cold backend,
+        // blip) surfaces as a generic "something went wrong" — retry once
+        // before reporting it. Real 4xx/5xx responses are not retried.
+        if (isApiError(e) && e.status) throw e
+        await store.googleLogin(credential)
+      }
       toast({ message: t('auth.google.welcomeToast'), color: 'success' })
       await (onSignedIn ? onSignedIn() : push(postAuthTarget.value))
     } catch (e) {
@@ -67,18 +75,23 @@ export const useGoogleAuth = (onSignedIn?: () => void | Promise<void>) => {
       toast({ message: t('auth.google.failed'), color: 'danger' })
       return
     }
-    window.google.accounts.id.initialize({
-      client_id: CLIENT_ID,
-      callback: ({ credential }: { credential?: string }) => onCredential(credential),
-    })
-    const dark = document.documentElement.classList.contains('dark')
-    window.google.accounts.id.renderButton(el, {
-      theme: dark ? 'filled_black' : 'outline',
-      size: 'large',
-      width: Math.min(el.clientWidth || 320, 360),
-      text: 'continue_with',
-      shape: 'pill',
-    })
+    try {
+      window.google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: ({ credential }: { credential?: string }) => onCredential(credential),
+        itp_support: true,
+      })
+      const dark = document.documentElement.classList.contains('dark')
+      window.google.accounts.id.renderButton(el, {
+        theme: dark ? 'filled_black' : 'outline',
+        size: 'large',
+        width: Math.min(el.clientWidth || 320, 360),
+        text: 'continue_with',
+        shape: 'pill',
+      })
+    } catch {
+      toast({ message: t('auth.google.failed'), color: 'danger' })
+    }
   }
 
   return { googleEnabled, isGoogleLoading, renderGoogleButton }
