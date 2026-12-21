@@ -1,0 +1,509 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useToast } from 'vuestic-ui'
+import { Ckeditor } from '@ckeditor/ckeditor5-vue'
+import {
+  ClassicEditor,
+  Essentials,
+  Paragraph,
+  Bold,
+  Italic,
+  Underline,
+  Strikethrough,
+  Link,
+  List,
+  Heading,
+  BlockQuote,
+  Undo,
+} from 'ckeditor5'
+import 'ckeditor5/ckeditor5.css'
+import {
+  createCampaign,
+  deleteCampaign,
+  EmailCampaign,
+  listCampaigns,
+  sendCampaignNow,
+  updateCampaign,
+} from '../../../data/pages/campaigns'
+
+const { t } = useI18n()
+const { init: notify } = useToast()
+
+const campaigns = ref<EmailCampaign[]>([])
+const loading = ref(true)
+
+// ---- Create / edit drawer ----
+const editorOpen = ref(false)
+const editingId = ref<string | null>(null)
+const formName = ref('')
+const formSubject = ref('')
+const formBody = ref('')
+const saving = ref(false)
+
+const editorConfig = {
+  licenseKey: 'GPL',
+  plugins: [Essentials, Paragraph, Bold, Italic, Underline, Strikethrough, Link, List, Heading, BlockQuote, Undo],
+  toolbar: [
+    'undo',
+    'redo',
+    '|',
+    'heading',
+    '|',
+    'bold',
+    'italic',
+    'underline',
+    'strikethrough',
+    'link',
+    '|',
+    'bulletedList',
+    'numberedList',
+    'blockQuote',
+  ],
+}
+
+// ---- Recipients drawer ----
+const recipientsOpen = ref(false)
+const activeCampaign = ref<EmailCampaign | null>(null)
+const sending = ref(false)
+
+// ---- Delete ----
+const deleting = ref<string | null>(null)
+
+const statusBadge = (status: string) =>
+  ({
+    sent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+    pending: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+    failed: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300',
+    skipped: 'bg-gray-100 text-gray-500 dark:bg-zinc-800 dark:text-gray-400',
+  })[status] || 'bg-gray-100 text-gray-500'
+
+const fmtDate = (iso: string) => (iso ? new Date(iso).toLocaleString() : '—')
+
+const load = async () => {
+  loading.value = true
+  try {
+    campaigns.value = await listCampaigns()
+  } catch {
+    notify({ message: t('taifa.admin.campaigns.loadFailed'), color: 'danger' })
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(load)
+
+const openCreate = () => {
+  editingId.value = null
+  formName.value = ''
+  formSubject.value = ''
+  formBody.value = ''
+  editorOpen.value = true
+}
+
+const openEdit = (c: EmailCampaign) => {
+  editingId.value = c.id
+  formName.value = c.name
+  formSubject.value = c.subject
+  formBody.value = c.body
+  editorOpen.value = true
+}
+
+const saveCampaign = async () => {
+  saving.value = true
+  try {
+    const payload = { name: formName.value.trim(), subject: formSubject.value.trim(), body: formBody.value }
+    if (editingId.value) {
+      await updateCampaign(editingId.value, payload)
+    } else {
+      await createCampaign(payload)
+    }
+    notify({
+      message: t(editingId.value ? 'taifa.admin.campaigns.updated' : 'taifa.admin.campaigns.created'),
+      color: 'success',
+    })
+    editorOpen.value = false
+    await load()
+  } catch (e: any) {
+    notify({
+      message: e?.response?.data?.detail || t('taifa.admin.campaigns.saveFailed'),
+      color: 'danger',
+    })
+  } finally {
+    saving.value = false
+  }
+}
+
+const openRecipients = (c: EmailCampaign) => {
+  activeCampaign.value = c
+  recipientsOpen.value = true
+}
+
+const refreshActive = async () => {
+  await load()
+  if (activeCampaign.value) {
+    activeCampaign.value = campaigns.value.find((c) => c.id === activeCampaign.value!.id) || null
+  }
+}
+
+const sendNow = async (c: EmailCampaign) => {
+  sending.value = true
+  try {
+    const result = await sendCampaignNow(c.id)
+    notify({
+      message:
+        result.detail && !result.sent && !result.failed.length
+          ? result.detail
+          : t('taifa.admin.campaigns.sentMsg', { sent: result.sent, failed: result.failed.length }),
+      color: result.failed.length ? 'warning' : 'success',
+    })
+    await refreshActive()
+  } catch (e: any) {
+    notify({ message: e?.response?.data?.detail || t('taifa.admin.campaigns.sendFailed'), color: 'danger' })
+  } finally {
+    sending.value = false
+  }
+}
+
+const removeCampaign = async (c: EmailCampaign) => {
+  if (!window.confirm(t('taifa.admin.campaigns.deleteConfirm', { name: c.name }))) return
+  deleting.value = c.id
+  try {
+    await deleteCampaign(c.id)
+    notify({ message: t('taifa.admin.campaigns.deleted'), color: 'success' })
+    if (activeCampaign.value?.id === c.id) recipientsOpen.value = false
+    await load()
+  } catch {
+    notify({ message: t('taifa.admin.campaigns.deleteFailed'), color: 'danger' })
+  } finally {
+    deleting.value = null
+  }
+}
+
+const pendingCount = (c: EmailCampaign) => c.counts.pending + c.counts.failed
+</script>
+
+<template>
+  <div class="space-y-6">
+    <!-- Header -->
+    <div
+      class="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-[#18181b] sm:p-6"
+    >
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3.5">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEBF01] text-gray-950 shadow-md"
+          >
+            <span class="material-icons text-2xl">campaign</span>
+          </div>
+          <div>
+            <h1 class="text-xl font-black tracking-tight text-gray-900 dark:text-white sm:text-2xl">
+              {{ t('taifa.admin.campaigns.title') }}
+            </h1>
+            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+              {{ t('taifa.admin.campaigns.subtitle') }}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FEBF01] px-5 py-2.5 text-xs font-black text-gray-950 shadow-sm transition-colors hover:bg-[#E5AC00]"
+          @click="openCreate"
+        >
+          <span class="material-icons text-base">add</span>
+          {{ t('taifa.admin.campaigns.new') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading / empty -->
+    <div v-if="loading && !campaigns.length" class="py-16 text-center text-gray-400">
+      <span class="material-icons animate-spin text-3xl">sync</span>
+    </div>
+    <div
+      v-else-if="!campaigns.length"
+      class="rounded-3xl border border-dashed border-gray-300 bg-white py-16 text-center text-gray-500 dark:border-zinc-700 dark:bg-[#18181b] dark:text-gray-400"
+    >
+      <span class="material-icons mb-2 text-4xl">campaign</span>
+      <p class="text-sm font-semibold">{{ t('taifa.admin.campaigns.empty') }}</p>
+    </div>
+
+    <!-- Campaign cards -->
+    <article
+      v-for="c in campaigns"
+      :key="c.id"
+      class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-[#18181b]"
+    >
+      <div class="flex flex-col gap-4 p-5 sm:p-6">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div class="min-w-0">
+            <h2 class="truncate text-base font-black text-gray-900 dark:text-white">{{ c.name }}</h2>
+            <p class="mt-0.5 truncate text-sm text-gray-600 dark:text-gray-300">{{ c.subject }}</p>
+            <p class="mt-1 text-xs text-gray-400">
+              {{ fmtDate(c.created_at) }}<template v-if="c.created_by_name"> · {{ c.created_by_name }}</template>
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+            <span
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"
+              :class="statusBadge('sent')"
+              >{{ t('taifa.admin.campaigns.status.sent') }}: {{ c.counts.sent }}</span
+            >
+            <span
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"
+              :class="statusBadge('pending')"
+              >{{ t('taifa.admin.campaigns.status.pending') }}: {{ pendingCount(c) }}</span
+            >
+            <span
+              v-if="c.counts.skipped"
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"
+              :class="statusBadge('skipped')"
+              >{{ t('taifa.admin.campaigns.status.skipped') }}: {{ c.counts.skipped }}</span
+            >
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 dark:border-zinc-800">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:border-zinc-700 dark:text-gray-300 dark:hover:bg-zinc-800"
+            @click="openRecipients(c)"
+          >
+            <span class="material-icons text-sm">group</span>
+            {{ t('taifa.admin.campaigns.recipients', { n: c.counts.total }) }}
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-[#FEBF01] px-4 py-2 text-xs font-black text-gray-950 shadow-sm transition-colors hover:bg-[#E5AC00] disabled:opacity-50"
+            :disabled="sending || !pendingCount(c)"
+            @click="sendNow(c)"
+          >
+            <span class="material-icons text-sm">send</span>
+            {{ t('taifa.admin.campaigns.sendPending', { n: pendingCount(c) }) }}
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:border-zinc-700 dark:text-gray-300 dark:hover:bg-zinc-800"
+            @click="openEdit(c)"
+          >
+            <span class="material-icons text-sm">edit</span>
+            {{ t('taifa.admin.campaigns.edit') }}
+          </button>
+          <button
+            type="button"
+            class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-4 py-2 text-xs font-bold text-red-600 transition-colors hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40 disabled:opacity-50"
+            :disabled="deleting === c.id"
+            @click="removeCampaign(c)"
+          >
+            <span class="material-icons text-sm">delete</span>
+            {{ t('taifa.admin.campaigns.delete') }}
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Create / edit drawer -->
+    <Teleport to="body">
+      <Transition name="campaign-drawer">
+        <div v-if="editorOpen" class="fixed inset-0 z-[100]">
+          <div class="absolute inset-0 bg-black/40" @click="editorOpen = false"></div>
+          <aside
+            class="campaign-panel absolute right-0 top-0 flex h-full w-full flex-col bg-white shadow-2xl dark:bg-[#18181b] sm:max-w-3xl lg:max-w-4xl"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-zinc-800">
+              <h1 class="text-base font-black text-gray-900 dark:text-white">
+                {{ t(editingId ? 'taifa.admin.campaigns.editTitle' : 'taifa.admin.campaigns.newTitle') }}
+              </h1>
+              <button
+                type="button"
+                class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 dark:hover:bg-zinc-800"
+                :aria-label="t('vuestic.cancel')"
+                @click="editorOpen = false"
+              >
+                <span class="material-icons text-lg">close</span>
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-5 py-4">
+              <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-400">
+                {{ t('taifa.admin.campaigns.nameLabel') }}
+              </label>
+              <input
+                v-model="formName"
+                type="text"
+                maxlength="160"
+                :placeholder="t('taifa.admin.campaigns.namePlaceholder')"
+                class="mb-4 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-white"
+              />
+
+              <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-400">
+                {{ t('taifa.admin.campaigns.subjectLabel') }}
+              </label>
+              <input
+                v-model="formSubject"
+                type="text"
+                maxlength="200"
+                :placeholder="t('taifa.misc.users.campaign.subjectPlaceholder')"
+                class="mb-4 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-white"
+              />
+
+              <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-400">
+                {{ t('taifa.misc.users.campaign.message') }}
+              </label>
+              <div class="campaign-editor mb-3">
+                <Ckeditor v-model="formBody" :editor="ClassicEditor" :config="editorConfig" />
+              </div>
+              <p class="text-xs text-gray-400">{{ t('taifa.misc.users.campaign.nameHint') }}</p>
+            </div>
+
+            <div class="flex justify-end gap-2 border-t border-gray-200 px-5 py-4 dark:border-zinc-800">
+              <button
+                type="button"
+                class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-zinc-700 dark:text-gray-400 dark:hover:bg-zinc-800"
+                :disabled="saving"
+                @click="editorOpen = false"
+              >
+                {{ t('vuestic.cancel') }}
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-xl bg-[#FEBF01] px-5 py-2.5 text-sm font-black text-gray-950 shadow-sm transition-colors hover:bg-[#E5AC00] disabled:opacity-50"
+                :disabled="saving || !formName.trim() || !formSubject.trim() || !formBody.trim()"
+                @click="saveCampaign"
+              >
+                <span v-if="saving" class="material-icons animate-spin text-sm">sync</span>
+                <span v-else class="material-icons text-sm">save</span>
+                {{ t(editingId ? 'taifa.admin.campaigns.save' : 'taifa.admin.campaigns.create') }}
+              </button>
+            </div>
+          </aside>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <!-- Recipients drawer -->
+    <Teleport to="body">
+      <Transition name="campaign-drawer">
+        <div v-if="recipientsOpen && activeCampaign" class="fixed inset-0 z-[100]">
+          <div class="absolute inset-0 bg-black/40" @click="recipientsOpen = false"></div>
+          <aside
+            class="campaign-panel absolute right-0 top-0 flex h-full w-full flex-col bg-white shadow-2xl dark:bg-[#18181b] sm:max-w-2xl"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-zinc-800">
+              <div class="min-w-0">
+                <h1 class="truncate text-base font-black text-gray-900 dark:text-white">
+                  {{ activeCampaign.name }}
+                </h1>
+                <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ activeCampaign.subject }}</p>
+              </div>
+              <button
+                type="button"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 dark:hover:bg-zinc-800"
+                :aria-label="t('vuestic.cancel')"
+                @click="recipientsOpen = false"
+              >
+                <span class="material-icons text-lg">close</span>
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto">
+              <table class="w-full text-left text-xs">
+                <thead
+                  class="sticky top-0 bg-gray-50 text-[11px] uppercase tracking-wider text-gray-400 dark:bg-zinc-900"
+                >
+                  <tr>
+                    <th class="px-5 py-3">{{ t('taifa.admin.campaigns.col.recipient') }}</th>
+                    <th class="px-3 py-3">{{ t('taifa.admin.campaigns.col.status') }}</th>
+                    <th class="px-5 py-3">{{ t('taifa.admin.campaigns.col.sentAt') }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                  <tr v-for="r in activeCampaign.recipients" :key="r.id" class="align-top">
+                    <td class="px-5 py-3">
+                      <p class="font-bold text-gray-800 dark:text-gray-200">{{ r.name || '—' }}</p>
+                      <p class="text-gray-500 dark:text-gray-400">
+                        {{ r.email || t('taifa.admin.campaigns.noEmail') }}
+                      </p>
+                      <p v-if="r.error" class="mt-0.5 max-w-[16rem] truncate text-red-500" :title="r.error">
+                        {{ r.error }}
+                      </p>
+                    </td>
+                    <td class="px-3 py-3">
+                      <span
+                        class="inline-block rounded-full px-2.5 py-1 text-[11px] font-bold"
+                        :class="statusBadge(r.status)"
+                        >{{ t(`taifa.admin.campaigns.status.${r.status}`) }}</span
+                      >
+                    </td>
+                    <td class="px-5 py-3 text-gray-500 dark:text-gray-400">{{ fmtDate(r.sent_at || '') }}</td>
+                  </tr>
+                  <tr v-if="!activeCampaign.recipients.length">
+                    <td colspan="3" class="px-5 py-10 text-center text-gray-400">
+                      {{ t('taifa.admin.campaigns.noRecipients') }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              class="flex items-center justify-between gap-2 border-t border-gray-200 px-5 py-4 dark:border-zinc-800"
+            >
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                {{
+                  t('taifa.misc.users.campaign.campaignStats', {
+                    sent: activeCampaign.counts.sent,
+                    pending: pendingCount(activeCampaign),
+                  })
+                }}
+              </p>
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-xl bg-[#FEBF01] px-5 py-2.5 text-sm font-black text-gray-950 shadow-sm transition-colors hover:bg-[#E5AC00] disabled:opacity-50"
+                :disabled="sending || !pendingCount(activeCampaign)"
+                @click="sendNow(activeCampaign)"
+              >
+                <span v-if="sending" class="material-icons animate-spin text-sm">sync</span>
+                <span v-else class="material-icons text-sm">send</span>
+                {{ t('taifa.admin.campaigns.sendPending', { n: pendingCount(activeCampaign) }) }}
+              </button>
+            </div>
+          </aside>
+        </div>
+      </Transition>
+    </Teleport>
+  </div>
+</template>
+
+<style>
+.campaign-drawer-enter-active,
+.campaign-drawer-leave-active {
+  transition: opacity 0.2s ease;
+}
+.campaign-drawer-enter-from,
+.campaign-drawer-leave-to {
+  opacity: 0;
+}
+.campaign-drawer-enter-active .campaign-panel {
+  transition: transform 0.25s ease;
+}
+.campaign-drawer-enter-from .campaign-panel,
+.campaign-drawer-leave-to .campaign-panel {
+  transform: translateX(100%);
+}
+
+.campaign-editor .ck-editor__editable {
+  min-height: 50vh;
+  font-size: 0.875rem;
+}
+.campaign-editor .ck.ck-editor__main > .ck-editor__editable {
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+.campaign-editor .ck.ck-toolbar {
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+</style>

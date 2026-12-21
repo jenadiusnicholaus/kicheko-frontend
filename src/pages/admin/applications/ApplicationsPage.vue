@@ -356,7 +356,7 @@
           @click="doShowCampaignModal = true"
         >
           <span class="material-icons text-sm">campaign</span>
-          {{ t('taifa.misc.users.campaign.sendNow') }}
+          {{ t('taifa.misc.users.campaign.addToCampaign') }}
         </button>
         <button
           type="button"
@@ -853,7 +853,7 @@
       v-model="doShowCampaignModal"
       :recipients="campaignRecipients"
       :pool="campaignPool"
-      @sent="selectedAppIds = []"
+      @added="onCampaignAdded"
     />
   </div>
 </template>
@@ -1016,6 +1016,11 @@ const validBatchTarget = computed(
     selectedAppIds.value.length > 0 &&
     (batchTarget.value === 'new' ? newBatchTitle.value.trim().length > 0 : typeof batchTarget.value === 'number'),
 )
+
+const onCampaignAdded = () => {
+  selectedAppIds.value = []
+  router.push({ name: 'admin-campaigns' })
+}
 
 // ── Email campaign ────────────────────────────────────────────
 const doShowCampaignModal = ref(false)

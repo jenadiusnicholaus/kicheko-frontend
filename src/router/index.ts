@@ -181,6 +181,11 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../pages/users/UsersPage.vue'),
       },
       {
+        name: 'admin-campaigns',
+        path: 'campaigns',
+        component: () => import('../pages/admin/campaigns/CampaignsPage.vue'),
+      },
+      {
         name: 'settings',
         path: 'settings',
         component: () => import('../pages/settings/Settings.vue'),

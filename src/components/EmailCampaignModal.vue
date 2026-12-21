@@ -2,23 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vuestic-ui'
-import { Ckeditor } from '@ckeditor/ckeditor5-vue'
-import {
-  ClassicEditor,
-  Essentials,
-  Paragraph,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  Link,
-  List,
-  Heading,
-  BlockQuote,
-  Undo,
-} from 'ckeditor5'
-import 'ckeditor5/ckeditor5.css'
-import { sendCampaign } from '../data/pages/users'
+import { addCampaignRecipients, EmailCampaign, listCampaigns } from '../data/pages/campaigns'
 
 export type CampaignRecipient = { id: string; label: string }
 
@@ -34,33 +18,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (event: 'update:modelValue', open: boolean): void
-  (event: 'sent'): void
+  (event: 'added', campaignId: string): void
 }>()
 
-const editorConfig = {
-  licenseKey: 'GPL',
-  plugins: [Essentials, Paragraph, Bold, Italic, Underline, Strikethrough, Link, List, Heading, BlockQuote, Undo],
-  toolbar: [
-    'undo',
-    'redo',
-    '|',
-    'heading',
-    '|',
-    'bold',
-    'italic',
-    'underline',
-    'strikethrough',
-    'link',
-    '|',
-    'bulletedList',
-    'numberedList',
-    'blockQuote',
-  ],
-}
-
-const subject = ref('')
-const message = ref('')
-const sending = ref(false)
+const campaigns = ref<EmailCampaign[]>([])
+const loadingCampaigns = ref(false)
+const campaignId = ref('')
+const adding = ref(false)
 
 // Internal selection — starts from `recipients`, extended via the picker.
 const selected = ref<CampaignRecipient[]>([])
@@ -75,15 +39,23 @@ const filteredPool = computed(() => {
   return pool.filter((r) => r.label.toLowerCase().includes(q))
 })
 
+const selectedCampaign = computed(() => campaigns.value.find((c) => c.id === campaignId.value))
+
 watch(
   () => props.modelValue,
-  (open) => {
-    if (open) {
-      subject.value = ''
-      message.value = ''
-      poolSearch.value = ''
-      showPicker.value = false
-      selected.value = [...props.recipients]
+  async (open) => {
+    if (!open) return
+    poolSearch.value = ''
+    showPicker.value = false
+    selected.value = [...props.recipients]
+    loadingCampaigns.value = true
+    try {
+      campaigns.value = await listCampaigns()
+      campaignId.value = campaignId.value || campaigns.value[0]?.id || ''
+    } catch {
+      notify({ message: t('taifa.admin.campaigns.loadFailed'), color: 'danger' })
+    } finally {
+      loadingCampaigns.value = false
     }
   },
 )
@@ -98,24 +70,22 @@ const toggleRecipient = (r: CampaignRecipient) => {
 
 const hide = () => emit('update:modelValue', false)
 
-const onSend = async () => {
-  sending.value = true
+const onAdd = async () => {
+  adding.value = true
   try {
-    const result = await sendCampaign(
+    const result = await addCampaignRecipients(
+      campaignId.value,
       selected.value.map((r) => r.id),
-      subject.value,
-      message.value,
     )
     notify({
-      message: t('taifa.misc.users.campaign.sent', {
-        sent: result.sent,
-        skipped: result.skipped.length,
-        failed: result.failed.length,
-        dup: result.duplicates,
+      message: t('taifa.misc.users.campaign.added', {
+        added: result.added,
+        already: result.already_in_campaign,
+        campaign: selectedCampaign.value?.name || '',
       }),
-      color: result.failed.length ? 'warning' : 'success',
+      color: 'success',
     })
-    emit('sent')
+    emit('added', campaignId.value)
     hide()
   } catch (e: any) {
     notify({
@@ -123,7 +93,7 @@ const onSend = async () => {
       color: 'danger',
     })
   } finally {
-    sending.value = false
+    adding.value = false
   }
 }
 </script>
@@ -136,13 +106,13 @@ const onSend = async () => {
 
         <!-- Side panel -->
         <aside
-          class="campaign-panel absolute right-0 top-0 h-full w-full sm:max-w-3xl lg:max-w-4xl bg-white dark:bg-[#18181b] shadow-2xl flex flex-col"
+          class="campaign-panel absolute right-0 top-0 h-full w-full sm:max-w-lg bg-white dark:bg-[#18181b] shadow-2xl flex flex-col"
           role="dialog"
           aria-modal="true"
         >
           <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-zinc-800">
             <h1 class="text-base font-black text-gray-900 dark:text-white">
-              {{ t('taifa.misc.users.campaign.title') }}
+              {{ t('taifa.misc.users.campaign.pickTitle') }}
             </h1>
             <button
               type="button"
@@ -155,6 +125,42 @@ const onSend = async () => {
           </div>
 
           <div class="flex-1 overflow-y-auto px-5 py-4">
+            <!-- Campaign picker -->
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+              {{ t('taifa.misc.users.campaign.pickCampaign') }}
+            </label>
+            <div v-if="loadingCampaigns" class="mb-4 flex items-center gap-2 text-xs text-gray-400">
+              <span class="material-icons animate-spin text-sm">sync</span>
+              {{ t('taifa.misc.common.loading') }}
+            </div>
+            <select
+              v-else-if="campaigns.length"
+              v-model="campaignId"
+              class="w-full mb-1.5 px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FEBF01]"
+            >
+              <option v-for="c in campaigns" :key="c.id" :value="c.id">{{ c.name }} — {{ c.subject }}</option>
+            </select>
+            <p v-else class="mb-1.5 text-xs text-gray-400 italic">
+              {{ t('taifa.misc.users.campaign.noneYet') }}
+            </p>
+            <RouterLink
+              v-if="!loadingCampaigns"
+              :to="{ name: 'admin-campaigns' }"
+              class="mb-4 inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline"
+              @click="hide"
+            >
+              <span class="material-icons text-sm">add</span>
+              {{ t('taifa.misc.users.campaign.newCampaign') }}
+            </RouterLink>
+            <p v-if="selectedCampaign" class="mb-4 text-xs text-gray-500 dark:text-gray-400">
+              {{
+                t('taifa.misc.users.campaign.campaignStats', {
+                  sent: selectedCampaign.counts.sent,
+                  pending: selectedCampaign.counts.pending + selectedCampaign.counts.failed,
+                })
+              }}
+            </p>
+
             <!-- Recipients -->
             <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
               {{ t('taifa.misc.users.campaign.recipients', { n: selected.length }) }}
@@ -213,35 +219,13 @@ const onSend = async () => {
                 <li v-if="!filteredPool.length" class="px-3 py-4 text-center text-xs text-gray-400">—</li>
               </ul>
             </div>
-
-            <!-- Subject -->
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-              {{ t('taifa.misc.users.campaign.subject') }}
-            </label>
-            <input
-              v-model="subject"
-              type="text"
-              :placeholder="t('taifa.misc.users.campaign.subjectPlaceholder')"
-              class="w-full mb-4 px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/50 dark:bg-zinc-800/60 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FEBF01]"
-            />
-
-            <!-- Message (rich text) -->
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-              {{ t('taifa.misc.users.campaign.message') }}
-            </label>
-            <div class="campaign-editor mb-3">
-              <Ckeditor v-model="message" :editor="ClassicEditor" :config="editorConfig" />
-            </div>
-            <p class="text-xs text-gray-400 mb-4">
-              {{ t('taifa.misc.users.campaign.nameHint') }}
-            </p>
           </div>
 
           <div class="flex gap-2 justify-end px-5 py-4 border-t border-gray-200 dark:border-zinc-800">
             <button
               type="button"
               class="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 text-sm font-bold text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
-              :disabled="sending"
+              :disabled="adding"
               @click="hide"
             >
               {{ t('vuestic.cancel') }}
@@ -249,12 +233,12 @@ const onSend = async () => {
             <button
               type="button"
               class="px-5 py-2.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 text-sm font-black inline-flex items-center gap-2 shadow-sm transition-colors disabled:opacity-50"
-              :disabled="sending || !subject.trim() || !message.trim() || !selected.length"
-              @click="onSend"
+              :disabled="adding || !campaignId || !selected.length"
+              @click="onAdd"
             >
-              <span v-if="sending" class="material-icons text-sm animate-spin">sync</span>
-              <span v-else class="material-icons text-sm">send</span>
-              {{ t('taifa.misc.users.campaign.sendNow') }}
+              <span v-if="adding" class="material-icons text-sm animate-spin">sync</span>
+              <span v-else class="material-icons text-sm">playlist_add</span>
+              {{ t('taifa.misc.users.campaign.addToCampaign') }}
             </button>
           </div>
         </aside>
@@ -278,17 +262,5 @@ const onSend = async () => {
 .campaign-drawer-enter-from .campaign-panel,
 .campaign-drawer-leave-to .campaign-panel {
   transform: translateX(100%);
-}
-
-/* CKEditor — blend with the app's form styling */
-.campaign-editor .ck-editor__editable {
-  min-height: 55vh;
-  font-size: 0.875rem;
-}
-.campaign-editor .ck.ck-editor__main > .ck-editor__editable {
-  border-radius: 0 0 0.75rem 0.75rem;
-}
-.campaign-editor .ck.ck-toolbar {
-  border-radius: 0.75rem 0.75rem 0 0;
 }
 </style>

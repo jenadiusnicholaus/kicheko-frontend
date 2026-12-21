@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import UsersTable from './widgets/UsersTable.vue'
 import EditUserForm from './widgets/EditUserForm.vue'
 import { User } from './types'
@@ -11,6 +12,7 @@ import EmailCampaignModal, { type CampaignRecipient } from '../../components/Ema
 import { useUsersStore } from '../../stores/users'
 
 const { t } = useI18n()
+const router = useRouter()
 
 const doShowEditUserModal = ref(false)
 
@@ -91,6 +93,11 @@ const campaignPool = computed<CampaignRecipient[]>(() =>
 
 const { confirm } = useModal()
 
+const onCampaignAdded = () => {
+  selectedUsers.value = []
+  router.push({ name: 'admin-campaigns' })
+}
+
 const beforeEditFormModalClose = async (hide: () => unknown) => {
   if (editFormRef.value.isFormHasUnsavedChanges) {
     const agreed = await confirm({
@@ -127,7 +134,7 @@ const beforeEditFormModalClose = async (hide: () => unknown) => {
             :disabled="!selectedUsers.length"
             @click="doShowCampaignModal = true"
           >
-            {{ t('taifa.misc.users.campaign.send', { n: selectedUsers.length }) }}
+            {{ t('taifa.misc.users.campaign.add', { n: selectedUsers.length }) }}
           </VaButton>
           <VaButton @click="showAddUserModal">{{ t('taifa.misc.users.addUser') }}</VaButton>
         </div>
@@ -175,6 +182,6 @@ const beforeEditFormModalClose = async (hide: () => unknown) => {
     v-model="doShowCampaignModal"
     :recipients="campaignRecipients"
     :pool="campaignPool"
-    @sent="selectedUsers = []"
+    @added="onCampaignAdded"
   />
 </template>

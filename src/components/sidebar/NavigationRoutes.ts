@@ -89,6 +89,13 @@ export default {
       },
     },
     {
+      name: 'admin-campaigns',
+      displayName: 'taifa.admin.campaigns.nav',
+      meta: {
+        icon: 'campaign',
+      },
+    },
+    {
       name: 'users',
       displayName: 'wof.admin.nav.users',
       meta: {
