@@ -791,6 +791,8 @@
         "noRecipients": "No recipients yet — add some from Users or Applications.",
         "remove": "Remove",
         "removeFailed": "Could not remove the recipient.",
+        "addSelected": "Add {n} selected",
+        "addFailed": "Could not add recipients.",
         "status": {
           "pending": "Pending",
           "sent": "Sent",

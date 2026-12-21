@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vuestic-ui'
 import { Ckeditor } from '@ckeditor/ckeditor5-vue'
@@ -21,14 +21,17 @@ import {
 } from 'ckeditor5'
 import 'ckeditor5/ckeditor5.css'
 import {
+  addCampaignRecipients,
   createCampaign,
   deleteCampaign,
   EmailCampaign,
+  getCampaign,
   listCampaigns,
   removeCampaignRecipient,
   sendCampaignNow,
   updateCampaign,
 } from '../../../data/pages/campaigns'
+import { getUsers } from '../../../data/pages/users'
 
 const { t } = useI18n()
 const { init: notify } = useToast()
@@ -115,7 +118,10 @@ const load = async () => {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  loadPool()
+})
 
 const openCreate = () => {
   editingId.value = null
@@ -205,6 +211,72 @@ const removeCampaign = async (c: EmailCampaign) => {
 }
 
 const pendingCount = (c: EmailCampaign) => c.counts.pending + c.counts.failed
+
+// ---- Add-recipients picker (inside the recipients drawer) ----
+const poolUsers = ref<{ id: string; label: string }[]>([])
+const pickerOpen = ref(false)
+const pickerSearch = ref('')
+const pickerSelected = ref<Set<string>>(new Set())
+const addingTo = ref(false)
+
+const loadPool = async () => {
+  try {
+    const { data } = await getUsers({})
+    poolUsers.value = data.map((u) => ({
+      id: String(u.id),
+      label: u.fullname || u.email || u.username,
+    }))
+  } catch {
+    notify({ message: t('taifa.admin.campaigns.loadFailed'), color: 'danger' })
+  }
+}
+
+const inCampaign = (userId: string) => activeCampaign.value?.recipients.find((r) => String(r.user_id) === userId)
+
+const filteredPicker = computed(() => {
+  const q = pickerSearch.value.trim().toLowerCase()
+  if (!q) return poolUsers.value
+  return poolUsers.value.filter((u) => u.label.toLowerCase().includes(q))
+})
+
+const togglePick = (id: string) => {
+  const next = new Set(pickerSelected.value)
+  if (next.has(id)) {
+    next.delete(id)
+  } else {
+    next.add(id)
+  }
+  pickerSelected.value = next
+}
+
+const addPicked = async () => {
+  if (!activeCampaign.value || !pickerSelected.value.size) return
+  addingTo.value = true
+  try {
+    const res = await addCampaignRecipients(activeCampaign.value.id, [...pickerSelected.value])
+    notify({
+      message: t('taifa.misc.users.campaign.added', {
+        added: res.added,
+        already: res.already_in_campaign,
+        campaign: activeCampaign.value.name,
+      }),
+      color: 'success',
+    })
+    pickerSelected.value = new Set()
+    pickerOpen.value = false
+    const fresh = await getCampaign(activeCampaign.value.id)
+    const idx = campaigns.value.findIndex((c) => c.id === fresh.id)
+    if (idx >= 0) campaigns.value[idx] = fresh
+    activeCampaign.value = fresh
+  } catch (e: any) {
+    notify({
+      message: e?.response?.data?.detail || t('taifa.admin.campaigns.addFailed'),
+      color: 'danger',
+    })
+  } finally {
+    addingTo.value = false
+  }
+}
 
 const removingRecipient = ref<number | null>(null)
 const removeRecipient = async (r: { id: number; status: string }) => {
@@ -453,6 +525,68 @@ const removeRecipient = async (r: { id: number; status: string }) => {
               >
                 <span class="material-icons text-lg">close</span>
               </button>
+            </div>
+
+            <!-- Add recipients picker -->
+            <div class="border-b border-gray-200 px-5 py-3 dark:border-zinc-800">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:underline dark:text-amber-400"
+                @click="pickerOpen = !pickerOpen"
+              >
+                <span class="material-icons text-sm">{{ pickerOpen ? 'expand_less' : 'person_add' }}</span>
+                {{ t('taifa.misc.users.campaign.addRecipients') }}
+              </button>
+              <div
+                v-if="pickerOpen"
+                class="mt-3 overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-700"
+              >
+                <div class="border-b border-gray-200 p-2 dark:border-zinc-700">
+                  <input
+                    v-model="pickerSearch"
+                    type="text"
+                    :placeholder="t('taifa.misc.common.search')"
+                    class="w-full rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#FEBF01] dark:bg-zinc-800 dark:text-white"
+                  />
+                </div>
+                <ul class="max-h-56 divide-y divide-gray-100 overflow-y-auto dark:divide-zinc-800">
+                  <li
+                    v-for="u in filteredPicker"
+                    :key="u.id"
+                    class="flex items-center gap-2.5 px-3 py-2 text-xs text-gray-800 dark:text-gray-200"
+                    :class="
+                      inCampaign(u.id) ? 'opacity-70' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800/60'
+                    "
+                    @click="!inCampaign(u.id) && togglePick(u.id)"
+                  >
+                    <input
+                      type="checkbox"
+                      class="accent-[#FEBF01] pointer-events-none"
+                      :checked="pickerSelected.has(u.id)"
+                      :disabled="!!inCampaign(u.id)"
+                    />
+                    <span class="flex-1 truncate">{{ u.label }}</span>
+                    <span
+                      v-if="inCampaign(u.id)"
+                      class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                      :class="statusBadge(inCampaign(u.id)!.status)"
+                      >{{ t(`taifa.admin.campaigns.status.${inCampaign(u.id)!.status}`) }}</span
+                    >
+                  </li>
+                  <li v-if="!filteredPicker.length" class="px-3 py-4 text-center text-xs text-gray-400">—</li>
+                </ul>
+                <div class="flex justify-end gap-2 border-t border-gray-200 px-3 py-2 dark:border-zinc-700">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-[#FEBF01] px-4 py-1.5 text-xs font-black text-gray-950 transition-colors hover:bg-[#E5AC00] disabled:opacity-50"
+                    :disabled="addingTo || !pickerSelected.size"
+                    @click="addPicked"
+                  >
+                    <span v-if="addingTo" class="material-icons animate-spin text-xs">sync</span>
+                    {{ t('taifa.admin.campaigns.addSelected', { n: pickerSelected.size }) }}
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div class="flex-1 overflow-y-auto">

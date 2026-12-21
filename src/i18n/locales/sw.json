@@ -683,6 +683,8 @@
         "noRecipients": "Bado hakuna wapokeaji — ongeza kutoka Watumiaji au Maombi.",
         "remove": "Ondoa",
         "removeFailed": "Mpokeaji hakuweza kuondolewa.",
+        "addSelected": "Ongeza {n} waliochaguliwa",
+        "addFailed": "Wapokeaji hawakuweza kuongezwa.",
         "status": {
           "pending": "Inasubiri",
           "sent": "Imetumwa",
