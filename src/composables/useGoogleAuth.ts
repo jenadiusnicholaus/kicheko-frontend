@@ -44,6 +44,16 @@ export const useGoogleAuth = (onSignedIn?: () => void | Promise<void>) => {
   const { init: toast } = useToast()
   const { t } = useI18n()
 
+  // Google sign-in is the applicant path — it never lands on the admin
+  // panel. Safe non-admin ?redirect= targets are still honoured.
+  const googleTarget = computed(() => {
+    const target = postAuthTarget.value
+    if (typeof target === 'string' && target.startsWith('/admin')) return { name: 'profile' }
+    if (typeof target === 'object' && target && 'name' in target && target.name === 'admin-dashboard')
+      return { name: 'profile' }
+    return target
+  })
+
   const onCredential = async (credential?: string) => {
     if (!credential || isGoogleLoading.value) return
     isGoogleLoading.value = true
@@ -58,7 +68,7 @@ export const useGoogleAuth = (onSignedIn?: () => void | Promise<void>) => {
         await store.googleLogin(credential)
       }
       toast({ message: t('auth.google.welcomeToast'), color: 'success' })
-      await (onSignedIn ? onSignedIn() : push(postAuthTarget.value))
+      await (onSignedIn ? onSignedIn() : push(googleTarget.value))
     } catch (e) {
       const msg = isApiError(e) ? e.detail : t('auth.google.failed')
       toast({ message: msg, color: 'danger' })
