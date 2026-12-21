@@ -278,11 +278,11 @@
 
     <!-- Bulk Level Bar -->
     <div
-      v-if="selectedIds.size > 0"
+      v-if="selectedAppIds.length > 0"
       class="flex flex-wrap items-center gap-3 px-4 py-3 rounded-2xl bg-[#FEBF01]/10 border border-[#FEBF01]/50 shadow-sm"
     >
       <span class="text-xs font-black text-gray-900 dark:text-white">
-        {{ t('taifa.admin.bulkSelected', { n: selectedIds.size }) }}
+        {{ t('taifa.admin.bulkSelected', { n: selectedAppIds.length }) }}
       </span>
       <span class="text-[11px] text-gray-500 dark:text-gray-400">
         {{ t('taifa.admin.bulkHint') }}
@@ -351,8 +351,17 @@
         </div>
         <button
           type="button"
+          class="px-3 py-2 rounded-xl bg-[#1B2A4A] text-white text-xs font-black shadow-sm transition-colors hover:bg-[#263B68] disabled:opacity-50 inline-flex items-center gap-1.5"
+          :disabled="!campaignRecipients.length"
+          @click="doShowCampaignModal = true"
+        >
+          <span class="material-icons text-sm">campaign</span>
+          {{ t('taifa.misc.users.campaign.sendNow') }}
+        </button>
+        <button
+          type="button"
           class="px-3 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400 text-xs font-bold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
-          @click="selectedIds.clear()"
+          @click="selectedAppIds = []"
         >
           {{ t('taifa.admin.bulkClear') }}
         </button>
@@ -402,38 +411,16 @@
       <div class="overflow-x-auto">
         <VaDataTable
           v-model:current-page="currentPage"
+          v-model="selectedAppIds"
           class="applications-table"
           :columns="appColumns"
           :items="filteredApplications"
           :per-page="perPage"
           items-track-by="id"
+          selectable
+          select-mode="multiple"
           style="--va-data-table-cell-padding: 0.35rem 0.6rem"
         >
-          <!-- Select-all checkbox (approved rows only) -->
-          <template #header(select)>
-            <input
-              type="checkbox"
-              class="accent-[#FEBF01] cursor-pointer"
-              :checked="allApprovedSelected"
-              :indeterminate.prop="someApprovedSelected && !allApprovedSelected"
-              :title="t('taifa.admin.bulkSelectAll')"
-              @change="toggleSelectAll"
-            />
-          </template>
-
-          <!-- Bulk select -->
-          <template #cell(select)="{ rowData: app }">
-            <input
-              type="checkbox"
-              class="accent-[#FEBF01] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-              :value="app.id"
-              :disabled="app.status !== 'approved'"
-              :checked="selectedIds.has(app.id)"
-              :title="app.status !== 'approved' ? t('taifa.admin.levelNeedsApproval') : ''"
-              @change="toggleSelect(app.id)"
-            />
-          </template>
-
           <!-- Name & Username -->
           <template #cell(applicant)="{ rowData: app }">
             <div class="flex items-center gap-2.5">
@@ -861,6 +848,8 @@
         </button>
       </div>
     </VaModal>
+
+    <EmailCampaignModal v-model="doShowCampaignModal" :recipients="campaignRecipients" @sent="selectedAppIds = []" />
   </div>
 </template>
 
@@ -871,6 +860,7 @@ import { useRouter } from 'vue-router'
 import { defineVaDataTableColumns } from 'vuestic-ui'
 import { useComedianApplicationsStore } from '../../../stores/comedian-applications'
 import type { ComedianApplication } from '../../../stores/comedian-applications'
+import EmailCampaignModal, { type CampaignRecipient } from '../../../components/EmailCampaignModal.vue'
 import { useVotingBatchesStore } from '../../../stores/voting-batches'
 import type { VotingBatch } from '../../../stores/voting-batches'
 import { useUniversitiesStore } from '../../../stores/universities'
@@ -885,7 +875,6 @@ const batchFilterStorageKey = 'taifa.admin.applications.batchFilter'
 
 const appColumns = computed(() =>
   defineVaDataTableColumns([
-    { label: ' ', key: 'select', width: '2rem', thAlign: 'center', tdAlign: 'center' },
     { label: t('taifa.admin.applicantTh'), key: 'applicant' },
     {
       label: t('taifa.admin.universityTh'),
@@ -1008,7 +997,8 @@ const changeLevel = async (app: ComedianApplication, level: string, event: Event
 }
 
 // ── Bulk audition level ───────────────────────────────────────
-const selectedIds = ref(new Set<string>())
+const selectedAppIds = ref<string[]>([])
+const selectedApps = computed(() => applicationsStore.applications.filter((a) => selectedAppIds.value.includes(a.id)))
 const bulkLevel = ref(2)
 const bulkUpdating = ref(false)
 const batchTarget = ref<number | 'new' | ''>('')
@@ -1016,40 +1006,28 @@ const newBatchTitle = ref('')
 const newBatchLevel = ref(2)
 const addingToBatch = ref(false)
 
-const approvedApplications = computed(() => applicationsStore.applications.filter((a) => a.status === 'approved'))
 const validBatchTarget = computed(
   () =>
-    selectedIds.value.size > 0 &&
+    selectedAppIds.value.length > 0 &&
     (batchTarget.value === 'new' ? newBatchTitle.value.trim().length > 0 : typeof batchTarget.value === 'number'),
 )
 
-const allApprovedSelected = computed(
-  () => approvedApplications.value.length > 0 && approvedApplications.value.every((a) => selectedIds.value.has(a.id)),
+// ── Email campaign ────────────────────────────────────────────
+const doShowCampaignModal = ref(false)
+const campaignRecipients = computed<CampaignRecipient[]>(() =>
+  selectedApps.value
+    .filter((a) => a.userId)
+    .map((a) => ({ id: a.userId as string, label: a.displayName || a.email || a.username })),
 )
-
-const someApprovedSelected = computed(() => approvedApplications.value.some((a) => selectedIds.value.has(a.id)))
-
-const toggleSelect = (id: string) => {
-  if (selectedIds.value.has(id)) selectedIds.value.delete(id)
-  else selectedIds.value.add(id)
-}
-
-const toggleSelectAll = () => {
-  if (allApprovedSelected.value) {
-    approvedApplications.value.forEach((a) => selectedIds.value.delete(a.id))
-  } else {
-    approvedApplications.value.forEach((a) => selectedIds.value.add(a.id))
-  }
-}
 
 const applyBulkLevel = async () => {
   bulkUpdating.value = true
   try {
-    const { skipped } = await applicationsStore.bulkSetAuditionLevel([...selectedIds.value], bulkLevel.value)
+    const { skipped } = await applicationsStore.bulkSetAuditionLevel(selectedAppIds.value, bulkLevel.value)
     if (skipped.length > 0) {
       alert(t('taifa.admin.bulkSkipped', { n: skipped.length }))
     }
-    selectedIds.value.clear()
+    selectedAppIds.value = []
   } finally {
     bulkUpdating.value = false
   }
@@ -1075,7 +1053,7 @@ const addSelectedToBatch = async () => {
       return
     }
 
-    const { skipped } = await votingBatchesStore.addApplicants(batchId, [...selectedIds.value])
+    const { skipped } = await votingBatchesStore.addApplicants(batchId, selectedAppIds.value)
     if (skipped.length) {
       window.alert(t('taifa.admin.batches.skipped', { count: skipped.length }))
     }
@@ -1087,7 +1065,7 @@ const addSelectedToBatch = async () => {
       await votingBatchesStore.updateBatch(batchId, { votingOpen: true })
     }
     await Promise.all([applicationsStore.fetchApplicationsFromBackend(), votingBatchesStore.fetchBatches()])
-    selectedIds.value.clear()
+    selectedAppIds.value = []
     batchTarget.value = ''
     newBatchTitle.value = ''
     newBatchLevel.value = 2
