@@ -51,10 +51,24 @@ const appToUser = (app: ApplicationRow): User => ({
   active: app.status === 'approved',
 })
 
+// Applications are paginated (20/page) — pull every page so the user
+// list and campaign selection cover all accounts, not just page 1.
+const fetchAllApplications = async (): Promise<ApplicationRow[]> => {
+  const rows: ApplicationRow[] = []
+  for (let page = 1; page <= 50; page += 1) {
+    const res = await http.get(USERS_ENDPOINT, { params: { page, page_size: 100 } })
+    const data = res.data
+    const batch: ApplicationRow[] = Array.isArray(data) ? data : data?.results || data?.data || []
+    rows.push(...batch)
+    const hasNext = Array.isArray(data) ? batch.length >= 100 : !!data?.next
+    if (!hasNext || batch.length === 0) break
+  }
+  return rows
+}
+
 export const getUsers = async (filters: Partial<Filters & Pagination & Sorting>) => {
   const { isActive, search } = filters
-  const res = await http.get(USERS_ENDPOINT)
-  const raw: ApplicationRow[] = Array.isArray(res.data) ? res.data : res.data?.results || res.data?.data || []
+  const raw = await fetchAllApplications()
 
   // One row per user — an applicant may appear more than once.
   const seen = new Set<string>()
