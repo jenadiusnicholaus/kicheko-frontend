@@ -1260,7 +1260,7 @@
           "messagePlaceholder": "Write the email body...",
           "nameHint": "Tip: use {name} to greet each recipient personally.",
           "sendNow": "Send now",
-          "sent": "Sent {sent} email(s) — {skipped} skipped (no email), {failed} failed",
+          "sent": "Sent {sent} email(s) — {skipped} skipped (no email), {dup} duplicate, {failed} failed",
           "failed": "Campaign could not be sent. Try again."
         },
         "unsavedChanges": "Form has unsaved changes. Are you sure you want to close it?",

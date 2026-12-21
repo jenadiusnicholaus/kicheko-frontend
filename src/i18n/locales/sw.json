@@ -1152,7 +1152,7 @@
           "messagePlaceholder": "Andika ujumbe wa barua pepe...",
           "nameHint": "Kidokezo: tumia {name} kumsalamia kila mpokeaji kwa jina.",
           "sendNow": "Tuma sasa",
-          "sent": "Barua pepe {sent} zimetumwa — {skipped} zimerukwa (hakuna barua pepe), {failed} zimeshindwa",
+          "sent": "Barua pepe {sent} zimetumwa — {skipped} zimerukwa (hakuna barua pepe), {dup} zimerudia, {failed} zimeshindwa",
           "failed": "Kampeni haikuweza kutumwa. Jaribu tena."
         },
         "unsavedChanges": "Fomu ina mabadiliko yasiyohifadhiwa. Una uhakika unataka kuifunga?",

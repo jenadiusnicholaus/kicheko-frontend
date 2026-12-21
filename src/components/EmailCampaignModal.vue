@@ -111,6 +111,7 @@ const onSend = async () => {
         sent: result.sent,
         skipped: result.skipped.length,
         failed: result.failed.length,
+        dup: result.duplicates,
       }),
       color: result.failed.length ? 'warning' : 'success',
     })

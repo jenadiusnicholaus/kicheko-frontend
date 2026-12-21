@@ -127,6 +127,7 @@ export type CampaignResult = {
   sent: number
   skipped: string[]
   failed: string[]
+  duplicates: number
 }
 
 /** Admin: send one email to many (or a single) user accounts. */
