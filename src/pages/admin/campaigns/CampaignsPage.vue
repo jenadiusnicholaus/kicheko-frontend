@@ -255,17 +255,22 @@ const pickerSearch = ref('')
 const pickerSelected = ref<Set<string>>(new Set())
 const addingTo = ref(false)
 
+const poolLoading = ref(false)
 const loadPool = async () => {
+  poolLoading.value = true
   try {
     poolUsers.value = await getUserPool()
   } catch {
     notify({ message: t('taifa.admin.campaigns.loadFailed'), color: 'danger' })
+  } finally {
+    poolLoading.value = false
   }
 }
 
-const pickerCampaign = computed(() =>
-  editingId.value ? campaigns.value.find((c) => c.id === editingId.value) || null : activeCampaign.value,
-)
+const pickerCampaign = computed(() => {
+  if (!editorOpen.value) return activeCampaign.value
+  return editingId.value ? campaigns.value.find((c) => c.id === editingId.value) || null : null
+})
 
 const inCampaign = (userId: string) => pickerCampaign.value?.recipients.find((r) => String(r.user_id) === userId)
 
@@ -637,7 +642,13 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                             >
                           </td>
                         </tr>
-                        <tr v-if="!filteredPicker.length">
+                        <tr v-if="poolLoading">
+                          <td colspan="4" class="px-3 py-4 text-center text-gray-400">
+                            <span class="material-icons animate-spin text-sm">sync</span>
+                            {{ t('taifa.misc.common.loading') }}
+                          </td>
+                        </tr>
+                        <tr v-else-if="!filteredPicker.length">
                           <td colspan="4" class="px-3 py-4 text-center text-gray-400">—</td>
                         </tr>
                       </tbody>
@@ -836,7 +847,13 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                           >
                         </td>
                       </tr>
-                      <tr v-if="!filteredPicker.length">
+                      <tr v-if="poolLoading">
+                        <td colspan="4" class="px-3 py-4 text-center text-gray-400">
+                          <span class="material-icons animate-spin text-sm">sync</span>
+                          {{ t('taifa.misc.common.loading') }}
+                        </td>
+                      </tr>
+                      <tr v-else-if="!filteredPicker.length">
                         <td colspan="4" class="px-3 py-4 text-center text-gray-400">—</td>
                       </tr>
                     </tbody>
