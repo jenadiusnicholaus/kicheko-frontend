@@ -684,6 +684,7 @@
         "remove": "Ondoa",
         "removeFailed": "Mpokeaji hakuweza kuondolewa.",
         "addSelected": "Ongeza {n} waliochaguliwa",
+        "recipientsOptional": "Wapokeaji (hiari — {n} wamechaguliwa)",
         "addFailed": "Wapokeaji hawakuweza kuongezwa.",
         "status": {
           "pending": "Inasubiri",

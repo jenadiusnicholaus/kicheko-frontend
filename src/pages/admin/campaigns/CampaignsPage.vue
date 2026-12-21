@@ -128,6 +128,8 @@ const openCreate = () => {
   formName.value = ''
   formSubject.value = ''
   formBody.value = ''
+  pickerSelected.value = new Set()
+  pickerSearch.value = ''
   editorOpen.value = true
 }
 
@@ -146,7 +148,18 @@ const saveCampaign = async () => {
     if (editingId.value) {
       await updateCampaign(editingId.value, payload)
     } else {
-      await createCampaign(payload)
+      const created = await createCampaign(payload)
+      if (pickerSelected.value.size) {
+        const res = await addCampaignRecipients(created.id, [...pickerSelected.value])
+        notify({
+          message: t('taifa.misc.users.campaign.added', {
+            added: res.added,
+            already: res.already_in_campaign,
+            campaign: created.name,
+          }),
+          color: 'success',
+        })
+      }
     }
     notify({
       message: t(editingId.value ? 'taifa.admin.campaigns.updated' : 'taifa.admin.campaigns.created'),
@@ -473,6 +486,39 @@ const removeRecipient = async (r: { id: number; status: string }) => {
                 <Ckeditor v-model="formBody" :editor="ClassicEditor" :config="editorConfig" />
               </div>
               <p class="text-xs text-gray-400">{{ t('taifa.misc.users.campaign.nameHint') }}</p>
+
+              <!-- Recipients picker (create mode only) -->
+              <template v-if="!editingId">
+                <label class="mb-1.5 mt-5 block text-xs font-bold uppercase tracking-wider text-gray-400">
+                  {{ t('taifa.admin.campaigns.recipientsOptional', { n: pickerSelected.size }) }}
+                </label>
+                <div class="overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-700">
+                  <div class="border-b border-gray-200 p-2 dark:border-zinc-700">
+                    <input
+                      v-model="pickerSearch"
+                      type="text"
+                      :placeholder="t('taifa.misc.common.search')"
+                      class="w-full rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#FEBF01] dark:bg-zinc-800 dark:text-white"
+                    />
+                  </div>
+                  <ul class="max-h-56 divide-y divide-gray-100 overflow-y-auto dark:divide-zinc-800">
+                    <li
+                      v-for="u in filteredPicker"
+                      :key="u.id"
+                      class="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-xs text-gray-800 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-zinc-800/60"
+                      @click="togglePick(u.id)"
+                    >
+                      <input
+                        type="checkbox"
+                        class="accent-[#FEBF01] pointer-events-none"
+                        :checked="pickerSelected.has(u.id)"
+                      />
+                      <span class="flex-1 truncate">{{ u.label }}</span>
+                    </li>
+                    <li v-if="!filteredPicker.length" class="px-3 py-4 text-center text-xs text-gray-400">—</li>
+                  </ul>
+                </div>
+              </template>
             </div>
 
             <div class="flex justify-end gap-2 border-t border-gray-200 px-5 py-4 dark:border-zinc-800">

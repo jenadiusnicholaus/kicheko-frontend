@@ -792,6 +792,7 @@
         "remove": "Remove",
         "removeFailed": "Could not remove the recipient.",
         "addSelected": "Add {n} selected",
+        "recipientsOptional": "Recipients (optional — {n} selected)",
         "addFailed": "Could not add recipients.",
         "status": {
           "pending": "Pending",
