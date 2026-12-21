@@ -811,6 +811,10 @@
           "skipped": "Skipped"
         },
         "col": {
+          "campaign": "Campaign",
+          "created": "Created",
+          "delivery": "Delivery",
+          "recipients": "Recipients",
           "recipient": "Recipient",
           "status": "Status",
           "payment": "Payment",

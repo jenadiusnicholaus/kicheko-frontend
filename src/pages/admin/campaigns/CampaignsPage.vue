@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vuestic-ui'
+import { defineVaDataTableColumns, useToast } from 'vuestic-ui'
 import { Ckeditor } from '@ckeditor/ckeditor5-vue'
 import {
   ClassicEditor,
@@ -96,6 +96,16 @@ const sending = ref(false)
 
 // ---- Delete ----
 const deleting = ref<string | null>(null)
+
+const columns = computed(() =>
+  defineVaDataTableColumns([
+    { label: t('taifa.admin.campaigns.col.campaign'), key: 'name', sortable: true },
+    { label: t('taifa.admin.campaigns.col.created'), key: 'created_at', sortable: true },
+    { label: t('taifa.admin.campaigns.col.delivery'), key: 'delivery', sortable: false },
+    { label: t('taifa.admin.campaigns.col.recipients'), key: 'recipients', sortable: false },
+    { label: ' ', key: 'actions', align: 'right' },
+  ]),
+)
 
 const statusBadge = (status: string) =>
   ({
@@ -401,79 +411,98 @@ const removeRecipient = async (r: { id: number; status: string }) => {
       <p class="text-sm font-semibold">{{ t('taifa.admin.campaigns.empty') }}</p>
     </div>
 
-    <!-- Campaign cards -->
-    <article
-      v-for="c in campaigns"
-      :key="c.id"
+    <!-- Campaigns table -->
+    <!-- Campaigns table -->
+    <div
       class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-[#18181b]"
     >
-      <div class="flex flex-col gap-4 p-5 sm:p-6">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div class="min-w-0">
-            <h2 class="truncate text-base font-black text-gray-900 dark:text-white">{{ c.name }}</h2>
-            <p class="mt-0.5 truncate text-sm text-gray-600 dark:text-gray-300">{{ c.subject }}</p>
-            <p class="mt-1 text-xs text-gray-400">
-              {{ fmtDate(c.created_at) }}<template v-if="c.created_by_name"> · {{ c.created_by_name }}</template>
-            </p>
+      <VaDataTable :columns="columns" :items="campaigns" :loading="loading">
+        <template #cell(name)="{ rowData }">
+          <div class="min-w-0 max-w-[320px]">
+            <p class="truncate text-sm font-black text-gray-900 dark:text-white">{{ rowData.name }}</p>
+            <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ rowData.subject }}</p>
           </div>
-          <div class="flex shrink-0 flex-wrap items-center gap-1.5">
-            <span
-              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"
-              :class="statusBadge('sent')"
-              >{{ t('taifa.admin.campaigns.status.sent') }}: {{ c.counts.sent }}</span
-            >
-            <span
-              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"
-              :class="statusBadge('pending')"
-              >{{ t('taifa.admin.campaigns.status.pending') }}: {{ pendingCount(c) }}</span
-            >
-            <span
-              v-if="c.counts.skipped"
-              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"
-              :class="statusBadge('skipped')"
-              >{{ t('taifa.admin.campaigns.status.skipped') }}: {{ c.counts.skipped }}</span
-            >
-          </div>
-        </div>
+        </template>
 
-        <div class="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 dark:border-zinc-800">
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:border-zinc-700 dark:text-gray-300 dark:hover:bg-zinc-800"
-            @click="openRecipients(c)"
-          >
-            <span class="material-icons text-sm">group</span>
-            {{ t('taifa.admin.campaigns.recipients', { n: c.counts.total }) }}
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-[#FEBF01] px-4 py-2 text-xs font-black text-gray-950 shadow-sm transition-colors hover:bg-[#E5AC00] disabled:opacity-50"
-            :disabled="sending || !pendingCount(c)"
-            @click="sendNow(c)"
-          >
-            <span class="material-icons text-sm">send</span>
-            {{ t('taifa.admin.campaigns.sendPending', { n: pendingCount(c) }) }}
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:border-zinc-700 dark:text-gray-300 dark:hover:bg-zinc-800"
-            @click="openEdit(c)"
-          >
-            <span class="material-icons text-sm">edit</span>
-            {{ t('taifa.admin.campaigns.edit') }}
-          </button>
-          <button
-            type="button"
-            class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-4 py-2 text-xs font-bold text-red-600 transition-colors hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40 disabled:opacity-50"
-            :disabled="deleting === c.id"
-            @click="removeCampaign(c)"
-          >
-            <span class="material-icons text-sm">delete</span>
-            {{ t('taifa.admin.campaigns.delete') }}
-          </button>
-        </div>
-      </div>
-    </article>
+        <template #cell(created_at)="{ rowData }">
+          <div class="text-xs text-gray-500 dark:text-gray-400">
+            <p>{{ fmtDate(rowData.created_at) }}</p>
+            <p v-if="rowData.created_by_name">{{ rowData.created_by_name }}</p>
+          </div>
+        </template>
+
+        <template #cell(delivery)="{ rowData }">
+          <div class="flex flex-wrap gap-1">
+            <span
+              class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold"
+              :class="statusBadge('sent')"
+              >{{ t('taifa.admin.campaigns.status.sent') }}: {{ rowData.counts.sent }}</span
+            >
+            <span
+              class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold"
+              :class="statusBadge('pending')"
+              >{{ t('taifa.admin.campaigns.status.pending') }}:
+              {{ rowData.counts.pending + rowData.counts.failed }}</span
+            >
+            <span
+              v-if="rowData.counts.skipped"
+              class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold"
+              :class="statusBadge('skipped')"
+              >{{ t('taifa.admin.campaigns.status.skipped') }}: {{ rowData.counts.skipped }}</span
+            >
+          </div>
+        </template>
+
+        <template #cell(recipients)="{ rowData }">
+          <span class="text-sm font-bold text-gray-700 dark:text-gray-300">{{ rowData.counts.total }}</span>
+        </template>
+
+        <template #cell(actions)="{ rowData }">
+          <div class="flex justify-end gap-1.5">
+            <VaButton
+              preset="plain"
+              size="small"
+              icon="mso-group"
+              class="!bg-gray-100 !text-gray-700 hover:!bg-gray-200 dark:!bg-zinc-800 dark:!text-gray-200"
+              :aria-label="t('taifa.admin.campaigns.recipients', { n: rowData.counts.total })"
+              :title="t('taifa.admin.campaigns.recipients', { n: rowData.counts.total })"
+              @click="openRecipients(rowData as EmailCampaign)"
+            />
+            <VaButton
+              preset="plain"
+              size="small"
+              icon="mso-send"
+              class="!bg-amber-400 !text-gray-950 hover:!bg-amber-500 disabled:!opacity-40"
+              :disabled="sending || !(rowData.counts.pending + rowData.counts.failed)"
+              :aria-label="
+                t('taifa.admin.campaigns.sendPending', { n: rowData.counts.pending + rowData.counts.failed })
+              "
+              :title="t('taifa.admin.campaigns.sendPending', { n: rowData.counts.pending + rowData.counts.failed })"
+              @click="sendNow(rowData as EmailCampaign)"
+            />
+            <VaButton
+              preset="plain"
+              size="small"
+              icon="mso-edit"
+              class="!bg-blue-100 !text-blue-700 hover:!bg-blue-200 dark:!bg-blue-950/60 dark:!text-blue-300"
+              :aria-label="t('taifa.admin.campaigns.edit')"
+              :title="t('taifa.admin.campaigns.edit')"
+              @click="openEdit(rowData as EmailCampaign)"
+            />
+            <VaButton
+              preset="plain"
+              size="small"
+              icon="mso-delete"
+              class="!bg-red-100 !text-red-600 hover:!bg-red-200 disabled:!opacity-40 dark:!bg-red-950/50 dark:!text-red-400"
+              :disabled="deleting === rowData.id"
+              :aria-label="t('taifa.admin.campaigns.delete')"
+              :title="t('taifa.admin.campaigns.delete')"
+              @click="removeCampaign(rowData as EmailCampaign)"
+            />
+          </div>
+        </template>
+      </VaDataTable>
+    </div>
 
     <!-- Create / edit drawer -->
     <Teleport to="body">

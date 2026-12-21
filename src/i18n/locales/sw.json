@@ -703,6 +703,10 @@
           "skipped": "Imerukwa"
         },
         "col": {
+          "campaign": "Kampeni",
+          "created": "Imeundwa",
+          "delivery": "Uwasilishaji",
+          "recipients": "Wapokeaji",
           "recipient": "Mpokeaji",
           "status": "Hali",
           "payment": "Malipo",
