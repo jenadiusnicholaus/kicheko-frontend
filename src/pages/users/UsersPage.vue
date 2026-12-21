@@ -8,6 +8,7 @@ import { useUsers } from './composables/useUsers'
 import { useModal, useToast } from 'vuestic-ui'
 import { useProjects } from '../projects/composables/useProjects'
 import EmailCampaignModal, { type CampaignRecipient } from '../../components/EmailCampaignModal.vue'
+import { useUsersStore } from '../../stores/users'
 
 const { t } = useI18n()
 
@@ -82,6 +83,10 @@ const doShowCampaignModal = ref(false)
 
 const campaignRecipients = computed<CampaignRecipient[]>(() =>
   selectedUsers.value.map((u) => ({ id: u.id, label: u.fullname || u.email || u.username })),
+)
+const usersStore = useUsersStore()
+const campaignPool = computed<CampaignRecipient[]>(() =>
+  usersStore.items.map((u) => ({ id: u.id, label: u.fullname || u.email || u.username })),
 )
 
 const { confirm } = useModal()
@@ -166,5 +171,10 @@ const beforeEditFormModalClose = async (hide: () => unknown) => {
     />
   </VaModal>
 
-  <EmailCampaignModal v-model="doShowCampaignModal" :recipients="campaignRecipients" @sent="selectedUsers = []" />
+  <EmailCampaignModal
+    v-model="doShowCampaignModal"
+    :recipients="campaignRecipients"
+    :pool="campaignPool"
+    @sent="selectedUsers = []"
+  />
 </template>

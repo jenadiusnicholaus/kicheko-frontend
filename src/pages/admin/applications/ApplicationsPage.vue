@@ -849,7 +849,12 @@
       </div>
     </VaModal>
 
-    <EmailCampaignModal v-model="doShowCampaignModal" :recipients="campaignRecipients" @sent="selectedAppIds = []" />
+    <EmailCampaignModal
+      v-model="doShowCampaignModal"
+      :recipients="campaignRecipients"
+      :pool="campaignPool"
+      @sent="selectedAppIds = []"
+    />
   </div>
 </template>
 
@@ -1019,6 +1024,16 @@ const campaignRecipients = computed<CampaignRecipient[]>(() =>
     .filter((a) => a.userId)
     .map((a) => ({ id: a.userId as string, label: a.displayName || a.email || a.username })),
 )
+const campaignPool = computed<CampaignRecipient[]>(() => {
+  const seen = new Set<string>()
+  const pool: CampaignRecipient[] = []
+  for (const a of applicationsStore.applications) {
+    if (!a.userId || seen.has(a.userId)) continue
+    seen.add(a.userId)
+    pool.push({ id: a.userId, label: a.displayName || a.email || a.username })
+  }
+  return pool
+})
 
 const applyBulkLevel = async () => {
   bulkUpdating.value = true

@@ -1145,6 +1145,7 @@
           "send": "Tuma kampeni ({n})",
           "title": "Tuma barua pepe za kampeni",
           "recipients": "Wapokeaji {n} wamechaguliwa",
+          "addRecipients": "Ongeza wapokeaji",
           "subject": "Kichwa cha habari",
           "subjectPlaceholder": "mf. Mahojiano ni mwishoni mwa wiki!",
           "message": "Ujumbe",

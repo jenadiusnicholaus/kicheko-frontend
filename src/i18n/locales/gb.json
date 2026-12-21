@@ -1253,6 +1253,7 @@
           "send": "Send campaign ({n})",
           "title": "Send email campaign",
           "recipients": "{n} recipient(s) selected",
+          "addRecipients": "Add recipients",
           "subject": "Subject",
           "subjectPlaceholder": "e.g. Auditions are this weekend!",
           "message": "Message",
