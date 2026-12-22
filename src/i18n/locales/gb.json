@@ -1569,6 +1569,7 @@
       "stepPayment": "Payment confirmed",
       "paidAmount": "Paid TZS {n}",
       "stepReview": "Application review",
+      "waitingReview": "Waiting for orientation",
       "reviewingNow": "Your application is being reviewed",
       "stepDecision": "Decision",
       "statusApproved": "Approved",

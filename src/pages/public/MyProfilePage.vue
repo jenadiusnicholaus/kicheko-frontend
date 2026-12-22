@@ -335,7 +335,7 @@
                     :class="stepDotClass(i)"
                   >
                     <span class="material-icons text-[13px] leading-none">
-                      {{ stepState(i) === 'done' ? 'check' : s.icon }}
+                      {{ stepState(i) === 'done' ? 'check' : stepState(i) === 'waiting' ? 'hourglass_empty' : s.icon }}
                     </span>
                   </span>
                   <span
@@ -753,7 +753,13 @@ const profileSteps = computed(() => {
   return [
     { label: t('taifa.register.stepDetails'), icon: 'person' },
     { label: t('taifa.register.stepPayment'), icon: 'payments' },
-    { label: t('taifa.profile.stepReview'), icon: 'hourglass_top' },
+    {
+      label:
+        stepState(2) === 'waiting'
+          ? t('taifa.profile.waitingReview')
+          : t('taifa.profile.stepReview'),
+      icon: 'hourglass_top',
+    },
     {
       label: rejected ? t('taifa.profile.statusRejected') : t('taifa.profile.stepDecision'),
       icon: a?.status === 'approved' ? 'verified' : rejected ? 'close' : 'flag',
@@ -762,11 +768,12 @@ const profileSteps = computed(() => {
 })
 
 // done | current | error | todo — drives dot, line and label styling.
-const stepState = (i: number): 'done' | 'current' | 'error' | 'todo' => {
+const stepState = (i: number): 'done' | 'current' | 'error' | 'waiting' | 'todo' => {
   const a = app.value
   if (!a) return i === 0 ? 'current' : 'todo'
   if (a.status === 'rejected' && i === 3) return 'error'
   if (a.status === 'approved' || i < profileStepIndex.value) return 'done'
+  if (i === 2 && a.paymentStatus === 'paid' && a.status === 'pending') return 'waiting'
   return i === profileStepIndex.value ? 'current' : 'todo'
 }
 
@@ -775,6 +782,7 @@ const stepDotClass = (i: number) =>
     done: 'bg-emerald-500 border-emerald-500 text-white',
     error: 'bg-red-500 border-red-500 text-white',
     current: 'bg-amber-400 border-amber-400 text-gray-950',
+    waiting: 'bg-blue-400 border-blue-400 text-white',
     todo: 'bg-white dark:bg-zinc-900 border-gray-300 dark:border-zinc-600 text-gray-400 dark:text-gray-500',
   })[stepState(i)]
 
@@ -783,6 +791,7 @@ const stepLabelClass = (i: number) =>
     done: 'text-emerald-600 dark:text-emerald-400',
     error: 'text-red-600 dark:text-red-400',
     current: 'text-amber-600 dark:text-amber-400',
+    waiting: 'text-blue-600 dark:text-blue-400',
     todo: 'text-gray-400 dark:text-gray-500',
   })[stepState(i)]
 </script>
