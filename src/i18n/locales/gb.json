@@ -1581,6 +1581,7 @@
       "auditionVenue": "Venue",
       "auditionSeason": "Audition season",
       "auditionDate": "Date",
+      "participantCode": "Participation code",
       "tba": "To be announced",
       "paymentPending": "Complete your application by paying the application fee.",
       "payNow": "Pay Now",

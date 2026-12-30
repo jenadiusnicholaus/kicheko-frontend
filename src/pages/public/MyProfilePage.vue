@@ -516,6 +516,13 @@
                     <p class="text-sm font-bold text-emerald-700 dark:text-emerald-300 mb-2 flex items-center gap-1.5">
                       <span class="material-icons text-base">event</span>
                       {{ t('taifa.profile.auditionTitle') }}
+                      <span
+                        v-if="app.participantCode"
+                        class="ml-auto px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white font-mono font-black tracking-widest text-sm"
+                        :title="t('taifa.profile.participantCode')"
+                      >
+                        {{ app.participantCode }}
+                      </span>
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                       <div>

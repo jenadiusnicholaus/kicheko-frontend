@@ -433,7 +433,15 @@
                 <div class="font-black text-gray-900 dark:text-white text-sm">
                   {{ `${app.firstName} ${app.lastName}`.trim() || app.displayName || '—' }}
                 </div>
-                <div class="text-[11px] text-gray-400">@{{ app.username }}</div>
+                <div class="text-[11px] text-gray-400">
+                  @{{ app.username }}
+                  <span
+                    v-if="app.participantCode"
+                    class="ml-1.5 px-1.5 py-0.5 rounded bg-[#1B2A4A]/5 text-[#1B2A4A] dark:bg-[#FEBF01]/10 dark:text-[#FEBF01] font-mono font-black tracking-wide"
+                    :title="t('taifa.profile.participantCode')"
+                    >{{ app.participantCode }}</span
+                  >
+                </div>
                 <select
                   :value="app.auditionYear || currentSeason"
                   :disabled="seasonUpdating === app.id"
@@ -1190,6 +1198,7 @@ const filteredApplications = computed(() => {
         app.university.toLowerCase().includes(q) ||
         app.entertainmentType.toLowerCase().includes(q) ||
         app.paymentRef.toLowerCase().includes(q) ||
+        (app.participantCode || '').toLowerCase().includes(q) ||
         app.phone.includes(q)
       if (!match) return false
     }
