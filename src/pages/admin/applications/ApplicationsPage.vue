@@ -807,6 +807,32 @@
 
         <label class="block">
           <span class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+            {{ t('taifa.admin.exportRegion') }}
+          </span>
+          <select
+            v-model="exportRegion"
+            class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-200"
+          >
+            <option value="all">{{ t('taifa.admin.exportAllRegions') }}</option>
+            <option v-for="r in exportRegionOptions" :key="r.region" :value="r.region">
+              {{ r.region }} ({{ r.count }})
+            </option>
+          </select>
+        </label>
+
+        <label class="flex items-center gap-2 cursor-pointer select-none">
+          <input
+            v-model="exportGrouped"
+            type="checkbox"
+            class="w-4 h-4 rounded border-gray-300 text-[#FEBF01] focus:ring-[#FEBF01]"
+          />
+          <span class="text-xs font-bold text-gray-700 dark:text-gray-300">
+            {{ t('taifa.admin.exportGroupByCategory') }}
+          </span>
+        </label>
+
+        <label class="block">
+          <span class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
             {{ t('taifa.admin.exportBatch') }}
           </span>
           <select
@@ -1223,6 +1249,9 @@ const showExportModal = ref(false)
 const exportFormat = ref<'pdf' | 'xlsx'>('pdf')
 const exportStatus = ref<'all' | 'pending_review' | 'approved' | 'unpaid' | 'rejected'>('all')
 const exportUniversity = ref('all')
+const exportRegion = ref('all')
+const exportRegionOptions = ref<{ region: string; count: number }[]>([])
+const exportGrouped = ref(true)
 const exportBatch = ref('all')
 const exportSearch = ref('')
 const exporting = ref(false)
@@ -1238,14 +1267,22 @@ const exportUniOptions = computed(() => [
   ...universitiesStore.universities.map((u) => ({ text: `${u.code} - ${u.name}`, value: u.id })),
 ])
 
-watch(showExportModal, (open) => {
+watch(showExportModal, async (open) => {
   if (!open) return
   exportError.value = ''
   exportStatus.value = currentFilter.value
   exportUniversity.value = 'all'
+  exportRegion.value = 'all'
   exportBatch.value = String(batchFilter.value)
   exportSearch.value = searchQuery.value
   if (!universitiesStore.universities.length) universitiesStore.fetchUniversities()
+  if (!exportRegionOptions.value.length) {
+    try {
+      exportRegionOptions.value = await applicationsStore.fetchApplicationRegions()
+    } catch {
+      exportRegionOptions.value = []
+    }
+  }
 })
 
 const runExport = async () => {
@@ -1257,6 +1294,8 @@ const runExport = async () => {
       status: exportStatus.value,
       batch: exportBatch.value,
       university: exportUniversity.value,
+      region: exportRegion.value,
+      group: exportGrouped.value ? 'category' : '',
       search: exportSearch.value.trim(),
     })
     const url = URL.createObjectURL(blob)
