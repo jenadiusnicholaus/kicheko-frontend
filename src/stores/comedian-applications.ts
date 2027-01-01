@@ -212,6 +212,14 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
     applicationFee: 10000,
     /** Active backend payment gateway: 'payit' | 'snippe'. */
     paymentGateway: 'payit' as 'payit' | 'snippe',
+    celebration: {
+      active: false,
+      emoji: '',
+      title: '',
+      titleSw: '',
+      message: '',
+      messageSw: '',
+    },
     configLoaded: false,
     voteList: [] as VoteListApplicant[],
     voteBatches: [] as VoteBatch[],
@@ -448,6 +456,15 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
             this.voteFee = data?.vote_fee ?? this.voteFee
             this.applicationFee = data?.application_fee ?? this.applicationFee
             this.paymentGateway = data?.payment_gateway === 'snippe' ? 'snippe' : 'payit'
+            const c = data?.celebration || {}
+            this.celebration = {
+              active: !!c.active,
+              emoji: c.emoji || '',
+              title: c.title || '',
+              titleSw: c.title_sw || '',
+              message: c.message || '',
+              messageSw: c.message_sw || '',
+            }
             this.configLoaded = true
           })
           .catch(() => {

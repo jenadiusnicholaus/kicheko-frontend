@@ -108,6 +108,24 @@
       </div>
     </header>
 
+    <!-- Celebration strip — admin toggles it for holidays/events via
+         PATCH /application-config/ (celebration_* fields) -->
+    <div
+      v-if="applicationsStore.celebration.active"
+      class="w-full bg-gradient-to-r from-amber-300 via-[#FEBF01] to-amber-300 text-gray-950 px-4 py-2 flex items-center justify-center gap-2 sm:gap-3 text-center shadow-sm z-30"
+    >
+      <span v-if="applicationsStore.celebration.emoji" class="text-lg sm:text-xl leading-none" aria-hidden="true">
+        {{ applicationsStore.celebration.emoji }}
+      </span>
+      <p class="text-xs sm:text-sm font-black tracking-wide">
+        {{ celebrationTitle }}
+        <span v-if="celebrationMessage" class="font-semibold opacity-80">· {{ celebrationMessage }}</span>
+      </p>
+      <span v-if="applicationsStore.celebration.emoji" class="text-lg sm:text-xl leading-none" aria-hidden="true">
+        {{ applicationsStore.celebration.emoji }}
+      </span>
+    </div>
+
     <!-- Main Content Area with Background Watermarks -->
     <main class="flex-1 relative flex flex-col justify-between overflow-x-hidden">
       <!-- Watermark Background SVGs matching PDF -->
@@ -226,15 +244,33 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth-store'
+import { useComedianApplicationsStore } from '../stores/comedian-applications'
 import { resolveMediaUrl } from '../services/api/config'
 
 const route = useRoute()
 const authStore = useAuthStore()
+const applicationsStore = useComedianApplicationsStore()
 const { t, locale } = useI18n()
+
+onMounted(() => {
+  if (!applicationsStore.configLoaded) applicationsStore.fetchConfig()
+})
+
+// Celebration strip copy — Swahili variants fall back to English when unset.
+const celebrationTitle = computed(() =>
+  locale.value === 'sw' && applicationsStore.celebration.titleSw
+    ? applicationsStore.celebration.titleSw
+    : applicationsStore.celebration.title,
+)
+const celebrationMessage = computed(() =>
+  locale.value === 'sw' && applicationsStore.celebration.messageSw
+    ? applicationsStore.celebration.messageSw
+    : applicationsStore.celebration.message,
+)
 
 const userMenuOpen = ref(false)
 const userName = computed(() => authStore.user?.display_name || authStore.user?.username || '')
