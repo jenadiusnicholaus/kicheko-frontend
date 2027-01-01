@@ -1,6 +1,6 @@
 <template>
   <div class="w-full max-w-2xl mx-auto">
-    <div class="relative overflow-hidden rounded-2xl bg-gray-950 text-white shadow-2xl ring-1 ring-white/10">
+    <div class="relative overflow-hidden rounded-2xl bg-black text-white shadow-2xl ring-1 ring-white/15">
       <!-- masthead strip -->
       <div class="flex items-center gap-4 px-6 sm:px-10 pt-6">
         <p class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 shrink-0">
