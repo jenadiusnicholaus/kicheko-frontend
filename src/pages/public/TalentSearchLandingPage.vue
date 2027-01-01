@@ -3,7 +3,7 @@
     <!-- Brand Logo with Sunburst Effect -->
     <div class="mb-6 sm:mb-8 animate-fade-in">
       <img
-        src="/image/WALL OF FAME LOGO.png"
+        src="/image/WALL OF FAME LOGO GLOBAL TALENTS2027.png"
         :alt="t('taifa.pages.pro.logoAlt')"
         class="max-w-full mx-auto object-contain drop-shadow-sm hover:scale-102 transition-transform duration-300"
         :class="applicationsStore.applicationsOpen ? 'w-48 sm:w-64' : 'w-40 sm:w-48'"
