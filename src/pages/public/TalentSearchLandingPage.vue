@@ -236,24 +236,41 @@
           </div>
         </div>
 
-        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-400 mb-2">
+        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-400 mb-3">
           {{ t('taifa.home.voteShare') }}
         </p>
-        <div class="flex flex-col gap-2.5">
-          <div v-for="applicant in rankedApplicants.slice(0, 10)" :key="applicant.id" class="min-w-0">
-            <div class="flex items-baseline justify-between gap-2 mb-0.5">
-              <p class="truncate text-xs font-semibold text-gray-700 dark:text-gray-300">{{ applicant.name }}</p>
-              <p class="shrink-0 text-[10px] font-bold tabular-nums text-gray-400">
-                {{ sharePercent(applicant.votes, allApplicants) }}%
-              </p>
+        <div class="flex flex-col gap-5">
+          <section v-for="batch in applicationsStore.voteBatches" :key="batch.id">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="h-3.5 w-1 shrink-0 rounded-full bg-[#FEBF01]"></span>
+                <p class="truncate text-xs font-black text-gray-800 dark:text-gray-100">{{ batch.title }}</p>
+              </div>
+              <span
+                class="shrink-0 rounded-md bg-[#FEBF01]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#8A6800] dark:text-[#FEBF01]"
+              >
+                {{ t('taifa.admin.batches.levelValue', { level: batch.level }) }}
+              </span>
             </div>
-            <div class="h-2.5 rounded-full bg-gray-100 dark:bg-zinc-800 overflow-hidden">
-              <div
-                class="h-full rounded-full bg-[#FEBF01] transition-all duration-500"
-                :style="{ width: barWidth(applicant.votes) + '%' }"
-              ></div>
+            <div class="flex flex-col gap-2.5">
+              <div v-for="applicant in batchRanked(batch)" :key="applicant.id" class="min-w-0">
+                <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                  <p class="truncate text-xs font-semibold text-gray-700 dark:text-gray-300">
+                    {{ applicant.name }}
+                  </p>
+                  <p class="shrink-0 text-[10px] font-bold tabular-nums text-gray-400">
+                    {{ sharePercent(applicant.votes, batch.applicants) }}%
+                  </p>
+                </div>
+                <div class="h-2.5 rounded-full bg-gray-100 dark:bg-zinc-800 overflow-hidden">
+                  <div
+                    class="h-full rounded-full bg-[#FEBF01] transition-all duration-500"
+                    :style="{ width: batchBarWidth(applicant.votes, batch.applicants) + '%' }"
+                  ></div>
+                </div>
+              </div>
             </div>
-          </div>
+          </section>
         </div>
       </aside>
     </section>
@@ -518,7 +535,7 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useComedianApplicationsStore } from '../../stores/comedian-applications'
-import type { VoteListApplicant } from '../../stores/comedian-applications'
+import type { VoteBatch, VoteListApplicant } from '../../stores/comedian-applications'
 import { useVotePackagesStore } from '../../stores/vote-packages'
 import type { VotePackage } from '../../stores/vote-packages'
 import { findPendingPayment, savePendingPayment } from '../../lib/pending-payments'
@@ -550,8 +567,12 @@ const allApplicants = computed(() => applicationsStore.voteBatches.flatMap((b) =
 const totalVotesAll = computed(() => allApplicants.value.reduce((sum, a) => sum + a.votes, 0))
 const rankedApplicants = computed(() => [...allApplicants.value].sort((a, b) => b.votes - a.votes))
 const leader = computed(() => rankedApplicants.value[0] || null)
-const barWidth = (votes: number) => {
-  const max = rankedApplicants.value[0]?.votes || 0
+
+/** Per-batch graph data — each competition (e.g. IFM Champions, National
+ * Champion) gets its own vote-share chart. */
+const batchRanked = (batch: VoteBatch) => [...batch.applicants].sort((a, b) => b.votes - a.votes)
+const batchBarWidth = (votes: number, applicants: VoteListApplicant[]) => {
+  const max = applicants.reduce((m, a) => Math.max(m, a.votes), 0)
   return max > 0 ? Math.max(4, Math.round((votes / max) * 100)) : 0
 }
 
