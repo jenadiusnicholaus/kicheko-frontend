@@ -310,7 +310,6 @@
       "closedAuditionDate": "15 Januari 2027",
       "closedVenueLabel": "Mahali",
       "closedVenueTba": "Patatangazwa",
-      "closedLoginCta": "Ingia kukamilisha malipo yako",
       "closedStayTuned": "Usaili unaendelea · msimu ujao unakuja",
       "step1Title": "1. Sajili Maombi Yako",
       "step1Desc": "Weka jina lako, chuo chako na namba ya simu — bila malipo yoyote.",
@@ -350,7 +349,9 @@
       "colShare": "Asilimia",
       "colVotes": "Kura",
       "voteFooter": "Asilimia ya kura zote zilizolipiwa · kuanzia kura {votes} / TSh {price} kupitia simu",
-      "voteFooterNoPackages": "Asilimia ya kura zote zilizolipiwa · kupitia simu"
+      "voteFooterNoPackages": "Asilimia ya kura zote zilizolipiwa · kupitia simu",
+      "closedLoginHint": "Umeshajisajili? Ingia kukamilisha malipo au hatua zilizobaki",
+      "closedResumeHint": "Bado una hatua inayosubiri — kamilisha maombi yako kwenye wasifu wako"
     },
     "register": {
       "createAccount": "Tuma Maombi Sasa",

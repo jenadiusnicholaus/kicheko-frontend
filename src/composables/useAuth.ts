@@ -15,9 +15,10 @@ export const useAuth = () => {
     const redirect = route.query.redirect
     if (typeof redirect === 'string' && redirect.startsWith('/')) return redirect
 
-    // Staff/admin goes to admin dashboard; everyone else goes to public home
+    // Staff/admin goes to admin dashboard; everyone else lands on their
+    // profile — that's where they finish pending payments/steps.
     if (store.isAdmin) return { name: 'admin-dashboard' }
-    return { name: 'home' }
+    return { name: 'profile' }
   })
 
   const logout = async () => {

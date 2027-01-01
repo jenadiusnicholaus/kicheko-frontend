@@ -49,14 +49,16 @@
         </div>
       </div>
 
-      <!-- resume an unfinished application -->
-      <div class="px-6 sm:px-10 pb-8">
+      <!-- unfinished applications resume from the profile after login — the
+           hint only shows when a pending step actually exists (or the visitor
+           is logged out and we can't tell yet) -->
+      <div v-if="showResumeHint" class="px-6 sm:px-10 pb-8">
         <RouterLink
-          :to="{ name: 'login', query: { redirect: '/profile' } }"
-          class="inline-flex items-center gap-2 px-6 sm:px-8 py-3 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] active:scale-95 text-gray-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer"
+          :to="authStore.isAuthenticated ? { name: 'profile' } : { name: 'login' }"
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-500 hover:text-amber-700 transition-colors"
         >
-          <span class="material-icons text-lg">login</span>
-          <span>{{ t('taifa.home.closedLoginCta') }}</span>
+          <span class="material-icons text-base">login</span>
+          {{ authStore.isAuthenticated ? t('taifa.home.closedResumeHint') : t('taifa.home.closedLoginHint') }}
         </RouterLink>
       </div>
 
@@ -73,7 +75,25 @@
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useAuthStore } from '../stores/auth-store'
+import { useComedianApplicationsStore } from '../stores/comedian-applications'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
+const applicationsStore = useComedianApplicationsStore()
+
+onMounted(() => {
+  if (authStore.isAuthenticated) applicationsStore.fetchMyApplication().catch(() => {})
+})
+
+// Show the resume hint for logged-out visitors (they may have an unfinished
+// application we can't see) and for logged-in users missing the payment step.
+const showResumeHint = computed(() => {
+  if (!authStore.isAuthenticated) return true
+  if (!applicationsStore.myApplicationLoaded) return false
+  const app = applicationsStore.myApplication
+  return !!app && app.paymentStatus !== 'paid'
+})
 </script>

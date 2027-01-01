@@ -418,7 +418,6 @@
       "closedAuditionDate": "15 January 2027",
       "closedVenueLabel": "Venue",
       "closedVenueTba": "To be announced",
-      "closedLoginCta": "Log in to finish your application",
       "closedStayTuned": "Auditions in progress · next season coming soon",
       "step1Title": "1. Register Your Application",
       "step1Desc": "Fill your name, university and phone number — no payment needed.",
@@ -458,7 +457,9 @@
       "colShare": "Share",
       "colVotes": "Votes",
       "voteFooter": "Share of all paid votes · from {votes} votes / TSh {price} via mobile money",
-      "voteFooterNoPackages": "Share of all paid votes · via mobile money"
+      "voteFooterNoPackages": "Share of all paid votes · via mobile money",
+      "closedLoginHint": "Already applied? Log in to finish your payment or remaining steps",
+      "closedResumeHint": "You still have a pending step — finish your application from your profile"
     },
     "register": {
       "createAccount": "Apply Now",
