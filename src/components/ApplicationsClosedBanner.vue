@@ -69,9 +69,9 @@
       <div v-else-if="showResumeHint" class="px-6 sm:px-10 pb-8">
         <RouterLink
           :to="authStore.isAuthenticated ? { name: 'profile' } : { name: 'login' }"
-          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-500 hover:text-amber-700 transition-colors"
+          class="inline-flex items-center gap-2 rounded-xl border-2 border-gray-900 bg-white px-5 py-2.5 text-sm sm:text-base font-bold text-gray-900 shadow-sm transition-all hover:bg-gray-900 hover:text-white active:scale-95"
         >
-          <span class="material-icons text-base">login</span>
+          <span class="material-icons text-lg">login</span>
           {{ authStore.isAuthenticated ? t('taifa.home.closedResumeHint') : t('taifa.home.closedLoginHint') }}
         </RouterLink>
       </div>
