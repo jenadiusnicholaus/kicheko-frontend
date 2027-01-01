@@ -3,16 +3,6 @@
     class="flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12 mx-auto w-full text-center"
     :class="applicationsStore.cycleStatus === 'voting' ? 'max-w-none sm:px-8' : 'max-w-6xl'"
   >
-    <!-- Brand Logo with Sunburst Effect -->
-    <div class="mb-6 sm:mb-8 animate-fade-in">
-      <img
-        src="/image/WALL OF FAME LOGO GLOBAL TALENTS2027.png"
-        :alt="t('taifa.pages.pro.logoAlt')"
-        class="max-w-full mx-auto object-contain drop-shadow-sm hover:scale-102 transition-transform duration-300"
-        :class="applicationsStore.cycleStatus === 'open' ? 'w-48 sm:w-64' : 'w-40 sm:w-48'"
-      />
-    </div>
-
     <!-- Wait for the config before showing any state — the open CTA must
          never flash for a visitor who will only see a closed-phase view. -->
 
@@ -67,19 +57,6 @@
             </p>
           </div>
           <div class="flex shrink-0 items-center gap-2 text-[11px] font-semibold">
-            <span
-              class="inline-flex items-center gap-1 rounded-md border border-[#FEBF01]/30 bg-[#FEBF01]/10 px-2.5 py-1 text-[#FEBF01]"
-            >
-              <span class="material-icons text-xs">payments</span>
-              <template v-if="cheapestPackage">
-                {{
-                  t('taifa.home.packagesFrom', {
-                    votes: cheapestPackage.votes.toLocaleString(),
-                    price: cheapestPackage.price.toLocaleString(),
-                  })
-                }}
-              </template>
-            </span>
             <span
               v-if="applicationsStore.voteList.length"
               class="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 text-white/80"

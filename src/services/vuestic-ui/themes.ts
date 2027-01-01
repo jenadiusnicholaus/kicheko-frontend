@@ -1,7 +1,7 @@
 export default {
   presets: {
     light: {
-      primary: '#FEBF01',
+      primary: '#2fd10abb',
       secondary: '#18181b',
       backgroundPrimary: '#F4F6F8',
       backgroundSecondary: '#FFFFFF',

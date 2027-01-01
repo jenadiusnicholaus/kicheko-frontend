@@ -166,6 +166,12 @@
           v-if="route.path !== '/profile'"
           class="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 flex items-stretch gap-1 sm:gap-3 p-1 sm:p-1.5 bg-[#183153] rounded-2xl shadow-xl border border-white/10 w-[94vw] max-w-md sm:w-auto sm:max-w-[94vw]"
         >
+          <!-- Raised center logo — stays visible while scrolling -->
+          <img
+            src="/image/WALL OF FAME LOGO GLOBAL TALENTS2027.png"
+            alt=""
+            class="absolute -top-8 left-1/2 -translate-x-1/2 h-9 w-auto object-contain pointer-events-none drop-shadow-md"
+          />
           <RouterLink
             to="/"
             class="flex-1 sm:flex-none min-w-0 flex items-center justify-center px-2 sm:px-8 py-2 sm:py-3 rounded-xl text-[11px] sm:text-sm font-black tracking-wide leading-tight transition-all text-center"
