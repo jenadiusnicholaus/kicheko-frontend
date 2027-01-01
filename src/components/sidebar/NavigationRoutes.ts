@@ -75,6 +75,13 @@ export default {
       },
     },
     {
+      name: 'admin-site-config',
+      displayName: 'taifa.admin.siteConfig.nav',
+      meta: {
+        icon: 'tune',
+      },
+    },
+    {
       name: 'admin-nani-ni-nani',
       displayName: 'taifa.layout.naniNiNani',
       meta: {

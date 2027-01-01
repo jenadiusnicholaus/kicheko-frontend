@@ -496,6 +496,23 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       this.applicationFee = data?.application_fee ?? this.applicationFee
     },
 
+    /** Admin: patch any config fields (fees, window, celebration_*). */
+    async updateConfig(payload: Record<string, unknown>): Promise<void> {
+      const { data } = await http.patch('/application-config/', payload)
+      this.applicationsOpen = !!data?.applications_open
+      this.voteFee = data?.vote_fee ?? this.voteFee
+      this.applicationFee = data?.application_fee ?? this.applicationFee
+      const c = data?.celebration || {}
+      this.celebration = {
+        active: !!c.active,
+        emoji: c.emoji || '',
+        title: c.title || '',
+        titleSw: c.title_sw || '',
+        message: c.message || '',
+        messageSw: c.message_sw || '',
+      }
+    },
+
     /** Admin: move an application through audition levels 1-4. */
     async setAuditionLevel(id: string, level: number): Promise<void> {
       const { data } = await http.post(`/applications/${id}/set-level/`, { level })

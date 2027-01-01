@@ -1028,7 +1028,30 @@
       "credentialsEmail": "Barua pepe",
       "credentialsEmailSent": "Barua pepe imetumwa kwa mwombaji.",
       "credentialsEmailFailed": "ONYO: barua pepe haikutumwa — shiriki taarifa hizi na mwombaji mwenyewe.",
-      "credentialsSendFailed": "Imeshindwa kutuma taarifa. Jaribu tena."
+      "credentialsSendFailed": "Imeshindwa kutuma taarifa. Jaribu tena.",
+      "siteConfig": {
+        "nav": "Mipangilio ya Tovuti",
+        "title": "Mipangilio ya Tovuti",
+        "subtitle": "Mipangilio ya tovuti kwa wageni — dirisha la maombi, ada, kibao cha sherehe",
+        "windowSection": "Dirisha la Maombi & Ada",
+        "windowOpen": "Maombi yamefunguliwa — wageni wanajisajili",
+        "windowClosed": "Maombi yamefungwa — wageni wanaona kibao cha kufungwa",
+        "appFee": "Ada ya maombi (TZS)",
+        "voteFee": "Ada ya kura (TZS)",
+        "celebrationSection": "Kibao cha Sherehe",
+        "celebrationOn": "Sherehe IMEWASHWA — kibao cha sherehe kinaonekana",
+        "celebrationOff": "Sherehe IMEZIMWA — hakuna kibao",
+        "emoji": "Emoji (mf. 🎆 🎄 🌙)",
+        "titleEn": "Kichwa (English)",
+        "titleSw": "Kichwa (Kiswahili)",
+        "messageEn": "Ujumbe (English) — si lazima",
+        "messageSw": "Ujumbe (Kiswahili) — si lazima",
+        "previewTitle": "Kichwa cha sherehe",
+        "save": "Hifadhi",
+        "saving": "Inahifadhi…",
+        "saved": "Mipangilio imehifadhiwa",
+        "saveFailed": "Imeshindikana kuhifadhi — jaribu tena"
+      }
     },
     "alerts": {
       "dismiss": "Funga tangazo"

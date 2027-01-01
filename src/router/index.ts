@@ -161,6 +161,11 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../pages/admin/alerts/PublicAlertsPage.vue'),
       },
       {
+        name: 'admin-site-config',
+        path: 'site-config',
+        component: () => import('../pages/admin/site-config/SiteConfigPage.vue'),
+      },
+      {
         name: 'admin-videos',
         path: 'videos',
         redirect: { name: 'admin-applications' },

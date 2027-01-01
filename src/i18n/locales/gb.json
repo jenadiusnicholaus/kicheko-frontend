@@ -1136,7 +1136,30 @@
       "credentialsEmail": "Email",
       "credentialsEmailSent": "Email sent to the applicant.",
       "credentialsEmailFailed": "WARNING: email could not be sent — share these details with the applicant manually.",
-      "credentialsSendFailed": "Failed to send credentials. Please try again."
+      "credentialsSendFailed": "Failed to send credentials. Please try again.",
+      "siteConfig": {
+        "nav": "Site Config",
+        "title": "Site Configuration",
+        "subtitle": "Public-facing site settings — application window, fees, celebration banner",
+        "windowSection": "Application Window & Fees",
+        "windowOpen": "Applications are OPEN — visitors can register",
+        "windowClosed": "Applications are CLOSED — visitors see the closed banner",
+        "appFee": "Application fee (TZS)",
+        "voteFee": "Vote fee (TZS)",
+        "celebrationSection": "Celebration Banner",
+        "celebrationOn": "Celebration ON — festive strip shows on public pages",
+        "celebrationOff": "Celebration OFF — no festive strip",
+        "emoji": "Emoji (e.g. 🎆 🎄 🌙)",
+        "titleEn": "Title (English)",
+        "titleSw": "Title (Swahili)",
+        "messageEn": "Message (English) — optional",
+        "messageSw": "Message (Swahili) — optional",
+        "previewTitle": "Celebration title",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Settings saved",
+        "saveFailed": "Could not save — try again"
+      }
     },
     "alerts": {
       "dismiss": "Dismiss alert"
