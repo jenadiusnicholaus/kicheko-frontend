@@ -492,7 +492,7 @@ const uniValueLabels = {
     const { ctx, data } = chart
     ctx.save()
     ctx.font = 'bold 10px sans-serif'
-    ctx.fillStyle = getColor('textSecondary')
+    ctx.fillStyle = getColor('textPrimary')
     chart.getDatasetMeta(0).data.forEach((bar: any, i: number) => {
       const value = data.datasets[0].data[i] as number
       const pct = total ? Math.round((value / total) * 1000) / 10 : 0
@@ -519,8 +519,14 @@ const uniChartOptions = {
     },
   },
   scales: {
-    x: { ticks: { precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,.15)' } },
-    y: { ticks: { font: { size: 10 } }, grid: { display: false } },
+    x: {
+      ticks: { precision: 0, font: { size: 11, weight: 'bold' as const }, color: getColor('textPrimary') },
+      grid: { color: 'rgba(148,163,184,.15)' },
+    },
+    y: {
+      ticks: { font: { size: 11, weight: 'bold' as const }, color: getColor('textPrimary') },
+      grid: { display: false },
+    },
   },
 }
 
@@ -620,7 +626,17 @@ const doughnutOptions = {
   responsive: true,
   maintainAspectRatio: false,
   cutout: '62%',
-  plugins: { legend: { position: 'bottom' as const, labels: { boxWidth: 10, font: { size: 10 }, padding: 12 } } },
+  plugins: {
+    legend: {
+      position: 'bottom' as const,
+      labels: {
+        boxWidth: 10,
+        font: { size: 11, weight: 'bold' as const },
+        color: getColor('textPrimary'),
+        padding: 12,
+      },
+    },
+  },
 }
 
 const lineChartOptions = {
@@ -628,8 +644,15 @@ const lineChartOptions = {
   maintainAspectRatio: false,
   plugins: { legend: { display: false } },
   scales: {
-    x: { ticks: { font: { size: 10 } }, grid: { display: false } },
-    y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,.15)' } },
+    x: {
+      ticks: { font: { size: 11, weight: 'bold' as const }, color: getColor('textPrimary') },
+      grid: { display: false },
+    },
+    y: {
+      beginAtZero: true,
+      ticks: { precision: 0, font: { size: 11, weight: 'bold' as const }, color: getColor('textPrimary') },
+      grid: { color: 'rgba(148,163,184,.15)' },
+    },
   },
 }
 

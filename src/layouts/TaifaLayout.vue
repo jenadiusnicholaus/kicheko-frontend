@@ -4,7 +4,7 @@
   >
     <!-- Top Header Bar -->
     <header
-      class="w-full bg-[#183153] text-white px-3 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between shadow-md z-30"
+      class="relative w-full bg-[#183153] text-white px-3 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between shadow-md z-30"
     >
       <!-- Left: Logo -->
       <div class="flex items-center gap-3 sm:gap-4">
@@ -17,6 +17,15 @@
           <img src="/taifa/taifa_logo.png" alt="Taifa House" class="w-full h-full object-cover rounded-full" />
         </RouterLink>
       </div>
+
+      <!-- Center: Wall of Fame logo — visible and centered in the header -->
+      <RouterLink to="/" class="absolute left-1/2 -translate-x-1/2 flex items-center" title="Wall of Fame">
+        <img
+          src="/image/WALL OF FAME LOGO GLOBAL TALENTS2027.png"
+          alt="Wall of Fame"
+          class="h-10 sm:h-12 w-auto object-contain drop-shadow-md"
+        />
+      </RouterLink>
 
       <!-- Right: Language Toggle & User Auth Action -->
       <div class="flex items-center gap-2 sm:gap-3">

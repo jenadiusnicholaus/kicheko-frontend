@@ -570,11 +570,11 @@ const chartOptions: ChartOptions<'bar'> = {
     x: {
       beginAtZero: true,
       grid: { color: 'rgba(148,163,184,0.15)' },
-      ticks: { font: { size: 10 }, color: '#9CA3AF' },
+      ticks: { font: { size: 11, weight: 'bold' }, color: getColor('textPrimary') },
     },
     y: {
       grid: { display: false },
-      ticks: { font: { size: 11 }, color: '#6B7280' },
+      ticks: { font: { size: 12, weight: 'bold' }, color: getColor('textPrimary') },
     },
   },
 }
