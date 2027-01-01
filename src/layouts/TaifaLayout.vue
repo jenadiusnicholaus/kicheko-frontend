@@ -194,6 +194,33 @@
         class="fixed bottom-0 left-0 right-0 z-40 w-full h-5 sm:h-7 bg-repeat-x bg-contain shadow-inner pointer-events-none"
         style="background-image: url('/taifa/african_ribbon.png')"
       ></div>
+
+      <!-- Social media — visible, clickable links at the bottom edge -->
+      <div
+        class="fixed bottom-6 sm:bottom-8 right-3 sm:right-5 z-50 flex items-center gap-3 px-3.5 py-2 rounded-full bg-white dark:bg-slate-800 ring-1 ring-black/10 dark:ring-white/10 shadow-lg"
+      >
+        <a
+          href="https://www.instagram.com/walloffameupdate"
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#183153] dark:text-slate-200 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+            <path
+              d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-1 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4 1.3-.1 1.7-.1 4.9-.1zm0 1.8c-3.1 0-3.5 0-4.8.1-1.1.1-1.7.2-2.1.4-.5.2-.9.4-1.2.8-.4.4-.6.7-.8 1.2-.2.4-.3 1-.4 2.1-.1 1.3-.1 1.7-.1 4.8s0 3.5.1 4.8c.1 1.1.2 1.7.4 2.1.2.5.4.9.8 1.2.4.4.7.6 1.2.8.4.2 1 .3 2.1.4 1.3.1 1.7.1 4.8.1s3.5 0 4.8-.1c1.1-.1 1.7-.2 2.1-.4.5-.2.9-.4 1.2-.8.4-.4.6-.7.8-1.2.2-.4.3-1 .4-2.1.1-1.3.1-1.7.1-4.8s0-3.5-.1-4.8c-.1-1.1-.2-1.7-.4-2.1-.2-.5-.4-.9-.8-1.2-.4-.4-.7-.6-1.2-.8-.4-.2-1-.3-2.1-.4-1.3-.1-1.7-.1-4.8-.1zm0 3a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm5.1-8.3a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"
+            />
+          </svg>
+          <span>@walloffameupdate</span>
+        </a>
+        <span class="w-px h-3.5 bg-black/15 dark:bg-white/15"></span>
+        <a
+          href="mailto:info@taifahouse.tz"
+          class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#183153] dark:text-slate-200 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+        >
+          <span class="material-icons text-sm shrink-0">mail</span>
+          <span>info@taifahouse.tz</span>
+        </a>
+      </div>
     </main>
   </div>
 </template>

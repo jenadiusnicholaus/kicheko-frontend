@@ -7,7 +7,7 @@
     <div class="flex flex-col items-center gap-4 px-4 pt-6 pb-2">
       <RouterLink to="/wall-of-fame" class="inline-flex items-center justify-center" @click="selectedArticle = null">
         <img
-          src="/image/WALL OF FAME LOGO.png"
+          src="/image/WALL OF FAME LOGO GLOBAL TALENTS2027.png"
           :alt="t('taifa.wall.title')"
           class="h-36 sm:h-48 w-auto object-contain drop-shadow-sm"
         />
