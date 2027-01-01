@@ -1,5 +1,8 @@
 <template>
-  <div class="flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12 max-w-6xl mx-auto w-full text-center">
+  <div
+    class="flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12 mx-auto w-full text-center"
+    :class="applicationsStore.cycleStatus === 'voting' ? 'max-w-none sm:px-8' : 'max-w-6xl'"
+  >
     <!-- Brand Logo with Sunburst Effect -->
     <div class="mb-6 sm:mb-8 animate-fade-in">
       <img
@@ -39,152 +42,220 @@
          through auditions, ranked by paid votes -->
     <section
       v-else-if="applicationsStore.configLoaded && applicationsStore.cycleStatus === 'voting'"
-      class="w-full max-w-5xl mb-24 overflow-hidden rounded-2xl bg-white dark:bg-zinc-900 ring-1 ring-black/5 dark:ring-white/10 shadow-[0_12px_40px_rgba(15,23,42,0.08)] text-left"
+      class="w-full mb-24 grid gap-4 lg:grid-cols-2 items-start text-left"
     >
-      <!-- Header -->
-      <header
-        class="flex flex-col gap-3 bg-gradient-to-r from-[#1B2A4A] to-[#0F1A30] px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10"
+      <!-- Left card: contestant list -->
+      <div
+        class="overflow-hidden rounded-2xl bg-white dark:bg-zinc-900 ring-1 ring-black/5 dark:ring-white/10 shadow-[0_12px_40px_rgba(15,23,42,0.08)]"
       >
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
-              {{ t('taifa.home.liveLabel') }}
+        <!-- Header -->
+        <header
+          class="flex flex-col gap-3 bg-gradient-to-r from-[#1B2A4A] to-[#0F1A30] px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
+                {{ t('taifa.home.liveLabel') }}
+              </span>
+            </div>
+            <h1 class="mt-1 truncate text-lg font-bold tracking-tight text-white sm:text-xl">
+              {{
+                applicationsStore.voteBatches.length === 1
+                  ? applicationsStore.voteBatches[0].title
+                  : t('taifa.home.voteTitle')
+              }}
+            </h1>
+            <p class="mt-0.5 text-xs text-white/50">
+              {{ t('taifa.home.voteSubtitle') }}
+            </p>
+          </div>
+          <div class="flex shrink-0 items-center gap-2 text-[11px] font-semibold">
+            <span
+              class="inline-flex items-center gap-1 rounded-md border border-[#FEBF01]/30 bg-[#FEBF01]/10 px-2.5 py-1 text-[#FEBF01]"
+            >
+              <span class="material-icons text-xs">payments</span>
+              <template v-if="cheapestPackage">
+                {{
+                  t('taifa.home.packagesFrom', {
+                    votes: cheapestPackage.votes.toLocaleString(),
+                    price: cheapestPackage.price.toLocaleString(),
+                  })
+                }}
+              </template>
+            </span>
+            <span
+              v-if="applicationsStore.voteList.length"
+              class="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 text-white/80"
+            >
+              <span class="material-icons text-xs">groups</span>
+              <span class="tabular-nums">{{ applicationsStore.voteList.length }}</span>
+              {{ t('taifa.home.contestantsShort') }}
             </span>
           </div>
-          <h1 class="mt-1 truncate text-lg font-bold tracking-tight text-white sm:text-xl">
-            {{
-              applicationsStore.voteBatches.length === 1
-                ? applicationsStore.voteBatches[0].title
-                : t('taifa.home.voteTitle')
-            }}
-          </h1>
-          <p class="mt-0.5 text-xs text-white/50">
-            {{ t('taifa.home.voteSubtitle') }}
-          </p>
+        </header>
+
+        <div v-if="isLoading" class="flex items-center justify-center py-20 text-gray-400">
+          <span class="material-icons animate-spin text-3xl">sync</span>
         </div>
-        <div class="flex shrink-0 items-center gap-2 text-[11px] font-semibold">
-          <span
-            class="inline-flex items-center gap-1 rounded-md border border-[#FEBF01]/30 bg-[#FEBF01]/10 px-2.5 py-1 text-[#FEBF01]"
-          >
-            <span class="material-icons text-xs">payments</span>
-            <template v-if="cheapestPackage">
-              {{
-                t('taifa.home.packagesFrom', {
-                  votes: cheapestPackage.votes.toLocaleString(),
-                  price: cheapestPackage.price.toLocaleString(),
-                })
-              }}
-            </template>
-          </span>
-          <span
-            v-if="applicationsStore.voteList.length"
-            class="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 text-white/80"
-          >
-            <span class="material-icons text-xs">groups</span>
-            <span class="tabular-nums">{{ applicationsStore.voteList.length }}</span>
-            {{ t('taifa.home.contestantsShort') }}
-          </span>
+
+        <div v-else-if="applicationsStore.voteBatches.length === 0" class="py-16 text-center text-gray-400">
+          <span class="material-icons mb-3 text-5xl text-gray-300">how_to_vote</span>
+          <p class="text-sm font-semibold">{{ t('taifa.home.voteEmpty') }}</p>
         </div>
-      </header>
 
-      <div v-if="isLoading" class="flex items-center justify-center py-20 text-gray-400">
-        <span class="material-icons animate-spin text-3xl">sync</span>
-      </div>
-
-      <div v-else-if="applicationsStore.voteBatches.length === 0" class="py-16 text-center text-gray-400">
-        <span class="material-icons mb-3 text-5xl text-gray-300">how_to_vote</span>
-        <p class="text-sm font-semibold">{{ t('taifa.home.voteEmpty') }}</p>
-      </div>
-
-      <!-- Leaderboards -->
-      <div v-else class="divide-y divide-gray-100 dark:divide-zinc-800">
-        <section v-for="batch in applicationsStore.voteBatches" :key="batch.id">
-          <header
-            class="flex items-center justify-between gap-3 border-b border-gray-100 bg-gray-50/60 px-3 py-3 dark:border-zinc-800 dark:bg-zinc-800/40 sm:px-10"
-          >
-            <div class="flex min-w-0 items-center gap-2.5">
-              <span class="h-4 w-1 shrink-0 rounded-full bg-[#FEBF01]"></span>
-              <h2 class="truncate text-sm font-bold tracking-wide text-gray-800 dark:text-gray-100">
-                {{ batch.title }}
-              </h2>
-            </div>
-            <span
-              class="shrink-0 rounded-md bg-[#FEBF01]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#8A6800] dark:text-[#FEBF01]"
+        <!-- Leaderboards -->
+        <div v-else class="divide-y divide-gray-100 dark:divide-zinc-800">
+          <section v-for="batch in applicationsStore.voteBatches" :key="batch.id">
+            <header
+              class="flex items-center justify-between gap-3 border-b border-gray-100 bg-gray-50/60 px-3 py-3 dark:border-zinc-800 dark:bg-zinc-800/40 sm:px-10"
             >
-              {{ t('taifa.admin.batches.levelValue', { level: batch.level }) }}
-            </span>
-          </header>
-          <table class="w-full table-fixed text-left">
-            <thead>
-              <tr class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                <th scope="col" class="w-8 py-2 pl-3 sm:w-20 sm:pl-10">#</th>
-                <th scope="col" class="py-2 pr-2 sm:pr-3">{{ t('taifa.home.colComedian') }}</th>
-                <th scope="col" class="w-16 py-2 pr-2 text-right sm:w-20 sm:pr-3">{{ t('taifa.home.colVotes') }}</th>
-                <th scope="col" class="w-14 py-2 pr-3 min-[420px]:w-[7.5rem] sm:w-40 sm:pr-10">
-                  <span class="sr-only">{{ t('taifa.home.vote') }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
-              <tr
-                v-for="(applicant, index) in batch.applicants"
-                :key="applicant.id"
-                class="transition-colors hover:bg-gray-50/80 dark:hover:bg-zinc-800/40"
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="h-4 w-1 shrink-0 rounded-full bg-[#FEBF01]"></span>
+                <h2 class="truncate text-sm font-bold tracking-wide text-gray-800 dark:text-gray-100">
+                  {{ batch.title }}
+                </h2>
+              </div>
+              <span
+                class="shrink-0 rounded-md bg-[#FEBF01]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#8A6800] dark:text-[#FEBF01]"
               >
-                <td class="py-3 pl-3 text-sm font-bold tabular-nums text-gray-500 sm:pl-10">
-                  {{ ranksFor(batch.applicants)[index] }}
-                </td>
-                <td class="py-3 pr-2 sm:pr-3">
-                  <p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ applicant.name }}</p>
-                  <p class="truncate text-xs text-gray-500 dark:text-gray-400">
-                    {{ applicant.university || applicant.universityCode }}
-                  </p>
-                </td>
-                <td class="py-3 pr-2 text-right tabular-nums sm:pr-3">
-                  <p class="text-sm font-bold text-gray-900 dark:text-white">
-                    {{ sharePercent(applicant.votes, batch.applicants) }}%
-                  </p>
-                  <p class="text-[11px] text-gray-400">
-                    {{ applicant.votes.toLocaleString() }} {{ t('taifa.home.votes') }}
-                  </p>
-                </td>
-                <td class="py-3 pr-3 text-right sm:pr-10">
-                  <button
-                    type="button"
-                    class="inline-flex h-9 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg border border-[#1B2A4A]/15 px-2 text-xs font-semibold text-[#1B2A4A] transition-all hover:border-[#FEBF01] hover:bg-[#FEBF01] hover:text-gray-950 active:scale-95 dark:border-white/15 dark:text-white sm:px-4"
-                    :aria-label="t('taifa.home.vote')"
-                    @click="openVoteModal(applicant)"
-                  >
-                    <span class="material-icons text-base">how_to_vote</span>
-                    <span class="hidden min-[420px]:inline">{{ t('taifa.home.vote') }}</span>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+                {{ t('taifa.admin.batches.levelValue', { level: batch.level }) }}
+              </span>
+            </header>
+            <table class="w-full table-fixed text-left">
+              <thead>
+                <tr class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                  <th scope="col" class="w-8 py-2 pl-3 sm:w-20 sm:pl-10">#</th>
+                  <th scope="col" class="py-2 pr-2 sm:pr-3">{{ t('taifa.home.colComedian') }}</th>
+                  <th scope="col" class="w-16 py-2 pr-2 text-right sm:w-20 sm:pr-3">{{ t('taifa.home.colVotes') }}</th>
+                  <th scope="col" class="w-14 py-2 pr-3 min-[420px]:w-[7.5rem] sm:w-40 sm:pr-10">
+                    <span class="sr-only">{{ t('taifa.home.vote') }}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                <tr
+                  v-for="(applicant, index) in batch.applicants"
+                  :key="applicant.id"
+                  class="transition-colors hover:bg-gray-50/80 dark:hover:bg-zinc-800/40"
+                >
+                  <td class="py-3 pl-3 text-sm font-bold tabular-nums text-gray-500 sm:pl-10">
+                    {{ ranksFor(batch.applicants)[index] }}
+                  </td>
+                  <td class="py-3 pr-2 sm:pr-3">
+                    <p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ applicant.name }}</p>
+                    <p class="truncate text-xs text-gray-500 dark:text-gray-400">
+                      {{ applicant.university || applicant.universityCode }}
+                    </p>
+                  </td>
+                  <td class="py-3 pr-2 text-right tabular-nums sm:pr-3">
+                    <p class="text-sm font-bold text-gray-900 dark:text-white">
+                      {{ sharePercent(applicant.votes, batch.applicants) }}%
+                    </p>
+                    <p class="text-[11px] text-gray-400">
+                      {{ applicant.votes.toLocaleString() }} {{ t('taifa.home.votes') }}
+                    </p>
+                  </td>
+                  <td class="py-3 pr-3 text-right sm:pr-10">
+                    <button
+                      type="button"
+                      class="inline-flex h-9 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg border border-[#1B2A4A]/15 px-2 text-xs font-semibold text-[#1B2A4A] transition-all hover:border-[#FEBF01] hover:bg-[#FEBF01] hover:text-gray-950 active:scale-95 dark:border-white/15 dark:text-white sm:px-4"
+                      :aria-label="t('taifa.home.vote')"
+                      @click="openVoteModal(applicant)"
+                    >
+                      <span class="material-icons text-base">how_to_vote</span>
+                      <span class="hidden min-[420px]:inline">{{ t('taifa.home.vote') }}</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <!-- Footer -->
+        <footer
+          class="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-gray-100 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-900 px-3 sm:px-10 py-4"
+        >
+          <p class="text-[11px] text-gray-500 dark:text-gray-400">
+            {{
+              cheapestPackage
+                ? t('taifa.home.voteFooter', {
+                    votes: cheapestPackage.votes.toLocaleString(),
+                    price: cheapestPackage.price.toLocaleString(),
+                  })
+                : t('taifa.home.voteFooterNoPackages')
+            }}
+          </p>
+          <div class="flex items-center gap-2">
+            <img src="/taifa/taifa_logo.png" alt="Taifa House" class="h-6 w-6 rounded-full object-cover" />
+            <span class="text-[11px] font-semibold text-gray-600 dark:text-gray-300">Taifa House</span>
+          </div>
+        </footer>
       </div>
 
-      <!-- Footer -->
-      <footer
-        class="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-gray-100 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-900 px-3 sm:px-10 py-4"
+      <!-- Right card: stats + vote share graph -->
+      <aside
+        class="overflow-hidden rounded-2xl bg-white dark:bg-zinc-900 ring-1 ring-black/5 dark:ring-white/10 shadow-[0_12px_40px_rgba(15,23,42,0.08)] p-4 sm:p-6 w-full"
       >
-        <p class="text-[11px] text-gray-500 dark:text-gray-400">
-          {{
-            cheapestPackage
-              ? t('taifa.home.voteFooter', {
-                  votes: cheapestPackage.votes.toLocaleString(),
-                  price: cheapestPackage.price.toLocaleString(),
-                })
-              : t('taifa.home.voteFooterNoPackages')
-          }}
+        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-400 mb-3">
+          {{ t('taifa.home.statsTitle') }}
         </p>
-        <div class="flex items-center gap-2">
-          <img src="/taifa/taifa_logo.png" alt="Taifa House" class="h-6 w-6 rounded-full object-cover" />
-          <span class="text-[11px] font-semibold text-gray-600 dark:text-gray-300">Taifa House</span>
+
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <div class="rounded-xl bg-gray-50 dark:bg-zinc-800 px-3 py-2.5">
+            <p class="text-lg font-black tabular-nums text-gray-900 dark:text-white leading-tight">
+              {{ totalVotesAll.toLocaleString() }}
+            </p>
+            <p class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+              {{ t('taifa.home.totalVotes') }}
+            </p>
+          </div>
+          <div class="rounded-xl bg-gray-50 dark:bg-zinc-800 px-3 py-2.5">
+            <p class="text-lg font-black tabular-nums text-gray-900 dark:text-white leading-tight">
+              {{ allApplicants.length }}
+            </p>
+            <p class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+              {{ t('taifa.home.contestantsShort') }}
+            </p>
+          </div>
         </div>
-      </footer>
+
+        <div
+          v-if="leader"
+          class="rounded-xl ring-1 ring-[#FEBF01]/40 bg-[#FEBF01]/10 px-3 py-2.5 mb-5 flex items-center gap-2.5"
+        >
+          <span class="material-icons text-[#8A6800] dark:text-[#FEBF01] text-xl">emoji_events</span>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-black text-gray-900 dark:text-white">{{ leader.name }}</p>
+            <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums">
+              {{ t('taifa.home.leading') }} · {{ leader.votes.toLocaleString() }} {{ t('taifa.home.votes') }} ({{
+                sharePercent(leader.votes, allApplicants)
+              }}%)
+            </p>
+          </div>
+        </div>
+
+        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-400 mb-2">
+          {{ t('taifa.home.voteShare') }}
+        </p>
+        <div class="flex flex-col gap-2.5">
+          <div v-for="applicant in rankedApplicants.slice(0, 10)" :key="applicant.id" class="min-w-0">
+            <div class="flex items-baseline justify-between gap-2 mb-0.5">
+              <p class="truncate text-xs font-semibold text-gray-700 dark:text-gray-300">{{ applicant.name }}</p>
+              <p class="shrink-0 text-[10px] font-bold tabular-nums text-gray-400">
+                {{ sharePercent(applicant.votes, allApplicants) }}%
+              </p>
+            </div>
+            <div class="h-2.5 rounded-full bg-gray-100 dark:bg-zinc-800 overflow-hidden">
+              <div
+                class="h-full rounded-full bg-[#FEBF01] transition-all duration-500"
+                :style="{ width: barWidth(applicant.votes) + '%' }"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </aside>
     </section>
 
     <!-- Other non-open phases (closed / orientation / audition): poster banner -->
@@ -473,6 +544,16 @@ const sharePercent = (votes: number, applicants: VoteListApplicant[]) => {
 /** Competition ranking — tied vote counts share the same rank. */
 const ranksFor = (applicants: VoteListApplicant[]) =>
   applicants.map((applicant) => 1 + applicants.filter((other) => other.votes > applicant.votes).length)
+
+// ── Leaderboard stats (right sidebar) ─────────────────────────
+const allApplicants = computed(() => applicationsStore.voteBatches.flatMap((b) => b.applicants))
+const totalVotesAll = computed(() => allApplicants.value.reduce((sum, a) => sum + a.votes, 0))
+const rankedApplicants = computed(() => [...allApplicants.value].sort((a, b) => b.votes - a.votes))
+const leader = computed(() => rankedApplicants.value[0] || null)
+const barWidth = (votes: number) => {
+  const max = rankedApplicants.value[0]?.votes || 0
+  return max > 0 ? Math.max(4, Math.round((votes / max) * 100)) : 0
+}
 
 // ── Paid vote modal ───────────────────────────────────────────
 type Step = 'form' | 'waiting' | 'done' | 'failed' | 'pending'
