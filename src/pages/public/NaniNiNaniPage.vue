@@ -251,13 +251,13 @@
               <span class="material-icons animate-spin text-2xl">sync</span>
             </div>
             <template v-else>
-              <!-- Vote package picker -->
-              <div v-if="votePackages.length" class="flex flex-col gap-2 mb-3">
+              <!-- Vote bundle cards + custom count -->
+              <div class="grid grid-cols-2 gap-2 mb-3">
                 <button
                   v-for="pkg in votePackages"
                   :key="pkg.id"
                   type="button"
-                  class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left border transition-all"
+                  class="flex flex-col items-start gap-0.5 px-3.5 py-2.5 rounded-xl text-left border transition-all"
                   :class="
                     selectedPackageId === pkg.id
                       ? 'bg-[#FEBF01] border-[#FEBF01] text-gray-950'
@@ -265,19 +265,47 @@
                   "
                   @click="selectedPackageId = pkg.id"
                 >
-                  <span class="text-sm font-bold">{{ pkg.name }}</span>
-                  <span class="text-xs font-bold tabular-nums whitespace-nowrap">
-                    {{ pkg.votes.toLocaleString() }} {{ t('taifa.nani.votes') }} · TSh
-                    {{ pkg.price.toLocaleString() }}
+                  <span class="text-sm font-black tabular-nums">
+                    {{ pkg.votes.toLocaleString() }} {{ t('taifa.nani.votes') }}
+                  </span>
+                  <span
+                    class="text-xs font-bold tabular-nums"
+                    :class="selectedPackageId === pkg.id ? 'text-gray-800' : 'text-gray-400'"
+                  >
+                    TSh {{ pkg.price.toLocaleString() }}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="flex flex-col items-start gap-0.5 px-3.5 py-2.5 rounded-xl text-left border border-dashed transition-all"
+                  :class="
+                    isCustomVotes
+                      ? 'bg-[#FEBF01] border-[#FEBF01] text-gray-950'
+                      : 'border-gray-300 dark:border-zinc-600 text-gray-600 dark:text-gray-300 hover:border-[#FEBF01]'
+                  "
+                  @click="selectedPackageId = 'custom'"
+                >
+                  <span class="text-sm font-black">{{ t('taifa.nani.customBundle') }}</span>
+                  <span class="text-xs font-bold" :class="isCustomVotes ? 'text-gray-800' : 'text-gray-400'">
+                    {{ t('taifa.nani.perVoteRate', { fee: applicationsStore.voteFee.toLocaleString() }) }}
                   </span>
                 </button>
               </div>
-              <p v-else class="text-xs font-bold text-amber-600 dark:text-amber-400 mb-4">
-                {{ t('taifa.nani.packagesUnavailable') }}
-              </p>
+
+              <div v-if="isCustomVotes" class="mb-3">
+                <input
+                  v-model.number="customVotes"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  step="1"
+                  :placeholder="t('taifa.nani.customVotesPlaceholder')"
+                  class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-sm font-bold tabular-nums text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FEBF01]"
+                />
+              </div>
 
               <!-- Quantity stepper -->
-              <div v-if="votePackages.length" class="flex items-center justify-center gap-3 mb-4">
+              <div v-if="selectedPackage" class="flex items-center justify-center gap-3 mb-4">
                 <button
                   type="button"
                   class="w-8 h-8 rounded-lg border border-gray-200 dark:border-zinc-700 text-sm font-black text-gray-700 dark:text-gray-200 disabled:opacity-40 hover:border-[#FEBF01] transition-all"
@@ -301,7 +329,7 @@
 
               <!-- Amount Box -->
               <div
-                v-if="votePackages.length"
+                v-if="canChooseBundle"
                 class="p-4 rounded-2xl bg-[#EBF4FE] dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 mb-4 text-center"
               >
                 <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">{{
@@ -316,9 +344,8 @@
 
             <div class="space-y-2">
               <button
-                v-if="votePackages.length"
                 type="button"
-                :disabled="!selectedPackage"
+                :disabled="!canChooseBundle"
                 class="w-full py-3.5 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] text-gray-950 font-black text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 @click="voteFormStep = 'pay'"
               >
@@ -351,7 +378,10 @@
                     })
                   }}
                 </template>
-                <template v-else>{{ t('taifa.nani.packagesUnavailable') }}</template>
+                <template v-else>
+                  {{ totalVotes.toLocaleString() }} {{ t('taifa.nani.votes') }} · TSh
+                  {{ voteTotal.toLocaleString() }}
+                </template>
               </span>
               <button
                 type="button"
@@ -518,6 +548,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useNaniNiNaniStore, type Contestant, type BattleRound } from '../../stores/nani-ni-nani'
+import { useComedianApplicationsStore } from '../../stores/comedian-applications'
 import { useUniversitiesStore } from '../../stores/universities'
 import { useVotePackagesStore } from '../../stores/vote-packages'
 import type { VotePackage } from '../../stores/vote-packages'
@@ -530,6 +561,7 @@ const { t } = useI18n()
 const naniStore = useNaniNiNaniStore()
 const uniStore = useUniversitiesStore()
 const packagesStore = useVotePackagesStore()
+const applicationsStore = useComedianApplicationsStore()
 
 const votePackages = computed(() => packagesStore.forPurpose('nani'))
 const cheapestPackage = computed<VotePackage | null>(() =>
@@ -545,10 +577,13 @@ onMounted(() => {
       selectedPackageId.value = draft.packageId || ''
       const qty = Number(draft.quantity)
       if (qty >= 1 && qty <= 100) voteQuantity.value = qty
+      const custom = Math.floor(Number(draft.customVotes))
+      if (custom >= 1) customVotes.value = custom
     }
   } catch {
     /* ignore storage access error */
   }
+  applicationsStore.fetchConfig()
   packagesStore.fetchPackages('nani')
   naniStore.fetchActiveBattle()
   naniStore.fetchBattles()
@@ -765,22 +800,35 @@ const voteSuccessMessage = ref('')
 const voteDoneText = ref('')
 
 // Payer picks a vote bundle — backend charges package.price x quantity
-// and credits package.votes x quantity.
+// and credits package.votes x quantity — or a custom vote count priced at
+// the configured per-vote fee ('custom' selection).
 const selectedPackageId = ref('')
 const voteQuantity = ref(1)
+const customVotes = ref(0)
 const voteFormStep = ref<'bundle' | 'pay'>('bundle')
-const selectedPackage = computed(() => votePackages.value.find((p) => p.id === selectedPackageId.value) || null)
-const totalVotes = computed(() => (selectedPackage.value?.votes || 0) * voteQuantity.value)
-const voteTotal = computed(() => (selectedPackage.value?.price || 0) * voteQuantity.value)
-const canPayVote = computed(() => !!selectedPackage.value && voterPhone.value.replace(/\D/g, '').length >= 9)
+const isCustomVotes = computed(() => selectedPackageId.value === 'custom')
+const customVotesCount = computed(() => Math.max(0, Math.floor(Number(customVotes.value) || 0)))
+const selectedPackage = computed(() =>
+  isCustomVotes.value ? null : votePackages.value.find((p) => p.id === selectedPackageId.value) || null,
+)
+const totalVotes = computed(() =>
+  isCustomVotes.value ? customVotesCount.value : (selectedPackage.value?.votes || 0) * voteQuantity.value,
+)
+const voteTotal = computed(() =>
+  isCustomVotes.value
+    ? customVotesCount.value * applicationsStore.voteFee
+    : (selectedPackage.value?.price || 0) * voteQuantity.value,
+)
+const canChooseBundle = computed(() => (isCustomVotes.value ? totalVotes.value >= 1 : !!selectedPackage.value))
+const canPayVote = computed(() => canChooseBundle.value && voterPhone.value.replace(/\D/g, '').length >= 9)
 
 // Preselect the first package once the list loads; also repairs a stale
-// draft packageId that no longer exists.
+// draft packageId that no longer exists. 'custom' stays untouched.
 watch(
   votePackages,
   (list) => {
-    if (!list.some((p) => p.id === selectedPackageId.value)) {
-      selectedPackageId.value = list[0]?.id || ''
+    if (selectedPackageId.value !== 'custom' && !list.some((p) => p.id === selectedPackageId.value)) {
+      selectedPackageId.value = list[0]?.id || 'custom'
     }
   },
   { immediate: true },
@@ -794,9 +842,9 @@ watch(voterPhone, (v) => {
     /* ignore storage access error */
   }
 })
-watch([selectedPackageId, voteQuantity], ([packageId, quantity]) => {
+watch([selectedPackageId, voteQuantity, customVotes], ([packageId, quantity, custom]) => {
   try {
-    sessionStorage.setItem(VOTE_DRAFT_KEY, JSON.stringify({ packageId, quantity }))
+    sessionStorage.setItem(VOTE_DRAFT_KEY, JSON.stringify({ packageId, quantity, customVotes: custom }))
   } catch {
     /* ignore storage access error */
   }
@@ -892,10 +940,11 @@ const submitVote = async () => {
     const res = await naniStore.buyVotes({
       battleId: votingBattle.value.id,
       contestantId: selectedContestant.value.id,
-      packageId: selectedPackageId.value,
-      quantity: voteQuantity.value,
+      packageId: isCustomVotes.value ? '' : selectedPackageId.value,
+      quantity: isCustomVotes.value ? 1 : voteQuantity.value,
       mobileNumber: voterPhone.value,
       amount: voteTotal.value,
+      votes: isCustomVotes.value ? totalVotes.value : undefined,
     })
     votePaymentId.value = res.payment_id
     savePendingPayment({
@@ -905,8 +954,9 @@ const submitVote = async () => {
       label: selectedContestant.value.name,
       amount: res.amount,
       votesCount: res.votes_count,
-      packageId: selectedPackageId.value,
+      packageId: isCustomVotes.value ? '' : selectedPackageId.value,
       quantity: voteQuantity.value,
+      customVotes: isCustomVotes.value ? totalVotes.value : undefined,
       phone: voterPhone.value,
     })
     voteStep.value = 'waiting'

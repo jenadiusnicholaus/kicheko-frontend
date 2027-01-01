@@ -224,6 +224,8 @@ export const useNaniNiNaniStore = defineStore('naniNiNani', {
       quantity: number
       mobileNumber: string
       amount: number
+      /** Custom vote count (no package) — priced at the configured per-vote fee. */
+      votes?: number
     }): Promise<{
       vote_id: string
       payment_id: string
@@ -235,8 +237,9 @@ export const useNaniNiNaniStore = defineStore('naniNiNani', {
         purpose: 'nani_vote',
         battle_id: payload.battleId,
         contestant_id: payload.contestantId,
-        package_id: payload.packageId,
+        package_id: payload.packageId || undefined,
         quantity: payload.quantity,
+        votes: payload.votes || undefined,
         amount: payload.amount,
         mobile_number: payload.mobileNumber,
       })
