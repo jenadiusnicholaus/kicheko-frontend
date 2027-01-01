@@ -126,6 +126,9 @@
       </span>
     </div>
 
+    <!-- Falling celebration glyphs + bubbles while celebration mode is on -->
+    <CelebrationOverlay v-if="applicationsStore.celebration.active" />
+
     <!-- Main Content Area with Background Watermarks -->
     <main class="flex-1 relative flex flex-col justify-between overflow-x-hidden">
       <!-- Watermark Background SVGs matching PDF -->
@@ -250,6 +253,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth-store'
 import { useComedianApplicationsStore } from '../stores/comedian-applications'
 import { resolveMediaUrl } from '../services/api/config'
+import CelebrationOverlay from '../components/CelebrationOverlay.vue'
 
 const route = useRoute()
 const authStore = useAuthStore()
