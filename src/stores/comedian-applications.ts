@@ -208,6 +208,7 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
     applications: [] as ComedianApplication[],
     stats: null as ApplicationStats | null,
     applicationsOpen: true,
+    cycleStatus: 'open' as 'open' | 'closed' | 'orientation' | 'audition' | 'voting',
     voteFee: 1000,
     applicationFee: 10000,
     /** Active backend payment gateway: 'payit' | 'snippe'. */
@@ -453,6 +454,7 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
           .get('/application-config/')
           .then(({ data }) => {
             this.applicationsOpen = !!data?.applications_open
+            this.cycleStatus = data?.cycle_status || (this.applicationsOpen ? 'open' : 'closed')
             this.voteFee = data?.vote_fee ?? this.voteFee
             this.applicationFee = data?.application_fee ?? this.applicationFee
             this.paymentGateway = data?.payment_gateway === 'snippe' ? 'snippe' : 'payit'
@@ -478,10 +480,14 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       return this.applicationsOpen
     },
 
-    /** Admin: open/close the application window. */
+    /** Admin: open/close the application window (legacy — maps onto the
+     * cycle status; prefer updateConfig({ cycle_status }). */
     async setApplicationsOpen(open: boolean): Promise<void> {
-      const { data } = await http.patch('/application-config/', { applications_open: open })
+      const { data } = await http.patch('/application-config/', {
+        cycle_status: open ? 'open' : 'closed',
+      })
       this.applicationsOpen = !!data?.applications_open
+      this.cycleStatus = data?.cycle_status || (this.applicationsOpen ? 'open' : 'closed')
     },
 
     /** Admin: set the price of one public vote (TZS). */
@@ -500,6 +506,7 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
     async updateConfig(payload: Record<string, unknown>): Promise<void> {
       const { data } = await http.patch('/application-config/', payload)
       this.applicationsOpen = !!data?.applications_open
+      this.cycleStatus = data?.cycle_status || (this.applicationsOpen ? 'open' : 'closed')
       this.voteFee = data?.vote_fee ?? this.voteFee
       this.applicationFee = data?.application_fee ?? this.applicationFee
       const c = data?.celebration || {}

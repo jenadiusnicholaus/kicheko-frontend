@@ -37,9 +37,12 @@
       </div>
     </template>
 
-    <!-- Applications CLOSED: clean designed banner -->
+    <!-- Every non-open phase shows its own poster banner (closed /
+         orientation / audition / voting) -->
     <template v-else-if="applicationsStore.configLoaded">
-      <ApplicationsClosedBanner />
+      <ApplicationsClosedBanner
+        :phase="applicationsStore.cycleStatus === 'open' ? 'closed' : applicationsStore.cycleStatus"
+      />
     </template>
   </div>
 </template>

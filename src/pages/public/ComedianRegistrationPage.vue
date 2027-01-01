@@ -2,11 +2,18 @@
   <div class="flex-1 flex flex-col items-center justify-center px-4 lg:px-8 py-8 max-w-2xl lg:max-w-7xl mx-auto w-full">
     <!-- Brand Logo -->
     <div class="mb-5 text-center">
-      <img src="/image/WALL OF FAME LOGO GLOBAL TALENTS2027.png" alt="Wall of Fame" class="w-40 sm:w-48 mx-auto object-contain" />
+      <img
+        src="/image/WALL OF FAME LOGO GLOBAL TALENTS2027.png"
+        alt="Wall of Fame"
+        class="w-40 sm:w-48 mx-auto object-contain"
+      />
     </div>
 
-    <!-- Applications closed — show the designed banner instead of the form -->
-    <ApplicationsClosedBanner v-if="registrationClosed" />
+    <!-- Applications not open — show the current phase banner instead of the form -->
+    <ApplicationsClosedBanner
+      v-if="registrationClosed"
+      :phase="applicationsStore.cycleStatus === 'open' ? 'closed' : applicationsStore.cycleStatus"
+    />
 
     <div
       v-else-if="applicationsStore.configLoaded"

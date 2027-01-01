@@ -15,22 +15,25 @@
         class="absolute top-24 sm:top-24 right-5 sm:right-10 rotate-[8deg] select-none border-[3px] border-amber-700/60 rounded-md px-3 py-1 text-amber-700/80 font-black uppercase tracking-[0.25em] text-[10px] sm:text-sm"
         aria-hidden="true"
       >
-        {{ t('taifa.home.closedStamp') }}
+        {{ t(content.stampKey) }}
       </div>
 
       <!-- editorial headline block -->
       <div class="px-6 sm:px-10 pt-14 sm:pt-16 pb-8 text-left">
         <h1 class="text-4xl sm:text-6xl font-black leading-[0.95] tracking-tight">
-          {{ t('taifa.home.closedTitle') }}
-          <span class="text-amber-600">{{ t('taifa.home.closedAccent') }}</span>
+          {{ t(content.titleKey) }}
+          <span class="text-amber-600">{{ t(content.accentKey) }}</span>
         </h1>
         <p class="mt-5 text-sm sm:text-base text-gray-600 leading-relaxed max-w-sm">
-          {{ t('taifa.home.closedMessage') }}
+          {{ t(content.msgKey) }}
         </p>
       </div>
 
-      <!-- what's next: audition details, printed like event info -->
-      <div class="mx-6 sm:mx-10 mb-8 rounded-xl bg-black/5 ring-1 ring-black/10 flex divide-x divide-black/10">
+      <!-- audition details, printed like event info -->
+      <div
+        v-if="content.showInfo"
+        class="mx-6 sm:mx-10 mb-8 rounded-xl bg-black/5 ring-1 ring-black/10 flex divide-x divide-black/10"
+      >
         <div class="flex-1 px-4 sm:px-5 py-4">
           <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
             {{ t('taifa.home.closedAuditionLabel') }}
@@ -49,10 +52,21 @@
         </div>
       </div>
 
+      <!-- voting phase: send visitors straight to the live vote list -->
+      <div v-if="content.ctaKey" class="px-6 sm:px-10 pb-8">
+        <RouterLink
+          to="/nani-ni-nani"
+          class="inline-flex items-center gap-2 px-6 sm:px-8 py-3 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] active:scale-95 text-gray-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer"
+        >
+          <span class="material-icons text-lg">how_to_vote</span>
+          <span>{{ t(content.ctaKey) }}</span>
+        </RouterLink>
+      </div>
+
       <!-- unfinished applications resume from the profile after login — the
            hint only shows when a pending step actually exists (or the visitor
            is logged out and we can't tell yet) -->
-      <div v-if="showResumeHint" class="px-6 sm:px-10 pb-8">
+      <div v-else-if="showResumeHint" class="px-6 sm:px-10 pb-8">
         <RouterLink
           :to="authStore.isAuthenticated ? { name: 'profile' } : { name: 'login' }"
           class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-500 hover:text-amber-700 transition-colors"
@@ -80,9 +94,51 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth-store'
 import { useComedianApplicationsStore } from '../stores/comedian-applications'
 
+export type CyclePhase = 'closed' | 'orientation' | 'audition' | 'voting'
+
+const props = withDefaults(defineProps<{ phase?: CyclePhase }>(), { phase: 'closed' })
+
 const { t } = useI18n()
 const authStore = useAuthStore()
 const applicationsStore = useComedianApplicationsStore()
+
+// Per-phase copy — same poster card, different headline/stamp/info.
+const PHASE_CONTENT: Record<
+  CyclePhase,
+  { stampKey: string; titleKey: string; accentKey: string; msgKey: string; showInfo: boolean; ctaKey?: string }
+> = {
+  closed: {
+    stampKey: 'taifa.home.closedStamp',
+    titleKey: 'taifa.home.closedTitle',
+    accentKey: 'taifa.home.closedAccent',
+    msgKey: 'taifa.home.closedMessage',
+    showInfo: true,
+  },
+  orientation: {
+    stampKey: 'taifa.home.orientationStamp',
+    titleKey: 'taifa.home.orientationTitle',
+    accentKey: 'taifa.home.orientationAccent',
+    msgKey: 'taifa.home.orientationMessage',
+    showInfo: true,
+  },
+  audition: {
+    stampKey: 'taifa.home.auditionStamp',
+    titleKey: 'taifa.home.auditionTitle',
+    accentKey: 'taifa.home.auditionAccent',
+    msgKey: 'taifa.home.auditionMessage',
+    showInfo: true,
+  },
+  voting: {
+    stampKey: 'taifa.home.votingStamp',
+    titleKey: 'taifa.home.votingTitle',
+    accentKey: 'taifa.home.votingAccent',
+    msgKey: 'taifa.home.votingMessage',
+    showInfo: false,
+    ctaKey: 'taifa.home.votingCta',
+  },
+}
+
+const content = computed(() => PHASE_CONTENT[props.phase])
 
 onMounted(() => {
   if (authStore.isAuthenticated) applicationsStore.fetchMyApplication().catch(() => {})

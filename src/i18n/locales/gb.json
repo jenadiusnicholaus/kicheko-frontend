@@ -459,7 +459,20 @@
       "voteFooter": "Share of all paid votes · from {votes} votes / TSh {price} via mobile money",
       "voteFooterNoPackages": "Share of all paid votes · via mobile money",
       "closedLoginHint": "Already applied? Log in to finish your payment or remaining steps",
-      "closedResumeHint": "You still have a pending step — finish your application from your profile"
+      "closedResumeHint": "You still have a pending step — finish your application from your profile",
+      "orientationStamp": "Underway",
+      "orientationTitle": "Orientation is",
+      "orientationAccent": "underway.",
+      "orientationMessage": "Successful applicants are being briefed ahead of the auditions.",
+      "auditionStamp": "Live",
+      "auditionTitle": "Auditions are",
+      "auditionAccent": "underway.",
+      "auditionMessage": "Regional auditions are in progress — good luck to every participant.",
+      "votingStamp": "Live",
+      "votingTitle": "Voting is",
+      "votingAccent": "live.",
+      "votingMessage": "Support your favourite talent — every vote counts.",
+      "votingCta": "See the vote list"
     },
     "register": {
       "createAccount": "Apply Now",
@@ -1142,8 +1155,6 @@
         "title": "Site Configuration",
         "subtitle": "Public-facing site settings — application window, fees, celebration banner",
         "windowSection": "Application Window & Fees",
-        "windowOpen": "Applications are OPEN — visitors can register",
-        "windowClosed": "Applications are CLOSED — visitors see the closed banner",
         "appFee": "Application fee (TZS)",
         "voteFee": "Vote fee (TZS)",
         "celebrationSection": "Celebration Banner",
@@ -1158,7 +1169,18 @@
         "save": "Save",
         "saving": "Saving…",
         "saved": "Settings saved",
-        "saveFailed": "Could not save — try again"
+        "saveFailed": "Could not save — try again",
+        "cycleStatus": "Application cycle status",
+        "phaseOpen": "Open",
+        "phaseOpenHint": "visitors can register",
+        "phaseClosed": "Closed",
+        "phaseClosedHint": "closed banner shows",
+        "phaseOrientation": "Orientation",
+        "phaseOrientationHint": "orientation banner shows",
+        "phaseAudition": "Auditions",
+        "phaseAuditionHint": "audition banner shows",
+        "phaseVoting": "Voting",
+        "phaseVotingHint": "vote CTA banner shows"
       }
     },
     "alerts": {

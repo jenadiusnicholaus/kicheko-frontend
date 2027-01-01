@@ -351,7 +351,20 @@
       "voteFooter": "Asilimia ya kura zote zilizolipiwa · kuanzia kura {votes} / TSh {price} kupitia simu",
       "voteFooterNoPackages": "Asilimia ya kura zote zilizolipiwa · kupitia simu",
       "closedLoginHint": "Umeshajisajili? Ingia kukamilisha malipo au hatua zilizobaki",
-      "closedResumeHint": "Bado una hatua inayosubiri — kamilisha maombi yako kwenye wasifu wako"
+      "closedResumeHint": "Bado una hatua inayosubiri — kamilisha maombi yako kwenye wasifu wako",
+      "orientationStamp": "Inaendelea",
+      "orientationTitle": "Uelekezaji",
+      "orientationAccent": "unaendelea.",
+      "orientationMessage": "Waombaji waliofanikiwa wanaelekezwa kabla ya usaili kuanza.",
+      "auditionStamp": "Mubashara",
+      "auditionTitle": "Usaili",
+      "auditionAccent": "unaendelea.",
+      "auditionMessage": "Usaili wa mikoa unaendelea — bahati njema kwa washiriki wote.",
+      "votingStamp": "Mubashara",
+      "votingTitle": "Kupiga kura",
+      "votingAccent": "kumeanza.",
+      "votingMessage": "Muunge mkono kipaji unachokipenda — kila kura ina thamani.",
+      "votingCta": "Tazama orodha ya kura"
     },
     "register": {
       "createAccount": "Tuma Maombi Sasa",
@@ -1034,8 +1047,6 @@
         "title": "Mipangilio ya Tovuti",
         "subtitle": "Mipangilio ya tovuti kwa wageni — dirisha la maombi, ada, kibao cha sherehe",
         "windowSection": "Dirisha la Maombi & Ada",
-        "windowOpen": "Maombi yamefunguliwa — wageni wanajisajili",
-        "windowClosed": "Maombi yamefungwa — wageni wanaona kibao cha kufungwa",
         "appFee": "Ada ya maombi (TZS)",
         "voteFee": "Ada ya kura (TZS)",
         "celebrationSection": "Kibao cha Sherehe",
@@ -1050,7 +1061,18 @@
         "save": "Hifadhi",
         "saving": "Inahifadhi…",
         "saved": "Mipangilio imehifadhiwa",
-        "saveFailed": "Imeshindikana kuhifadhi — jaribu tena"
+        "saveFailed": "Imeshindikana kuhifadhi — jaribu tena",
+        "cycleStatus": "Hatua ya mzunguko",
+        "phaseOpen": "Wazi",
+        "phaseOpenHint": "wageni wanajisajili",
+        "phaseClosed": "Imefungwa",
+        "phaseClosedHint": "kibao cha kufungwa kinaonekana",
+        "phaseOrientation": "Uelekezaji",
+        "phaseOrientationHint": "kibao cha uelekezaji kinaonekana",
+        "phaseAudition": "Usaili",
+        "phaseAuditionHint": "kibao cha usaili kinaonekana",
+        "phaseVoting": "Kupiga kura",
+        "phaseVotingHint": "kibao cha kura kinaonekana"
       }
     },
     "alerts": {

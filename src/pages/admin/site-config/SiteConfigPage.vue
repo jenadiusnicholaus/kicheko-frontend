@@ -27,25 +27,18 @@
         {{ t('taifa.admin.siteConfig.windowSection') }}
       </h2>
 
-      <label class="flex items-center justify-between gap-4 cursor-pointer">
-        <span class="text-sm font-bold text-gray-900 dark:text-white">
-          {{
-            form.applications_open ? t('taifa.admin.siteConfig.windowOpen') : t('taifa.admin.siteConfig.windowClosed')
-          }}
+      <label class="block">
+        <span class="text-xs font-bold text-gray-600 dark:text-gray-300">
+          {{ t('taifa.admin.siteConfig.cycleStatus') }}
         </span>
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="form.applications_open"
-          class="relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer"
-          :class="form.applications_open ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'"
-          @click="form.applications_open = !form.applications_open"
+        <select
+          v-model="form.cycle_status"
+          class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-900 text-sm font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FEBF01]/60 cursor-pointer"
         >
-          <span
-            class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform"
-            :class="form.applications_open ? 'translate-x-5' : ''"
-          ></span>
-        </button>
+          <option v-for="opt in cycleOptions" :key="opt.value" :value="opt.value">
+            {{ t(opt.label) }} — {{ t(opt.hint) }}
+          </option>
+        </select>
       </label>
 
       <div class="grid sm:grid-cols-2 gap-4">
@@ -189,7 +182,7 @@ const applicationsStore = useComedianApplicationsStore()
 const saving = ref<'' | 'window' | 'celebration'>('')
 
 const form = reactive({
-  applications_open: true,
+  cycle_status: 'open' as 'open' | 'closed' | 'orientation' | 'audition' | 'voting',
   application_fee: 1000,
   vote_fee: 1000,
   celebration_active: false,
@@ -207,8 +200,24 @@ const celebrationTextFields = [
   { key: 'celebration_message_sw', label: 'taifa.admin.siteConfig.messageSw', max: 200 },
 ] as const
 
+const cycleOptions = [
+  { value: 'open', label: 'taifa.admin.siteConfig.phaseOpen', hint: 'taifa.admin.siteConfig.phaseOpenHint' },
+  { value: 'closed', label: 'taifa.admin.siteConfig.phaseClosed', hint: 'taifa.admin.siteConfig.phaseClosedHint' },
+  {
+    value: 'orientation',
+    label: 'taifa.admin.siteConfig.phaseOrientation',
+    hint: 'taifa.admin.siteConfig.phaseOrientationHint',
+  },
+  {
+    value: 'audition',
+    label: 'taifa.admin.siteConfig.phaseAudition',
+    hint: 'taifa.admin.siteConfig.phaseAuditionHint',
+  },
+  { value: 'voting', label: 'taifa.admin.siteConfig.phaseVoting', hint: 'taifa.admin.siteConfig.phaseVotingHint' },
+] as const
+
 const hydrate = () => {
-  form.applications_open = applicationsStore.applicationsOpen
+  form.cycle_status = applicationsStore.cycleStatus
   form.application_fee = applicationsStore.applicationFee
   form.vote_fee = applicationsStore.voteFee
   const c = applicationsStore.celebration
@@ -240,7 +249,7 @@ const save = async (which: 'window' | 'celebration', payload: Record<string, unk
 
 const saveWindow = () =>
   save('window', {
-    applications_open: form.applications_open,
+    cycle_status: form.cycle_status,
     application_fee: form.application_fee,
     vote_fee: form.vote_fee,
   })
