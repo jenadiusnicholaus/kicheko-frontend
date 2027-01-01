@@ -581,20 +581,24 @@ export const useComedianApplicationsStore = defineStore('comedianApplications', 
       }))
     },
 
-    /** Buy votes: pushes a Pay-IT mobile-money prompt for quantity x package.
-     * Votes are only added once the webhook confirms the payment. */
+    /** Buy votes: pushes a Pay-IT mobile-money prompt for quantity x package,
+     * or for a custom vote count priced at the configured per-vote fee when
+     * packageId is empty and `votes` is given. Votes are only added once the
+     * webhook confirms the payment. */
     async buyVotes(
       id: string,
       packageId: string,
       quantity: number,
       amount: number,
       mobileNumber: string,
+      votes?: number,
     ): Promise<{ vote_id: number; payment_id: string; amount: number; votes_count: number }> {
       const { data } = await http.post('/payments/initiate/', {
         purpose: 'comedian_vote',
         reference_id: id,
-        package_id: packageId,
+        package_id: packageId || undefined,
         quantity,
+        votes: votes || undefined,
         amount,
         mobile_number: mobileNumber,
         voter_key: getVoterKey(),

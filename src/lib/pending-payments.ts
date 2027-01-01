@@ -20,6 +20,8 @@ export interface PendingPayment {
   /** Vote package id + quantity bought (bundle voting). */
   packageId?: string
   quantity?: number
+  /** Custom vote count (no package — priced at the configured per-vote fee). */
+  customVotes?: number
   createdAt: number
 }
 

@@ -230,7 +230,7 @@
           </button>
         </div>
 
-        <!-- Step 1: choose a bundle -->
+        <!-- Step 1: choose a bundle (or a custom vote count) -->
         <template v-if="voteModal.step === 'form' && voteModal.formStep === 'bundle'">
           <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-2">
             {{ t('taifa.home.chooseBundle') }}
@@ -239,12 +239,12 @@
             <span class="material-icons animate-spin text-2xl">sync</span>
           </div>
           <template v-else>
-            <div v-if="votePackages.length" class="flex flex-col gap-2 mb-3">
+            <div class="grid grid-cols-2 gap-2 mb-3">
               <button
                 v-for="pkg in votePackages"
                 :key="pkg.id"
                 type="button"
-                class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left border transition-all"
+                class="flex flex-col items-start gap-0.5 px-3.5 py-2.5 rounded-xl text-left border transition-all"
                 :class="
                   voteModal.packageId === pkg.id
                     ? 'bg-[#FEBF01] border-[#FEBF01] text-gray-950'
@@ -252,18 +252,46 @@
                 "
                 @click="voteModal.packageId = pkg.id"
               >
-                <span class="text-sm font-bold">{{ pkg.name }}</span>
-                <span class="text-xs font-bold tabular-nums whitespace-nowrap">
-                  {{ pkg.votes.toLocaleString() }} {{ t('taifa.home.votes') }} · TSh
-                  {{ pkg.price.toLocaleString() }}
+                <span class="text-sm font-black tabular-nums">
+                  {{ pkg.votes.toLocaleString() }} {{ t('taifa.home.votes') }}
+                </span>
+                <span
+                  class="text-xs font-bold tabular-nums"
+                  :class="voteModal.packageId === pkg.id ? 'text-gray-800' : 'text-gray-400'"
+                >
+                  TSh {{ pkg.price.toLocaleString() }}
+                </span>
+              </button>
+              <button
+                type="button"
+                class="flex flex-col items-start gap-0.5 px-3.5 py-2.5 rounded-xl text-left border border-dashed transition-all"
+                :class="
+                  isCustomVotes
+                    ? 'bg-[#FEBF01] border-[#FEBF01] text-gray-950'
+                    : 'border-gray-300 dark:border-zinc-600 text-gray-600 dark:text-gray-300 hover:border-[#FEBF01]'
+                "
+                @click="voteModal.packageId = 'custom'"
+              >
+                <span class="text-sm font-black">{{ t('taifa.home.customBundle') }}</span>
+                <span class="text-xs font-bold" :class="isCustomVotes ? 'text-gray-800' : 'text-gray-400'">
+                  {{ t('taifa.home.perVoteRate', { fee: applicationsStore.voteFee.toLocaleString() }) }}
                 </span>
               </button>
             </div>
-            <p v-else class="text-xs font-bold text-amber-600 dark:text-amber-400 mb-4">
-              {{ t('taifa.home.packagesUnavailable') }}
-            </p>
 
-            <div v-if="votePackages.length" class="flex items-center gap-3 mb-4">
+            <div v-if="isCustomVotes" class="mb-3">
+              <input
+                v-model.number="voteModal.customVotes"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                :placeholder="t('taifa.home.customVotesPlaceholder')"
+                class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-sm font-bold tabular-nums text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FEBF01]"
+              />
+            </div>
+
+            <div v-if="selectedPackage" class="flex items-center gap-3 mb-4">
               <span class="text-[11px] font-bold uppercase tracking-wide text-gray-500">
                 {{ t('taifa.home.quantity') }}
               </span>
@@ -291,7 +319,7 @@
             </div>
 
             <div
-              v-if="votePackages.length"
+              v-if="canChooseBundle"
               class="flex items-center justify-between bg-gray-50 dark:bg-zinc-800 rounded-xl px-4 py-3 mb-4"
             >
               <span class="text-xs font-bold text-gray-500">{{ t('taifa.home.totalToPay') }}</span>
@@ -303,10 +331,9 @@
           </template>
 
           <button
-            v-if="votePackages.length"
             type="button"
             class="w-full py-3 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] disabled:opacity-50 disabled:cursor-not-allowed text-gray-950 font-black text-sm flex items-center justify-center gap-2 shadow transition-all"
-            :disabled="!selectedPackage"
+            :disabled="!canChooseBundle"
             @click="voteModal.formStep = 'pay'"
           >
             <span>{{ t('taifa.home.continueBtn') }}</span>
@@ -328,7 +355,10 @@
                   })
                 }}
               </template>
-              <template v-else>{{ t('taifa.home.packagesUnavailable') }}</template>
+              <template v-else>
+                {{ totalVotes.toLocaleString() }} {{ t('taifa.home.votes') }} · TSh
+                {{ totalAmount.toLocaleString() }}
+              </template>
             </span>
             <button
               type="button"
@@ -453,6 +483,7 @@ const voteModal = reactive({
   formStep: 'bundle' as 'bundle' | 'pay',
   packageId: '',
   quantity: 1,
+  customVotes: 0,
   phone: '',
   submitting: false,
   error: '',
@@ -477,38 +508,51 @@ try {
     voteModal.packageId = draft.packageId || ''
     const qty = Number(draft.quantity)
     if (qty >= 1 && qty <= 100) voteModal.quantity = qty
+    const custom = Math.floor(Number(draft.customVotes))
+    if (custom >= 1) voteModal.customVotes = custom
   }
 } catch {
   /* ignore storage access error */
 }
 
 // Preselect the first package once the list loads; also repairs a stale
-// draft/pending packageId that no longer exists.
+// draft/pending packageId that no longer exists. 'custom' stays untouched.
 watch(
   votePackages,
   (list) => {
-    if (!list.some((p) => p.id === voteModal.packageId)) {
-      voteModal.packageId = list[0]?.id || ''
+    if (voteModal.packageId !== 'custom' && !list.some((p) => p.id === voteModal.packageId)) {
+      voteModal.packageId = list[0]?.id || 'custom'
     }
   },
   { immediate: true },
 )
 
 watch(
-  () => [voteModal.phone, voteModal.packageId, voteModal.quantity],
-  ([phone, packageId, quantity]) => {
+  () => [voteModal.phone, voteModal.packageId, voteModal.quantity, voteModal.customVotes],
+  ([phone, packageId, quantity, customVotes]) => {
     try {
-      sessionStorage.setItem(VOTE_DRAFT_KEY, JSON.stringify({ phone, packageId, quantity }))
+      sessionStorage.setItem(VOTE_DRAFT_KEY, JSON.stringify({ phone, packageId, quantity, customVotes }))
     } catch {
       /* ignore storage access error */
     }
   },
 )
 
-const selectedPackage = computed(() => votePackages.value.find((p) => p.id === voteModal.packageId) || null)
-const totalVotes = computed(() => (selectedPackage.value?.votes || 0) * voteModal.quantity)
-const totalAmount = computed(() => (selectedPackage.value?.price || 0) * voteModal.quantity)
-const canPay = computed(() => !!selectedPackage.value && voteModal.phone.replace(/\D/g, '').length >= 9)
+const isCustomVotes = computed(() => voteModal.packageId === 'custom')
+const customVotesCount = computed(() => Math.max(0, Math.floor(Number(voteModal.customVotes) || 0)))
+const selectedPackage = computed(() =>
+  isCustomVotes.value ? null : votePackages.value.find((p) => p.id === voteModal.packageId) || null,
+)
+const totalVotes = computed(() =>
+  isCustomVotes.value ? customVotesCount.value : (selectedPackage.value?.votes || 0) * voteModal.quantity,
+)
+const totalAmount = computed(() =>
+  isCustomVotes.value
+    ? customVotesCount.value * applicationsStore.voteFee
+    : (selectedPackage.value?.price || 0) * voteModal.quantity,
+)
+const canChooseBundle = computed(() => (isCustomVotes.value ? totalVotes.value >= 1 : !!selectedPackage.value))
+const canPay = computed(() => canChooseBundle.value && voteModal.phone.replace(/\D/g, '').length >= 9)
 
 const checkingVote = ref(false)
 const votePaymentId = ref('')
@@ -528,9 +572,10 @@ const openVoteModal = (applicant: VoteListApplicant) => {
     Object.assign(voteModal, {
       applicant,
       step: 'waiting',
-      formStep: pending.packageId ? 'pay' : 'bundle',
-      packageId: pending.packageId || '',
+      formStep: pending.packageId || pending.customVotes ? 'pay' : 'bundle',
+      packageId: pending.packageId || (pending.customVotes ? 'custom' : ''),
       quantity: pending.quantity || 1,
+      customVotes: pending.customVotes || 0,
       phone: pending.phone || '',
       submitting: false,
       error: '',
@@ -611,9 +656,10 @@ const resumePendingVote = async () => {
   Object.assign(voteModal, {
     applicant,
     step: settled ? 'done' : 'form',
-    formStep: pending.packageId ? 'pay' : 'bundle',
-    packageId: pending.packageId || '',
+    formStep: pending.packageId || pending.customVotes ? 'pay' : 'bundle',
+    packageId: pending.packageId || (pending.customVotes ? 'custom' : ''),
     quantity: pending.quantity || 1,
+    customVotes: pending.customVotes || 0,
     phone: pending.phone || '',
     submitting: false,
     error: '',
@@ -627,10 +673,11 @@ const submitVote = async () => {
   try {
     const res = await applicationsStore.buyVotes(
       voteModal.applicant.id,
-      voteModal.packageId,
-      voteModal.quantity,
+      isCustomVotes.value ? '' : voteModal.packageId,
+      isCustomVotes.value ? 1 : voteModal.quantity,
       totalAmount.value,
       voteModal.phone,
+      isCustomVotes.value ? totalVotes.value : undefined,
     )
     votePaymentId.value = res.payment_id
     savePendingPayment({
@@ -640,8 +687,9 @@ const submitVote = async () => {
       label: voteModal.applicant.name,
       amount: res.amount,
       votesCount: res.votes_count,
-      packageId: voteModal.packageId,
+      packageId: isCustomVotes.value ? '' : voteModal.packageId,
       quantity: voteModal.quantity,
+      customVotes: isCustomVotes.value ? totalVotes.value : undefined,
       phone: voteModal.phone,
     })
     voteModal.step = 'waiting'
