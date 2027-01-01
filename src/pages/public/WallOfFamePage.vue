@@ -592,7 +592,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { useToast } from 'vuestic-ui'
+import { useToast, useColors } from 'vuestic-ui'
 import { useWallOfFameStore, WALL_CATEGORIES, type WallOfFameArticle } from '../../stores/wall-of-fame'
 import { useWallCommentsStore, type WallComment } from '../../stores/wall-comments'
 import { useAuthStore } from '../../stores/auth-store'
@@ -600,6 +600,7 @@ import { apiConfig } from '../../services/api/config'
 
 const { t } = useI18n()
 const { init: notify } = useToast()
+const { getColor } = useColors()
 const route = useRoute()
 const fameStore = useWallOfFameStore()
 const commentsStore = useWallCommentsStore()
@@ -671,14 +672,14 @@ const bodyParagraphs = computed(() =>
 )
 
 const CATEGORY_COLORS: Record<string, string> = {
-  'campus-life': '#0d9488',
-  'fursa-mafanikio': '#16a34a',
-  teknolojia: '#2563eb',
-  burudani: '#ea580c',
-  'maisha-ya-chuo': '#d97706',
-  'maisha-ya-kijamii': '#7c3aed',
+  'campus-life': 'success',
+  'fursa-mafanikio': 'info',
+  teknolojia: 'secondary',
+  burudani: 'warning',
+  'maisha-ya-chuo': 'danger',
+  'maisha-ya-kijamii': 'primary',
 }
-const categoryColor = (cat: string) => CATEGORY_COLORS[cat] || '#475569'
+const categoryColor = (cat: string) => getColor(CATEGORY_COLORS[cat] || 'textSecondary')
 
 const CATEGORY_ICONS: Record<string, string> = {
   'campus-life': 'school',
@@ -692,7 +693,7 @@ const categoryIcon = (cat: string) => CATEGORY_ICONS[cat] || 'label'
 
 const categoryLabel = (cat: string) => t(`taifa.wall.categories.${cat.replace(/-/g, '')}`)
 
-const trendColor = (i: number) => ['#e11d48', '#0d9488', '#2563eb', '#ea580c', '#7c3aed'][i] || '#475569'
+const trendColor = (i: number) => getColor(['danger', 'success', 'info', 'warning', 'primary'][i] || 'textSecondary')
 
 const formatDate = (iso: string) => {
   if (!iso) return ''

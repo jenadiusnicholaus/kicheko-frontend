@@ -8,6 +8,7 @@ import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale, Ch
 import { ChoroplethController, ProjectionScale, ColorScale, GeoFeature } from 'chartjs-chart-geo'
 import { watchEffect } from 'vue'
 import { ChartData } from 'chart.js'
+import { useColors } from 'vuestic-ui'
 
 ChartJS.register(
   Title,
@@ -23,8 +24,11 @@ ChartJS.register(
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 
+const { getColor: themeColor, colorToRgba } = useColors()
+
 function getColor(revenue: number) {
-  return revenue >= 0.9 ? '#63A6F8' : revenue > 0.4 ? '#8FC0FA' : '#EDF0F1'
+  const base = themeColor('info')
+  return revenue >= 0.9 ? base : revenue > 0.4 ? colorToRgba(base, 0.65) : colorToRgba(base, 0.15)
 }
 
 const props = defineProps<{

@@ -250,6 +250,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useColors } from 'vuestic-ui'
 import { useWallOfFameStore, WALL_CATEGORIES, type WallOfFameArticle } from '../../../stores/wall-of-fame'
 import { compressImage } from '../../../utils/image'
 
@@ -260,15 +261,17 @@ onMounted(() => {
   fameStore.fetchArticles()
 })
 
+const { getColor } = useColors()
+
 const CATEGORY_COLORS: Record<string, string> = {
-  'campus-life': '#0d9488',
-  'fursa-mafanikio': '#16a34a',
-  teknolojia: '#2563eb',
-  burudani: '#ea580c',
-  'maisha-ya-chuo': '#d97706',
-  'maisha-ya-kijamii': '#7c3aed',
+  'campus-life': 'success',
+  'fursa-mafanikio': 'info',
+  teknolojia: 'secondary',
+  burudani: 'warning',
+  'maisha-ya-chuo': 'danger',
+  'maisha-ya-kijamii': 'primary',
 }
-const categoryColor = (cat: string) => CATEGORY_COLORS[cat] || '#475569'
+const categoryColor = (cat: string) => getColor(CATEGORY_COLORS[cat] || 'textSecondary')
 const categoryLabel = (cat: string) => t(`taifa.wall.categories.${cat.replace(/-/g, '')}`)
 
 const formatDate = (iso: string) => {

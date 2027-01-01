@@ -425,7 +425,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { defineVaDataTableColumns } from 'vuestic-ui'
+import { defineVaDataTableColumns, useColors } from 'vuestic-ui'
 import { useComedianApplicationsStore } from '../../../stores/comedian-applications'
 import { useNaniNiNaniStore } from '../../../stores/nani-ni-nani'
 import { useWallOfFameStore } from '../../../stores/wall-of-fame'
@@ -459,6 +459,7 @@ const naniRevenue = computed(() =>
 const recentApplications = computed(() => applicationsStore.applications.slice(0, 5))
 
 // ── Analytics charts — data from GET /applications/stats/ ─────
+const { getColor } = useColors()
 const stats = computed(() => applicationsStore.stats)
 
 const showAllUniversities = ref(false)
@@ -476,7 +477,7 @@ const uniChartData = computed(() => ({
     {
       label: t('taifa.dashboard.chartApplicants'),
       data: topUniversities.value.map((u) => u.count),
-      backgroundColor: '#FEBF01',
+      backgroundColor: getColor('primary'),
       borderRadius: 6,
       maxBarThickness: 22,
     },
@@ -491,7 +492,7 @@ const uniValueLabels = {
     const { ctx, data } = chart
     ctx.save()
     ctx.font = 'bold 10px sans-serif'
-    ctx.fillStyle = '#94A3B8'
+    ctx.fillStyle = getColor('textSecondary')
     chart.getDatasetMeta(0).data.forEach((bar: any, i: number) => {
       const value = data.datasets[0].data[i] as number
       const pct = total ? Math.round((value / total) * 1000) / 10 : 0
@@ -578,7 +579,7 @@ const statusChartData = computed(() => {
     datasets: [
       {
         data: [s?.awaiting_fee ?? 0, s?.pending_review ?? 0, s?.approved ?? 0, s?.rejected ?? 0],
-        backgroundColor: ['#64748B', '#F59E0B', '#10B981', '#EF4444'],
+        backgroundColor: ['secondary', 'warning', 'success', 'danger'].map((c) => getColor(c)),
         borderWidth: 0,
       },
     ],
@@ -586,7 +587,7 @@ const statusChartData = computed(() => {
 })
 
 const categoryChartData = computed(() => {
-  const palette = ['#FEBF01', '#1B2A4A', '#10B981', '#8B5CF6', '#EF4444', '#0EA5E9', '#F97316', '#64748B']
+  const palette = ['primary', 'secondary', 'success', 'info', 'danger', 'warning'].map((c) => getColor(c))
   const entries = stats.value?.by_category ?? []
   return {
     labels: entries.map((e) => e.entertainment_type__name || '—'),

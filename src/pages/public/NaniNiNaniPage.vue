@@ -193,7 +193,7 @@
           type="button"
           class="h-2.5 rounded-full transition-all duration-300"
           :class="activeDot === i ? 'w-7' : 'w-2.5 opacity-40 hover:opacity-70'"
-          :style="{ backgroundColor: COLOR_A }"
+          :style="{ backgroundColor: colorA() }"
           :aria-label="b.title"
           @click="goTo(i)"
         ></button>
@@ -551,6 +551,7 @@ import { useNaniNiNaniStore, type Contestant, type BattleRound } from '../../sto
 import { useComedianApplicationsStore } from '../../stores/comedian-applications'
 import { useUniversitiesStore } from '../../stores/universities'
 import { useVotePackagesStore } from '../../stores/vote-packages'
+import { useColors } from 'vuestic-ui'
 import type { VotePackage } from '../../stores/vote-packages'
 import { savePendingPayment } from '../../lib/pending-payments'
 import ContestantCard from '../../components/nani/ContestantCard.vue'
@@ -755,12 +756,11 @@ const pctOf = (b: BattleRound, votes: number) => {
   return total === 0 ? 50 : Math.round((votes / total) * 100)
 }
 
-/** Fixed matchup colors — every battle reads yellow vs navy instead of
+/** Fixed matchup colors — every battle reads warning vs info instead of
  * using its own theme_color, so the arena looks consistent across battles. */
-const COLOR_A = '#FEBF01'
-const COLOR_B = '#183153'
-const colorA = () => COLOR_A
-const colorB = () => COLOR_B
+const { getColor } = useColors()
+const colorA = () => getColor('warning')
+const colorB = () => getColor('info')
 
 /** Badge comes from the universities directory; battle's own badge field is the fallback. */
 const badgeFor = (c: Contestant): string => {
