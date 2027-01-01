@@ -50,21 +50,17 @@
       >
         <!-- Header -->
         <header
-          class="flex flex-col gap-3 bg-gradient-to-r from-[#1B2A4A] to-[#0F1A30] px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10"
+          class="flex flex-col gap-3 bg-gradient-to-r from-[#18181B] to-[#0F0F12] px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10"
         >
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
+              <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#10B981]/90">
                 {{ t('taifa.home.liveLabel') }}
               </span>
             </div>
             <h1 class="mt-1 truncate text-lg font-bold tracking-tight text-white sm:text-xl">
-              {{
-                applicationsStore.voteBatches.length === 1
-                  ? applicationsStore.voteBatches[0].title
-                  : t('taifa.home.voteTitle')
-              }}
+              {{ t('taifa.home.voteTitle') }}
             </h1>
             <p class="mt-0.5 text-xs text-white/50">
               {{ t('taifa.home.voteSubtitle') }}
@@ -159,7 +155,7 @@
                   <td class="py-3 pr-3 text-right sm:pr-10">
                     <button
                       type="button"
-                      class="inline-flex h-9 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg border border-[#1B2A4A]/15 px-2 text-xs font-semibold text-[#1B2A4A] transition-all hover:border-[#FEBF01] hover:bg-[#FEBF01] hover:text-gray-950 active:scale-95 dark:border-white/15 dark:text-white sm:px-4"
+                      class="inline-flex h-9 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg border border-[#18181B]/15 px-2 text-xs font-semibold text-[#18181B] transition-all hover:border-[#FEBF01] hover:bg-[#FEBF01] hover:text-gray-950 active:scale-95 dark:border-white/15 dark:text-white sm:px-4"
                       :aria-label="t('taifa.home.vote')"
                       @click="openVoteModal(applicant)"
                     >
@@ -252,23 +248,8 @@
                 {{ t('taifa.admin.batches.levelValue', { level: batch.level }) }}
               </span>
             </div>
-            <div class="flex flex-col gap-2.5">
-              <div v-for="applicant in batchRanked(batch)" :key="applicant.id" class="min-w-0">
-                <div class="flex items-baseline justify-between gap-2 mb-0.5">
-                  <p class="truncate text-xs font-semibold text-gray-700 dark:text-gray-300">
-                    {{ applicant.name }}
-                  </p>
-                  <p class="shrink-0 text-[10px] font-bold tabular-nums text-gray-400">
-                    {{ sharePercent(applicant.votes, batch.applicants) }}%
-                  </p>
-                </div>
-                <div class="h-2.5 rounded-full bg-gray-100 dark:bg-zinc-800 overflow-hidden">
-                  <div
-                    class="h-full rounded-full bg-[#FEBF01] transition-all duration-500"
-                    :style="{ width: batchBarWidth(applicant.votes, batch.applicants) + '%' }"
-                  ></div>
-                </div>
-              </div>
+            <div class="rounded-xl bg-gray-50/60 dark:bg-zinc-800/40 p-3" :style="{ height: chartHeight(batch) }">
+              <Bar :data="batchChartData(batch)" :options="chartOptions" />
             </div>
           </section>
         </div>
@@ -534,6 +515,9 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Bar } from 'vue-chartjs'
+import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, Tooltip } from 'chart.js'
+import type { ChartOptions } from 'chart.js'
 import { useComedianApplicationsStore } from '../../stores/comedian-applications'
 import type { VoteBatch, VoteListApplicant } from '../../stores/comedian-applications'
 import { useVotePackagesStore } from '../../stores/vote-packages'
@@ -571,10 +555,51 @@ const leader = computed(() => rankedApplicants.value[0] || null)
 /** Per-batch graph data — each competition (e.g. IFM Champions, National
  * Champion) gets its own vote-share chart. */
 const batchRanked = (batch: VoteBatch) => [...batch.applicants].sort((a, b) => b.votes - a.votes)
-const batchBarWidth = (votes: number, applicants: VoteListApplicant[]) => {
-  const max = applicants.reduce((m, a) => Math.max(m, a.votes), 0)
-  return max > 0 ? Math.max(4, Math.round((votes / max) * 100)) : 0
+
+ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
+
+const batchChartData = (batch: VoteBatch) => {
+  const ranked = batchRanked(batch)
+  return {
+    labels: ranked.map((a) => a.name),
+    datasets: [
+      {
+        data: ranked.map((a) => a.votes),
+        backgroundColor: '#FEBF01',
+        hoverBackgroundColor: '#E5AC00',
+        borderRadius: 5,
+        barThickness: 18,
+      },
+    ],
+  }
 }
+
+const chartOptions: ChartOptions<'bar'> = {
+  indexAxis: 'y',
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      callbacks: {
+        label: (ctx) => ` ${(ctx.parsed.x ?? 0).toLocaleString()} votes`,
+      },
+    },
+  },
+  scales: {
+    x: {
+      beginAtZero: true,
+      grid: { color: 'rgba(148,163,184,0.15)' },
+      ticks: { font: { size: 10 }, color: '#9CA3AF' },
+    },
+    y: {
+      grid: { display: false },
+      ticks: { font: { size: 11 }, color: '#6B7280' },
+    },
+  },
+}
+
+const chartHeight = (batch: VoteBatch) => `${Math.max(120, batch.applicants.length * 36 + 32)}px`
 
 // ── Paid vote modal ───────────────────────────────────────────
 type Step = 'form' | 'waiting' | 'done' | 'failed' | 'pending'
