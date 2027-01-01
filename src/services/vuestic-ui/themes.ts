@@ -15,7 +15,7 @@ export default {
       textSecondary: '#6B7280',
     },
     dark: {
-      primary: '#FEBF01',
+      primary: '#2fd10abb',
       secondary: '#94A3B8',
       backgroundPrimary: '#0F0F12',
       backgroundSecondary: '#18181B',

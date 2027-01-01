@@ -166,11 +166,11 @@
           v-if="route.path !== '/profile'"
           class="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 flex items-stretch gap-1 sm:gap-3 p-1 sm:p-1.5 bg-[#183153] rounded-2xl shadow-xl border border-white/10 w-[94vw] max-w-md sm:w-auto sm:max-w-[94vw]"
         >
-          <!-- Raised center logo — stays visible while scrolling -->
+          <!-- Center emblem logo — straddles the nav bar, stays visible while scrolling -->
           <img
             src="/image/WALL OF FAME LOGO GLOBAL TALENTS2027.png"
             alt=""
-            class="absolute -top-8 left-1/2 -translate-x-1/2 h-9 w-auto object-contain pointer-events-none drop-shadow-md"
+            class="absolute -top-12 left-1/2 -translate-x-1/2 h-16 w-auto object-contain pointer-events-none drop-shadow-lg"
           />
           <RouterLink
             to="/"
