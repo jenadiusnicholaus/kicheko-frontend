@@ -285,8 +285,11 @@ router.beforeEach(async (to) => {
     return { name: 'home' }
   }
 
-  // Guest-only routes (login, signup) redirect to home if already authenticated
+  // Guest-only routes (login, signup) bounce authenticated users — honour a
+  // safe ?redirect= target (e.g. "log in to finish your application" → /profile)
   if (to.matched.some((record) => record.meta.guestOnly) && auth.isAuthenticated) {
+    const redirect = to.query.redirect
+    if (typeof redirect === 'string' && redirect.startsWith('/')) return redirect
     return { name: 'home' }
   }
 })
