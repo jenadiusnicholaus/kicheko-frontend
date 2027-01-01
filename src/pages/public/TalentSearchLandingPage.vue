@@ -85,7 +85,7 @@
             >
               <div class="flex min-w-0 items-center gap-2.5">
                 <span class="h-4 w-1 shrink-0 rounded-full bg-[#FEBF01]"></span>
-                <h2 class="truncate text-sm font-bold tracking-wide text-gray-800 dark:text-gray-100">
+                <h2 class="truncate text-sm font-black uppercase tracking-wider text-gray-800 dark:text-gray-100">
                   {{ batch.title }}
                 </h2>
               </div>
@@ -217,7 +217,7 @@
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex min-w-0 items-center gap-2">
                 <span class="h-3.5 w-1 shrink-0 rounded-full bg-[#FEBF01]"></span>
-                <p class="truncate text-xs font-black text-gray-800 dark:text-gray-100">{{ batch.title }}</p>
+                <p class="truncate text-xs font-black uppercase tracking-wider text-gray-800 dark:text-gray-100">{{ batch.title }}</p>
               </div>
               <span
                 class="shrink-0 rounded-md bg-[#FEBF01]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#8A6800] dark:text-[#FEBF01]"
