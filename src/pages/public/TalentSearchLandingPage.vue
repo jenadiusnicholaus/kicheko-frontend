@@ -495,6 +495,7 @@ import { useI18n } from 'vue-i18n'
 import { Bar } from 'vue-chartjs'
 import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, Tooltip } from 'chart.js'
 import type { ChartOptions } from 'chart.js'
+import { useColors } from 'vuestic-ui'
 import { useComedianApplicationsStore } from '../../stores/comedian-applications'
 import type { VoteBatch, VoteListApplicant } from '../../stores/comedian-applications'
 import { useVotePackagesStore } from '../../stores/vote-packages'
@@ -535,6 +536,8 @@ const batchRanked = (batch: VoteBatch) => [...batch.applicants].sort((a, b) => b
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
 
+const { getColor } = useColors()
+
 const batchChartData = (batch: VoteBatch) => {
   const ranked = batchRanked(batch)
   return {
@@ -542,8 +545,8 @@ const batchChartData = (batch: VoteBatch) => {
     datasets: [
       {
         data: ranked.map((a) => a.votes),
-        backgroundColor: '#FEBF01',
-        hoverBackgroundColor: '#E5AC00',
+        backgroundColor: getColor('primary'),
+        hoverBackgroundColor: getColor('warning'),
         borderRadius: 5,
         barThickness: 18,
       },
