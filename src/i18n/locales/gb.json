@@ -867,6 +867,8 @@
       "filterRejected": "Rejected",
       "searchPlaceholder": "Search name, email, phone, payment ref...",
       "allSeasons": "All seasons",
+      "allUniversities": "All universities",
+      "filterUniversityLabel": "Filter by university",
       "applicantTh": "Applicant",
       "universityTh": "University",
       "categoryTh": "Category",

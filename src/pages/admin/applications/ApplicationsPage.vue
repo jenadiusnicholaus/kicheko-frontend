@@ -260,6 +260,19 @@
             <option value="none">{{ t('taifa.admin.batches.filterNone') }}</option>
           </select>
         </div>
+        <div class="w-full sm:w-60">
+          <label class="sr-only" for="application-university-filter">
+            {{ t('taifa.admin.filterUniversityLabel') }}
+          </label>
+          <select
+            id="application-university-filter"
+            v-model="universityFilter"
+            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-gray-200"
+          >
+            <option value="all">{{ t('taifa.admin.allUniversities') }}</option>
+            <option v-for="u in universityOptions" :key="u" :value="u">{{ u }}</option>
+          </select>
+        </div>
         <div class="w-full sm:w-40">
           <label class="sr-only" for="application-season-filter">
             {{ t('taifa.profile.auditionSeason') }}
@@ -1179,6 +1192,12 @@ const batchFilteredApplications = computed(() =>
   }),
 )
 
+const universityFilter = ref<string>('all')
+const universityOptions = computed(() => {
+  const names = new Set(applicationsStore.applications.map((app) => app.university).filter((u) => u && u.trim()))
+  return [...names].sort((a, b) => a.localeCompare(b))
+})
+
 const filterTabs = computed(() => [
   { id: 'all' as const, label: t('taifa.admin.all'), count: batchFilteredApplications.value.length },
   {
@@ -1208,6 +1227,7 @@ const filterTabs = computed(() => [
 const filteredApplications = computed(() => {
   return batchFilteredApplications.value.filter((app) => {
     if (seasonFilter.value !== 'all' && (app.auditionYear || currentSeason) !== seasonFilter.value) return false
+    if (universityFilter.value !== 'all' && app.university !== universityFilter.value) return false
     if (currentFilter.value === 'pending_review' && app.status !== 'pending' && app.status !== 'paid_pending_review')
       return false
     if (currentFilter.value === 'approved' && app.status !== 'approved') return false
@@ -1236,7 +1256,7 @@ const totalPages = computed(() => Math.max(1, Math.ceil(filteredApplications.val
 const pageRangeStart = computed(() => (currentPage.value - 1) * perPage.value + 1)
 const pageRangeEnd = computed(() => Math.min(currentPage.value * perPage.value, filteredApplications.value.length))
 
-watch([currentFilter, searchQuery, batchFilter, seasonFilter, perPage], () => {
+watch([currentFilter, searchQuery, batchFilter, seasonFilter, universityFilter, perPage], () => {
   currentPage.value = 1
 })
 
