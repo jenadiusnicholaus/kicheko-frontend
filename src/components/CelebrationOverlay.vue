@@ -1,92 +1,148 @@
 <template>
-  <!-- Festive overlay: celebration glyphs + bubbles drifting from top to
-       bottom. pointer-events-none so nothing underneath is blocked. -->
-  <div class="fixed inset-0 z-40 overflow-hidden pointer-events-none" aria-hidden="true">
-    <span
-      v-for="p in particles"
-      :key="p.id"
-      class="celeb-fall"
-      :style="{ left: p.left + '%', animationDuration: p.duration + 's', animationDelay: p.delay + 's' }"
-    >
-      <span class="celeb-sway" :style="{ animationDuration: p.sway + 's' }">
-        <span v-if="p.char" :style="{ fontSize: p.size + 'px' }" class="celeb-glyph">{{ p.char }}</span>
-        <span
-          v-else
-          class="celeb-bubble block rounded-full border-2 border-amber-400/60 bg-amber-200/30"
-          :style="{ width: p.size + 'px', height: p.size + 'px' }"
-        ></span>
-      </span>
-    </span>
-  </div>
+  <!-- Fireworks overlay: rockets launch from the bottom and burst in the
+       sky. pointer-events-none so nothing underneath is blocked. -->
+  <canvas ref="canvasEl" class="fixed inset-0 z-40 pointer-events-none" aria-hidden="true"></canvas>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useComedianApplicationsStore } from '../stores/comedian-applications'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const applicationsStore = useComedianApplicationsStore()
+const canvasEl = ref<HTMLCanvasElement | null>(null)
+
+// Brand-forward festive palette.
+const COLORS = ['#FEBF01', '#F59E0B', '#EF4444', '#22C55E', '#38BDF8', '#E879F9', '#FFFFFF']
+
+interface Rocket {
+  x: number
+  y: number
+  vy: number
+  targetY: number
+  color: string
+}
+
+interface Spark {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  life: number
+  maxLife: number
+  color: string
+  size: number
+}
 
 const rand = (min: number, max: number) => Math.random() * (max - min) + min
 
-const particles = computed(() => {
-  const emoji = applicationsStore.celebration.emoji || '🎉'
-  const glyphs = [emoji, '🎊', '✨', '🎈', emoji]
-  return Array.from({ length: 36 }, (_, i) => {
-    const isBubble = i % 3 === 0
-    return {
-      id: i,
-      left: rand(0, 100),
-      char: isBubble ? '' : glyphs[Math.floor(Math.random() * glyphs.length)],
-      size: isBubble ? rand(8, 22) : rand(14, 26),
-      duration: rand(9, 18),
-      delay: rand(0, 14),
-      sway: rand(2.2, 4.2),
+let raf = 0
+let cleanupResize: (() => void) | null = null
+
+onMounted(() => {
+  const canvas = canvasEl.value
+  if (!canvas) return
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+
+  let rockets: Rocket[] = []
+  let sparks: Spark[] = []
+  let launchTimer = 0
+  let last = performance.now()
+
+  const resize = () => {
+    canvas.width = window.innerWidth
+    canvas.height = window.innerHeight
+  }
+  resize()
+  window.addEventListener('resize', resize)
+  cleanupResize = () => window.removeEventListener('resize', resize)
+
+  const launch = () => {
+    rockets.push({
+      x: rand(canvas.width * 0.1, canvas.width * 0.9),
+      y: canvas.height + 10,
+      vy: -rand(canvas.height * 0.011, canvas.height * 0.016),
+      targetY: rand(canvas.height * 0.15, canvas.height * 0.45),
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    })
+  }
+
+  const explode = (r: Rocket) => {
+    const count = Math.floor(rand(50, 90))
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + rand(-0.08, 0.08)
+      const speed = rand(1.2, 4.6)
+      const maxLife = rand(50, 95)
+      sparks.push({
+        x: r.x,
+        y: r.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: maxLife,
+        maxLife,
+        color: Math.random() < 0.85 ? r.color : '#FFFFFF',
+        size: rand(1.5, 3),
+      })
     }
-  })
+  }
+
+  const tick = (now: number) => {
+    const dt = Math.min((now - last) / 16.67, 3) // normalize to ~60fps steps
+    last = now
+
+    // trail fade
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.globalCompositeOperation = 'lighter'
+
+    launchTimer -= dt
+    if (launchTimer <= 0 && rockets.length < 4) {
+      launch()
+      launchTimer = rand(28, 70) // ~0.5–1.2s between launches
+    }
+
+    rockets = rockets.filter((r) => {
+      r.y += r.vy * dt
+      // rocket head + faint tail
+      ctx.beginPath()
+      ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2)
+      ctx.fillStyle = r.color
+      ctx.fill()
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'
+      ctx.fillRect(r.x - 0.6, r.y + 4, 1.2, 10)
+      if (r.y <= r.targetY) {
+        explode(r)
+        return false
+      }
+      return true
+    })
+
+    sparks = sparks.filter((s) => {
+      s.life -= dt
+      if (s.life <= 0) return false
+      s.x += s.vx * dt
+      s.y += s.vy * dt
+      s.vy += 0.045 * dt // gravity
+      s.vx *= 0.985 // drag
+      const alpha = Math.max(s.life / s.maxLife, 0)
+      ctx.globalAlpha = alpha
+      ctx.beginPath()
+      ctx.arc(s.x, s.y, s.size * alpha + 0.4, 0, Math.PI * 2)
+      ctx.fillStyle = s.color
+      ctx.fill()
+      return true
+    })
+    ctx.globalAlpha = 1
+
+    raf = requestAnimationFrame(tick)
+  }
+
+  raf = requestAnimationFrame(tick)
+})
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(raf)
+  cleanupResize?.()
 })
 </script>
-
-<style scoped>
-.celeb-fall {
-  position: fixed;
-  top: -12vh;
-  animation-name: celeb-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  opacity: 0.75;
-}
-
-@keyframes celeb-fall {
-  to {
-    transform: translateY(125vh);
-  }
-}
-
-.celeb-sway {
-  display: inline-block;
-  animation-name: celeb-sway;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-}
-
-@keyframes celeb-sway {
-  from {
-    transform: translateX(-16px) rotate(-14deg);
-  }
-  to {
-    transform: translateX(16px) rotate(14deg);
-  }
-}
-
-.celeb-glyph {
-  display: inline-block;
-  line-height: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .celeb-fall {
-    display: none;
-  }
-}
-</style>
