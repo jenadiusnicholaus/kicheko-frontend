@@ -218,7 +218,7 @@
 
       <!-- Social media — visible, clickable links at the bottom edge -->
       <div
-        class="fixed bottom-6 sm:bottom-8 right-3 sm:right-5 z-50 flex items-center gap-3 px-3.5 py-2 rounded-full bg-white dark:bg-slate-800 ring-1 ring-black/10 dark:ring-white/10 shadow-lg"
+        class="fixed bottom-24 sm:bottom-8 right-3 sm:right-5 z-50 flex items-center gap-3 px-3.5 py-2 rounded-full bg-white dark:bg-slate-800 ring-1 ring-black/10 dark:ring-white/10 shadow-lg"
       >
         <a
           href="https://www.instagram.com/walloffameupdate"
