@@ -10,8 +10,10 @@
       />
     </div>
 
+    <!-- Wait for the config before showing either state — the open CTA must
+         never flash for a visitor who will only see the closed banner. -->
     <!-- Applications OPEN: hero question + register CTA -->
-    <template v-if="applicationsStore.applicationsOpen">
+    <template v-if="applicationsStore.configLoaded && applicationsStore.applicationsOpen">
       <h1
         class="text-3xl sm:text-5xl md:text-6xl font-black text-gray-900 dark:text-white tracking-tight leading-tight max-w-2xl mx-auto mb-8 sm:mb-10"
       >
@@ -36,7 +38,7 @@
     </template>
 
     <!-- Applications CLOSED: clean designed banner -->
-    <template v-else>
+    <template v-else-if="applicationsStore.configLoaded">
       <ApplicationsClosedBanner />
     </template>
   </div>

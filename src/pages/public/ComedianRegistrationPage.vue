@@ -8,7 +8,10 @@
     <!-- Applications closed — show the designed banner instead of the form -->
     <ApplicationsClosedBanner v-if="registrationClosed" />
 
-    <div v-else class="w-full lg:flex lg:justify-center lg:items-start lg:gap-6 xl:gap-8">
+    <div
+      v-else-if="applicationsStore.configLoaded"
+      class="w-full lg:flex lg:justify-center lg:items-start lg:gap-6 xl:gap-8"
+    >
       <!-- Public alerts — stacked above the card on small screens, right column on lg+.
            Renders nothing when there are no alerts, so the form stays centered. -->
       <PublicAlertBanner
