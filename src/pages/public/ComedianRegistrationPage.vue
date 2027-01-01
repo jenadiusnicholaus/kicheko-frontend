@@ -5,7 +5,10 @@
       <img src="/image/WALL OF FAME LOGO.png" alt="Wall of Fame" class="w-40 sm:w-48 mx-auto object-contain" />
     </div>
 
-    <div class="w-full lg:flex lg:justify-center lg:items-start lg:gap-6 xl:gap-8">
+    <!-- Applications closed — show the designed banner instead of the form -->
+    <ApplicationsClosedBanner v-if="registrationClosed" />
+
+    <div v-else class="w-full lg:flex lg:justify-center lg:items-start lg:gap-6 xl:gap-8">
       <!-- Public alerts — stacked above the card on small screens, right column on lg+.
            Renders nothing when there are no alerts, so the form stays centered. -->
       <PublicAlertBanner
@@ -518,11 +521,15 @@ import { useGoogleAuth } from '../../composables/useGoogleAuth'
 import { useUniversitiesStore } from '../../stores/universities'
 import { useEntertainmentTypesStore } from '../../stores/entertainment-types'
 import { findPendingPayment, type PendingPayment } from '../../lib/pending-payments'
+import ApplicationsClosedBanner from '../../components/ApplicationsClosedBanner.vue'
 
 const router = useRouter()
 const { t } = useI18n()
 const applicationsStore = useComedianApplicationsStore()
 const authStore = useAuthStore()
+
+// When the admin closes applications, show the closed banner instead of the form
+const registrationClosed = computed(() => applicationsStore.configLoaded && !applicationsStore.applicationsOpen)
 
 // ── Stepper: details → payment (progress visual) ──
 const step = ref(0)

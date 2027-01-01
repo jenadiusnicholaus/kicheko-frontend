@@ -1,0 +1,79 @@
+<template>
+  <div class="w-full max-w-2xl mx-auto">
+    <div class="relative overflow-hidden rounded-2xl bg-gray-950 text-white shadow-2xl ring-1 ring-white/10">
+      <!-- masthead strip -->
+      <div class="flex items-center gap-4 px-6 sm:px-10 pt-6">
+        <p class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 shrink-0">
+          {{ t('taifa.home.closedBadge') }}
+        </p>
+        <span class="h-px flex-1 bg-white/10"></span>
+        <p class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-[#FEBF01] shrink-0">2026/2027</p>
+      </div>
+
+      <!-- rubber stamp, slightly crooked like the real thing -->
+      <div
+        class="absolute top-24 sm:top-24 right-5 sm:right-10 rotate-[8deg] select-none border-[3px] border-[#FEBF01]/60 rounded-md px-3 py-1 text-[#FEBF01]/70 font-black uppercase tracking-[0.25em] text-[10px] sm:text-sm"
+        aria-hidden="true"
+      >
+        {{ t('taifa.home.closedStamp') }}
+      </div>
+
+      <!-- editorial headline block -->
+      <div class="px-6 sm:px-10 pt-14 sm:pt-16 pb-8 text-left">
+        <h1 class="text-4xl sm:text-6xl font-black leading-[0.95] tracking-tight">
+          {{ t('taifa.home.closedTitle') }}
+          <span class="text-[#FEBF01]">{{ t('taifa.home.closedAccent') }}</span>
+        </h1>
+        <p class="mt-5 text-sm sm:text-base text-gray-400 leading-relaxed max-w-sm">
+          {{ t('taifa.home.closedMessage') }}
+        </p>
+      </div>
+
+      <!-- what's next: audition details, printed like event info -->
+      <div class="mx-6 sm:mx-10 mb-8 rounded-xl bg-white/5 ring-1 ring-white/10 flex divide-x divide-white/10">
+        <div class="flex-1 px-4 sm:px-5 py-4">
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
+            {{ t('taifa.home.closedAuditionLabel') }}
+          </p>
+          <p class="mt-1 text-sm sm:text-base font-black text-white">
+            {{ t('taifa.home.closedAuditionDate') }}
+          </p>
+        </div>
+        <div class="flex-1 px-4 sm:px-5 py-4">
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
+            {{ t('taifa.home.closedVenueLabel') }}
+          </p>
+          <p class="mt-1 text-sm sm:text-base font-black text-[#FEBF01]">
+            {{ t('taifa.home.closedVenueTba') }}
+          </p>
+        </div>
+      </div>
+
+      <!-- resume an unfinished application -->
+      <div class="px-6 sm:px-10 pb-8">
+        <RouterLink
+          :to="{ name: 'login', query: { redirect: '/profile' } }"
+          class="inline-flex items-center gap-2 px-6 sm:px-8 py-3 rounded-xl bg-[#FEBF01] hover:bg-[#E5AC00] active:scale-95 text-gray-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer"
+        >
+          <span class="material-icons text-lg">login</span>
+          <span>{{ t('taifa.home.closedLoginCta') }}</span>
+        </RouterLink>
+      </div>
+
+      <!-- ticket-stub footer -->
+      <div class="border-t-2 border-dashed border-white/15 mx-6 sm:mx-10"></div>
+      <div class="flex items-center justify-between gap-4 px-6 sm:px-10 py-5">
+        <p class="text-[11px] sm:text-xs font-medium text-gray-500">
+          {{ t('taifa.home.closedStayTuned') }}
+        </p>
+        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-gray-400">Taifa House</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+</script>
