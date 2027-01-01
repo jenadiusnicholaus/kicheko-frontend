@@ -260,18 +260,65 @@
             <option value="none">{{ t('taifa.admin.batches.filterNone') }}</option>
           </select>
         </div>
-        <div class="w-full sm:w-60">
+        <div class="relative w-full sm:w-64">
           <label class="sr-only" for="application-university-filter">
             {{ t('taifa.admin.filterUniversityLabel') }}
           </label>
-          <select
+          <button
             id="application-university-filter"
-            v-model="universityFilter"
-            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-gray-200"
+            type="button"
+            class="flex w-full items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-left text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-gray-200"
+            @click="uniDropdownOpen = !uniDropdownOpen"
           >
-            <option value="all">{{ t('taifa.admin.allUniversities') }}</option>
-            <option v-for="u in universityOptions" :key="u" :value="u">{{ u }}</option>
-          </select>
+            <span class="truncate">
+              {{ universityFilter === 'all' ? t('taifa.admin.allUniversities') : universityFilter }}
+            </span>
+            <span class="material-icons text-base text-gray-400">expand_more</span>
+          </button>
+          <div v-if="uniDropdownOpen" class="fixed inset-0 z-40" @click="uniDropdownOpen = false"></div>
+          <div
+            v-if="uniDropdownOpen"
+            class="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-800"
+          >
+            <div class="border-b border-gray-100 p-2 dark:border-zinc-700">
+              <input
+                v-model="uniSearch"
+                type="text"
+                :placeholder="t('taifa.admin.filterUniversityLabel')"
+                class="w-full rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FEBF01] dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
+              />
+            </div>
+            <ul class="max-h-56 overflow-y-auto" @scroll="onUniScroll">
+              <li>
+                <button
+                  type="button"
+                  class="w-full px-3 py-2 text-left text-xs font-semibold hover:bg-gray-50 dark:hover:bg-zinc-700"
+                  :class="
+                    universityFilter === 'all'
+                      ? 'text-[#8A6800] dark:text-[#FEBF01]'
+                      : 'text-gray-800 dark:text-gray-200'
+                  "
+                  @click="pickUniversity('all')"
+                >
+                  {{ t('taifa.admin.allUniversities') }}
+                </button>
+              </li>
+              <li v-for="u in uniVisibleOptions" :key="u">
+                <button
+                  type="button"
+                  class="w-full truncate px-3 py-2 text-left text-xs font-semibold hover:bg-gray-50 dark:hover:bg-zinc-700"
+                  :class="
+                    universityFilter === u ? 'text-[#8A6800] dark:text-[#FEBF01]' : 'text-gray-800 dark:text-gray-200'
+                  "
+                  :title="u"
+                  @click="pickUniversity(u)"
+                >
+                  {{ u }}
+                </button>
+              </li>
+              <li v-if="!uniFilteredOptions.length" class="px-3 py-3 text-center text-[11px] text-gray-400">—</li>
+            </ul>
+          </div>
         </div>
         <div class="w-full sm:w-40">
           <label class="sr-only" for="application-season-filter">
@@ -1193,9 +1240,37 @@ const batchFilteredApplications = computed(() =>
 )
 
 const universityFilter = ref<string>('all')
-const universityOptions = computed(() => {
-  const names = new Set(applicationsStore.applications.map((app) => app.university).filter((u) => u && u.trim()))
+const uniDropdownOpen = ref(false)
+const uniSearch = ref('')
+const uniPageSize = 25
+const uniVisibleCount = ref(uniPageSize)
+
+// Options come from the full universities table, plus any names found on
+// loaded applications that aren't registered (safety net).
+const uniAllOptions = computed(() => {
+  const names = new Set(universitiesStore.universities.map((u) => u.name))
+  applicationsStore.applications.forEach((app) => {
+    if (app.university?.trim()) names.add(app.university)
+  })
   return [...names].sort((a, b) => a.localeCompare(b))
+})
+const uniFilteredOptions = computed(() => {
+  const q = uniSearch.value.trim().toLowerCase()
+  return q ? uniAllOptions.value.filter((n) => n.toLowerCase().includes(q)) : uniAllOptions.value
+})
+const uniVisibleOptions = computed(() => uniFilteredOptions.value.slice(0, uniVisibleCount.value))
+const onUniScroll = (e: Event) => {
+  const el = e.target as HTMLElement
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 40) {
+    uniVisibleCount.value += uniPageSize
+  }
+}
+const pickUniversity = (name: string) => {
+  universityFilter.value = name
+  uniDropdownOpen.value = false
+}
+watch(uniSearch, () => {
+  uniVisibleCount.value = uniPageSize
 })
 
 const filterTabs = computed(() => [
